@@ -3,28 +3,20 @@
         "desc": "进入选剑演武演算界面",
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
-            // 内部实现：先判断是否已在演算界面，不在则先返回大世界
             "TrialOfSwordmancyEnterTrialMenuSuccess",
-            "TrialOfSwordmancyEnterTrialMenu2"
-        ]
-    },
-    "TrialOfSwordmancyEnterTrialMenu2": {
-        "desc": "先返回大世界，再判断后续",
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "SubTask",
-        "custom_action_param": {
-            "sub": [
-                "SceneAnyEnterWorld"
-            ]
-        },
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
             "TrialOfSwordmancyClickTrialTrigger",
             "TrialOfSwordmancyQuickTeleportStart"
+        ]
+    },
+    "TrialOfSwordmancyEnterTrialMenuSkipTeleport": {
+        "desc": "进入选剑演武演算界面，跳过传送以节约时间，要求已在大世界演算台附近",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "TrialOfSwordmancyEnterTrialMenuSuccess",
+            "TrialOfSwordmancyClickTrialTrigger",
+            "TrialOfSwordmancyGotoTrialArena2"
         ]
     },
     // ===========================================================================
@@ -34,8 +26,10 @@
         "desc": "在大世界演武台旁，点击进入演算",
         "recognition": "And",
         "all_of": [
+            "InWorld",
             "TrialOfSwordmancyTrialTrigger"
         ],
+        "box_index": 1,
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "RepeatUntilNotFoundAction",
@@ -44,7 +38,7 @@
             "wait_node": "InWorld"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyEnterTrialMenuSuccess"
         ]
@@ -56,23 +50,17 @@
             "TrialOfSwordmancyInTrialMenu"
         ],
         "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        "post_delay": 0
     },
     // ===========================================================================
     // 已在悬谷台传送点，直接开始导航
     // ===========================================================================
-    "TrialOfSwordmancyGotoTrialArena": {
+    "TrialOfSwordmancyGotoTrialArena1": {
         "desc": "在悬谷台传送点，使用MapNavigator导航前往目标地点",
-        "recognition": "And",
-        "all_of": [
-            "TrialOfSwordmancyInSwordVaultDale"
-        ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
         "custom_action_param": {
-            "arrival_timeout": 45000,
             "path": [
                 {
                     "action": "ZONE",
@@ -81,14 +69,47 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1863.23,
-                        2847.51
+                        1959.105,
+                        2847.767
                     ]
                 }
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "next": [
+            "TrialOfSwordmancyGotoTrialArena2"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    },
+    "TrialOfSwordmancyGotoTrialArena2": {
+        "desc": "在演武台附近，走直线前往交互点",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "MapNavigateAction",
+        "custom_action_param": {
+            "path": [
+                {
+                    "action": "ZONE",
+                    "zone_id": "Wuling_Base"
+                },
+                {
+                    "action": "TRIGGER",
+                    "target": [
+                        1959.105,
+                        2844.967
+                    ],
+                    "trigger_node": "TrialOfSwordmancyTrialTrigger"
+                }
+            ]
+        },
+        "post_delay": 0,
         "next": [
             "TrialOfSwordmancyClickTrialTrigger"
         ],
@@ -115,7 +136,6 @@
             ]
         },
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
             "TrialOfSwordmancyOverviewViewPosition"
         ]
@@ -136,7 +156,7 @@
             "wait_node": "InRegionalOverviewWuling"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleportSelect"
         ]
@@ -155,7 +175,7 @@
             "wait_node": "QuickTeleportButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleport"
         ]
@@ -174,7 +194,7 @@
             "wait_node": "TeleportButton"
         },
         "post_delay": 0,
-        "rate_limit": 0,
+        "rate_limit": 100,
         "next": [
             "TrialOfSwordmancyQuickTeleportDone",
             "[JumpBack]SceneWaitLoadingExit"
@@ -188,9 +208,8 @@
         ],
         "pre_delay": 0,
         "post_delay": 0,
-        "rate_limit": 0,
         "next": [
-            "TrialOfSwordmancyGotoTrialArena"
+            "TrialOfSwordmancyGotoTrialArena1"
         ]
     }
 }

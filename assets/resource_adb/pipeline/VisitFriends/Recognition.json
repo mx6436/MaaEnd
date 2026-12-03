@@ -15,29 +15,13 @@
             46
         ]
     },
-    "VisitFriendsRecognitionItemNameByEnterButton": {
-        "recognition": {
-            "param": {
-                "roi_offset": [
-                    -6,
-                    -76,
-                    236,
-                    19
-                ]
-            }
-        }
-    },
-    "VisitFriendsRecognitionItemNameRemarkByEnterButton": {
-        "recognition": {
-            "param": {
-                "roi_offset": [
-                    -6,
-                    -76,
-                    236,
-                    19
-                ]
-            }
-        }
+    "VisitFriendsRecognitionItemNameColor": {
+        "roi_offset": [
+            -6,
+            -76,
+            236,
+            19
+        ]
     },
     "VisitFriendsRecognitionItemNameByEnterButtonForScroll": {
         "recognition": {
@@ -67,6 +51,30 @@
             -8,
             110,
             83
+        ]
+    },
+    "VisitFriendsQuickVisitNextClue": {
+        "roi_offset": [
+            -10,
+            25,
+            0,
+            0
+        ]
+    },
+    "VisitFriendsRecognitionItemEnterButtonByNamePriority": {
+        "roi_offset": [
+            802,
+            -8,
+            110,
+            83
+        ]
+    },
+    "VisitFriendsBtwSellPriceRecognition": {
+        "roi_offset": [
+            95,
+            -25,
+            10,
+            0
         ]
     }
 }

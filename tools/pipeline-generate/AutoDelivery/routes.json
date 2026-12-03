@@ -34,7 +34,8 @@
                     ],
                     "target_deck_y": 87.27
                 }
-            ]
+            ],
+            "yaw": 300
         },
         {
             "source_id": "deliver_target_map01_lv005_03",
@@ -64,7 +65,8 @@
         {
             "source_id": "deliver_target_map01_lv006_03",
             "name": "莫莉",
-            "depot_id": "domain_1_lv006_depot_1"
+            "depot_id": "domain_1_lv006_depot_1",
+            "verify_name": true
         },
         {
             "source_id": "deliver_target_map01_lv006_recycle_01",
@@ -119,7 +121,8 @@
         {
             "source_id": "deliver_target_map02_lv002_recycle_01",
             "name": "火锅探店达人",
-            "depot_id": "domain_2_lv002_depot_1"
+            "depot_id": "domain_2_lv002_depot_1",
+            "yaw": 190
         },
         {
             "source_id": "deliver_target_map02_lv005_01",
@@ -129,7 +132,9 @@
         {
             "source_id": "deliver_target_map02_lv005_02",
             "name": "裴令容",
-            "depot_id": "domain_2_lv005_depot_1"
+            "depot_id": "domain_2_lv005_depot_1",
+            "description": "只能通过滑索抵达，步行不可达",
+            "zipline_only": true
         },
         {
             "source_id": "deliver_target_map02_lv005_03",
@@ -150,15 +155,15 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1002.89,
-                        304.52
+                        1001.4,
+                        302
                     ]
                 },
                 {
-                    "action": "TRANSFER",
+                    "action": "JUMP_PAD",
                     "target": [
-                        1002.89,
-                        304.52
+                        1001.89,
+                        305.68
                     ]
                 },
                 [
@@ -349,79 +354,79 @@
             "walk_only": true,
             "path": [
                 [
-                    1291.48,
+                    1387.48,
                     1752.61
                 ],
                 [
-                    1290.34,
+                    1386.34,
                     1752.12
                 ],
                 [
-                    1288.66,
+                    1384.66,
                     1751.38
                 ],
                 [
-                    1286.73,
+                    1382.73,
                     1750.53
                 ],
                 [
-                    1284.8,
+                    1380.8,
                     1749.63
                 ],
                 [
-                    1282.87,
+                    1378.87,
                     1748.8
                 ],
                 [
-                    1281.07,
+                    1377.07,
                     1748.01
                 ],
                 [
-                    1279.17,
+                    1375.17,
                     1747.08
                 ],
                 [
-                    1277.75,
+                    1373.75,
                     1746.92
                 ],
                 [
-                    1275.84,
+                    1371.84,
                     1746.93
                 ],
                 [
-                    1273.78,
+                    1369.78,
                     1746.93
                 ],
                 [
-                    1271.65,
+                    1367.65,
                     1746.93
                 ],
                 [
-                    1269.77,
+                    1365.77,
                     1746.93
                 ],
                 [
-                    1267.74,
+                    1363.74,
                     1746.96
                 ],
                 [
-                    1265.71,
+                    1361.71,
                     1747.04
                 ],
                 [
-                    1263.59,
+                    1359.59,
                     1747.1
                 ],
                 [
-                    1260.42,
+                    1356.42,
                     1747.04
                 ],
                 [
-                    1253.09,
+                    1349.09,
                     1747.11
                 ],
                 [
-                    1253.02,
+                    1349.02,
                     1752.33
                 ]
             ],
@@ -429,7 +434,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true

@@ -20,7 +20,6 @@ func testDataDir(t *testing.T) string {
 }
 
 func TestSelectBestPlanCoversMissing(t *testing.T) {
-	t.Cleanup(Reset)
 	engine, err := matchapi.NewEngineFromDirWithLocale(testDataDir(t), "CN")
 	if err != nil {
 		t.Fatal(err)
@@ -66,6 +65,27 @@ func TestSelectBestPlanCoversMissing(t *testing.T) {
 	}
 }
 
+func TestLocationKeysCoverLocations(t *testing.T) {
+	engine, err := matchapi.NewEngineFromDirWithLocale(testDataDir(t), "CN")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(engine.Locations()) == 0 {
+		t.Fatal("expected locations")
+	}
+	// 数据可能先于路线：新地区在 locations.go / RegionNodes 补上之前没有 key，运行时会跳过它。
+	// 这里只要求已知地区都还能解析出来。
+	routable := 0
+	for _, loc := range engine.Locations() {
+		if _, ok := LocationKeyByLevel(loc.LevelID); ok {
+			routable++
+		}
+	}
+	if routable < 12 {
+		t.Fatalf("expected at least 12 routable locations, got %d", routable)
+	}
+}
+
 func TestSelectBestPlanNilWhenNoMissing(t *testing.T) {
 	engine, err := matchapi.NewEngineFromDirWithLocale(testDataDir(t), "CN")
 	if err != nil {
@@ -78,55 +98,6 @@ func TestSelectBestPlanNilWhenNoMissing(t *testing.T) {
 	if plan != nil {
 		t.Fatal("expected nil plan for empty missing")
 	}
-}
-
-func TestMissingSatisfiedByInventory(t *testing.T) {
-	t.Cleanup(Reset)
-	engine, err := matchapi.NewEngineFromDirWithLocale(testDataDir(t), "CN")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var sample string
-	var peerIDs []string
-	for _, w := range engine.Weapons() {
-		if w.Rarity != 6 || len(w.SkillIDs) != 3 {
-			continue
-		}
-		if sample == "" {
-			sample = w.InternalID
-			continue
-		}
-		// Collect weapons that share the exact skill combo with sample.
-		sw := findWeapon(engine, sample)
-		if sw != nil && sameSkills(sw.SkillIDs, w.SkillIDs) {
-			peerIDs = append(peerIDs, w.InternalID)
-		}
-	}
-	if sample == "" {
-		t.Fatal("no sample")
-	}
-	ids := append([]string{sample}, peerIDs...)
-	Add(ids, 1)
-	if Count([]string{sample}) < 1 {
-		t.Fatal("expected inventory count >= 1 after Add")
-	}
-}
-
-func findWeapon(engine *matchapi.Engine, id string) *matchapi.WeaponData {
-	for i := range engine.Weapons() {
-		w := engine.Weapons()[i]
-		if w.InternalID == id {
-			return &w
-		}
-	}
-	return nil
-}
-
-func sameSkills(a, b []int) bool {
-	if len(a) != 3 || len(b) != 3 {
-		return false
-	}
-	return a[0] == b[0] && a[1] == b[1] && a[2] == b[2]
 }
 
 func TestBuildEngraveOverride(t *testing.T) {
@@ -159,6 +130,54 @@ func TestBuildEngraveOverride(t *testing.T) {
 	rec := sel1["recognition"].(map[string]any)
 	if rec["type"] != "DirectHit" {
 		t.Fatalf("unselected base should be DirectHit, got %v", rec["type"])
+	}
+}
+
+func TestEngraveOCRExpectedKeepsArtsIntensityUILabel(t *testing.T) {
+	skillExpectedCache = nil
+	if err := loadSkillExpected(testDataDir(t)); err != nil {
+		t.Fatal(err)
+	}
+	got, err := expectedForSkill(2, 6)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hasUI := false
+	hasCanonical := false
+	for _, s := range got {
+		if s == "源石技艺提升" {
+			hasUI = true
+		}
+		if s == "源石技艺强度" {
+			hasCanonical = true
+		}
+	}
+	if !hasUI || !hasCanonical {
+		t.Fatalf("OCR expected must include both 源石技艺提升 and 源石技艺强度, got %v", got)
+	}
+
+	plan := &FarmPlan{
+		LocationKey: "VFOriginLodespring",
+		Slot1IDs:    [3]int{1, 2, 3},
+		FixedSlot:   2,
+		FixedID:     6,
+		FixedName:   "源石技艺强度",
+	}
+	patch, err := buildEngravePipelineOverride(plan)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, node := range []string{"AutoEssenceSelectEngraveBonusCondition", "AutoEssenceEngraveCondition2OCR"} {
+		entry := patch[node].(map[string]any)
+		param := entry["recognition"].(map[string]any)["param"].(map[string]any)
+		expected := param["expected"].([]string)
+		joined := map[string]bool{}
+		for _, s := range expected {
+			joined[s] = true
+		}
+		if !joined["源石技艺提升"] || !joined["源石技艺强度"] {
+			t.Fatalf("%s expected must keep UI label and canonical name, got %v", node, expected)
+		}
 	}
 }
 
@@ -220,7 +239,8 @@ func TestSetAnchorOverrideEnablesNode(t *testing.T) {
 	}
 }
 
-func TestFinishNextItemsChainsLootReportThenOnComplete(t *testing.T) {
+// TestFinishNextItemsChainsLootReportThenStashBackpack 验证目标模式结束链先汇总战利品、再进入存放背包节点。
+func TestFinishNextItemsChainsLootReportThenStashBackpack(t *testing.T) {
 	items := finishNextItems()
 	if len(items) != 2 {
 		t.Fatalf("want 2 next items, got %d", len(items))
@@ -228,17 +248,17 @@ func TestFinishNextItemsChainsLootReportThenOnComplete(t *testing.T) {
 	if items[0].Name != nodeLootReportJumpBack {
 		t.Fatalf("first next want %q, got %q", nodeLootReportJumpBack, items[0].Name)
 	}
-	if items[1].Name != nodeOnComplete {
-		t.Fatalf("second next want %q, got %q", nodeOnComplete, items[1].Name)
+	if items[1].Name != "AutoEssenceAfterStashBackpack" {
+		t.Fatalf("second next want %q, got %q", "AutoEssenceAfterStashBackpack", items[1].Name)
 	}
 }
 
-func TestLocationKeyByName(t *testing.T) {
-	key, ok := LocationKeyByName("重度能量淤积点·枢纽区")
+func TestLocationKeyByLevel(t *testing.T) {
+	key, ok := LocationKeyByLevel("map01_lv001")
 	if !ok || key != "VFTheHub" {
 		t.Fatalf("got %q %v", key, ok)
 	}
-	if _, ok := LocationKeyByName("不存在"); ok {
+	if _, ok := LocationKeyByLevel("不存在"); ok {
 		t.Fatal("expected miss")
 	}
 }

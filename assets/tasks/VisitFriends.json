@@ -5,13 +5,13 @@
             "label": "$task.VisitFriends.label",
             "entry": "VisitFriendsMain",
             "description": "$task.VisitFriends.description",
-            "option": [
-                "VisitFriendsRemark",
-                "ProductionAssistControl"
+            "group": [
+                "dijiang_ship"
             ],
             "controller": [
                 "ADB",
                 "CloudADB",
+                "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -20,8 +20,10 @@
                 "PlayCover",
                 "Win32-Front"
             ],
-            "group": [
-                "dijiang_ship"
+            "option": [
+                "VisitFriendsRemark",
+                "VisitFriendsPriorityRemarkEnable",
+                "ProductionAssistControl"
             ]
         }
     ],
@@ -29,7 +31,6 @@
         "VisitFriendsRemark": {
             "type": "switch",
             "label": "$option.VisitFriendsRemark.label",
-            "default_case": "No",
             "cases": [
                 {
                     "name": "Yes",
@@ -42,6 +43,12 @@
                         },
                         "VisitFriendsMenuScanRemarkFallback": {
                             "enabled": true
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToRemark": {
+                            "enabled": true
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToNormal": {
+                            "enabled": false
                         }
                     }
                 },
@@ -56,19 +63,112 @@
                         },
                         "VisitFriendsMenuScanRemarkFallback": {
                             "enabled": false
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToRemark": {
+                            "enabled": false
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToNormal": {
+                            "enabled": true
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "No"
+        },
+        "VisitFriendsPriorityRemarkEnable": {
+            "type": "switch",
+            "label": "$option.VisitFriendsPriorityRemarkEnable.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "VisitFriendsPriorityRemark",
+                        "VisitFriendsPrioritySearchEnable",
+                        "BtwAutoStockpileElasticGoodsEnable"
+                    ],
+                    "pipeline_override": {
+                        "VisitFriendsPriorityInit": {
+                            "enabled": true
+                        },
+                        "VisitFriendsMenuScanTargetFriendOpenPriority": {
+                            "enabled": true
+                        },
+                        "VisitFriendsMenuScanTargetFriendOpenRemark": {
+                            "enabled": false
+                        },
+                        "VisitFriendsMenuScanTargetFriendOpen": {
+                            "enabled": false
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "VisitFriendsMenuScanTargetFriendOpenPriority": {
+                            "enabled": false
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToRemark": {
+                            "enabled": false
+                        },
+                        "VisitFriendsMenuScanPriorityFallbackToNormal": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "VisitFriendsPriorityRemark": {
+            "type": "input",
+            "label": "$option.VisitFriendsPriorityRemark.label",
+            "inputs": [
+                {
+                    "name": "PriorityRemarkName",
+                    "label": "$option.VisitFriendsPriorityRemark.inputs.PriorityRemarkName.label",
+                    "default": "",
+                    "pipeline_type": "string"
+                }
+            ],
+            "pipeline_override": {
+                "VisitFriendsPriorityInit": {
+                    "custom_action_param": {
+                        "target": "VisitFriendsRecognitionItemNamePriorityByEnterButton",
+                        "keywords": "{PriorityRemarkName}",
+                        "substring": true
+                    }
+                },
+                "VisitFriendsPrioritySearchInit": {
+                    "custom_action_param": {
+                        "texts": "{PriorityRemarkName}"
+                    }
+                }
+            }
+        },
+        "VisitFriendsPrioritySearchEnable": {
+            "type": "switch",
+            "label": "$option.VisitFriendsPrioritySearchEnable.label",
+            "description": "$option.VisitFriendsPrioritySearchEnable.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "VisitFriendsPrioritySearchInit": {
+                            "enabled": true
+                        },
+                        "VisitFriendsPrioritySearchNext": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "No"
         },
         "ProductionAssistControl": {
             "type": "checkbox",
             "label": "$option.ProductionAssistControl.label",
-            "default_case": [
-                "ProductionAssistControlNexus",
-                "ProductionAssistMFGCabin",
-                "ProductionAssistGrowthChamber"
-            ],
             "cases": [
                 {
                     "name": "ProductionAssistControlNexus",
@@ -85,6 +185,9 @@
                         },
                         "VisitFriendsAssistFullInit": {
                             "enabled": false
+                        },
+                        "VisitFriendsQuickVisitNextClue": {
+                            "recognition": "DirectHit"
                         }
                     }
                 },
@@ -106,6 +209,9 @@
                         },
                         "VisitFriendsAssistFullInit": {
                             "enabled": false
+                        },
+                        "VisitFriendsQuickVisitNextClue": {
+                            "recognition": "DirectHit"
                         }
                     }
                 },
@@ -124,9 +230,80 @@
                         },
                         "VisitFriendsAssistFullInit": {
                             "enabled": false
+                        },
+                        "VisitFriendsQuickVisitNextClue": {
+                            "recognition": "DirectHit"
                         }
                     }
                 }
+            ],
+            "default_case": [
+                "ProductionAssistControlNexus",
+                "ProductionAssistMFGCabin",
+                "ProductionAssistGrowthChamber"
+            ]
+        },
+        "BtwAutoStockpileElasticGoodsEnable": {
+            "type": "switch",
+            "label": "$option.BtwAutoStockpileElasticGoodsEnable.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "BtwAutoStockpileSellableArea"
+                    ],
+                    "pipeline_override": {
+                        "VisitFriendsAssistFull": {
+                            "enabled": false
+                        },
+                        "VisitFriendsFull": {
+                            "enabled": false
+                        },
+                        "VisitFriendsCheckAssistBtwSell": {
+                            "enabled": true
+                        },
+                        "VisitFriendsShipEnterStockRedistribution": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "VisitFriendsShipEnterStockRedistribution": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "BtwAutoStockpileSellableArea": {
+            "type": "checkbox",
+            "label": "$option.BtwAutoStockpileSellableArea.label",
+            "cases": [
+                {
+                    "name": "BtwValleyIV",
+                    "label": "$option.BtwAutoStockpileSellableArea.BtwValleyIV.label",
+                    "pipeline_override": {
+                        "VisitFriendsBtwSellValleyIVSwitch": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "BtwWuling",
+                    "label": "$option.BtwAutoStockpileSellableArea.BtwWuling.label",
+                    "pipeline_override": {
+                        "VisitFriendsBtwSellWulingSwitch": {
+                            "enabled": true
+                        }
+                    }
+                }
+            ],
+            "default_case": [
+                "BtwValleyIV",
+                "BtwWuling"
             ]
         }
     }

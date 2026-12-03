@@ -28,29 +28,16 @@
         ]
     },
     "AutoDeliveryAfterResolveDestination": {
-        "desc": "根据 AutoDeliveryRecognizeDestination 的解析结果，进入普通送货或资源回收站地图判定流程",
+        "desc": "[运行时覆盖] 根据 AutoDeliveryRecognizeDestination 的解析结果，进入普通送货或资源回收站地图判定流程",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
+        // next 运行时由 AutoDeliveryResolveDestinationAction 覆写，每次解析终点都会显式重写：
+        // ・普通终点（含滑索/步行由终点配置与任务选项决定）→ 下面的默认流程；
+        // ・同区重复的资源回收站 → [AutoDeliveryViewRecycleBin{区域}Map, AutoDeliveryStartTrackingRecycleBin{区域}]，先转大地图确认。
+        // 这里保留默认值只是给「没被覆写就执行」兜底，实际判定以动作写回的那份为准。
         "next": [
-            "AutoDeliveryCancelCurrentJobTracking",
-            "AutoDeliveryCheckCurrentJobTrackingAlreadyOff"
-        ]
-    },
-    "AutoDeliveryCancelCurrentJobTracking": {
-        "desc": "送货前取消当前任务追踪，避免任务追踪图标干扰 MapNavigator 寻路",
-        "recognition": "And",
-        "all_of": [
-            "AutoDeliveryInDeliveryMissionDetail",
-            "AutoDeliveryCheckCancelCurrentJobTrackingButton"
-        ],
-        "box_index": 1,
-        "pre_delay": 0,
-        "action": "Click",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliveryCheckCurrentJobTrackingGone"
+            "AutoDeliveryReturnWorldAndNavigateDestination"
         ]
     },
     "AutoDeliveryCheckCancelCurrentJobTrackingButton": {
@@ -68,36 +55,6 @@
         ],
         "order_by": "Score"
     },
-    "AutoDeliveryCheckCurrentJobTrackingAlreadyOff": {
-        "desc": "确认当前任务已经未追踪",
-        "recognition": "And",
-        "all_of": [
-            "AutoDeliveryInDeliveryMissionDetail",
-            "AutoDeliveryCheckStartTrackingButton"
-        ],
-        "box_index": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliveryReturnWorldAndNavigateDestination"
-        ]
-    },
-    "AutoDeliveryCheckCurrentJobTrackingGone": {
-        "desc": "在送货任务详情中确认开始追踪按钮已经出现",
-        "recognition": "And",
-        "all_of": [
-            "AutoDeliveryInDeliveryMissionDetail",
-            "AutoDeliveryCheckStartTrackingButton"
-        ],
-        "box_index": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliveryReturnWorldAndNavigateDestination"
-        ]
-    },
     "AutoDeliveryCheckSkipChatButton": {
         "recognition": "TemplateMatch",
         "roi": [
@@ -112,7 +69,7 @@
         "order_by": "Score"
     },
     "AutoDeliveryCheckSubmitGoodsButton": {
-        "desc": "在送货目标附近识别交货图标，并等待交互提示区域稳定",
+        "desc": "在送货目标附近识别交货图标",
         "recognition": "TemplateMatch",
         "roi": [
             760,
@@ -124,8 +81,67 @@
             "AutoDelivery/SubmitGoods.png", // NPC 交货图标
             "AutoDelivery/SubmitGoods2.png" // 非 NPC 交货图标
         ],
-        "threshold": 0.8,
-        "order_by": "Score",
+        "threshold": 0.9,
+        "order_by": "Score"
+    },
+    "AutoDeliverySubmitGoodsInteractScan": {
+        "desc": "走向送货目标时边走边认的交货图标预筛，只给寻路读取 roi/template",
+        "recognition": "TemplateMatch",
+        "roi": [
+            760,
+            350,
+            200,
+            270
+        ],
+        "template": [
+            "AutoDelivery/SubmitGoods.png", // NPC 交货图标
+            "AutoDelivery/SubmitGoods2.png" // 非 NPC 交货图标
+        ],
+        "threshold": 0.8
+    },
+    "AutoDeliverySubmitGoodsInteractText": {
+        "desc": "资源回收站交互提示中的交货选项文字，只给寻路读取 expected",
+        "recognition": "OCR",
+        "roi": [
+            760,
+            350,
+            200,
+            270
+        ],
+        "expected": [
+            "交货",
+            "交貨",
+            "(?i)Deliver",
+            "引き渡す",
+            "화물 제출"
+        ]
+    },
+    "AutoDeliveryCheckSubmitGoodsNameText": {
+        "desc": "[运行时覆盖] 识别送货目标交互提示中的文本",
+        "recognition": "OCR",
+        "roi": [
+            763,
+            349,
+            195,
+            270
+        ],
+        // 本节点静态不写 expected：AutoDeliveryResolveDestinationAction 解析出终点后，
+        // 按当前终点的名称（各语言名称经 regexp 转义成正则字面量）注入 expected 做提示文本复核，
+        // 每次解析都重写，避免上一个终点的名称残留。
+        // 终点未开启名称复核时既不注入 expected，也不会被加进 AutoDeliveryCheckSubmitGoodsTarget 的 all_of，
+        // 也就是本节点根本不参与判定。
+        "only_rec": false,
+        "order_by": "Horizontal"
+    },
+    "AutoDeliveryCheckSubmitGoodsTarget": {
+        "desc": "[运行时覆盖] 确认已站在送货目标前：交货图标命中，需要名称复核时交互提示中的名称也要命中",
+        "recognition": "And",
+        // all_of 运行时由 AutoDeliveryResolveDestinationAction 整体重写：
+        // 恒含 AutoDeliveryCheckSubmitGoodsButton，终点开启名称复核时追加 AutoDeliveryCheckSubmitGoodsNameText。
+        // 静态这份就是「不做名称复核」的形态。
+        "all_of": [
+            "AutoDeliveryCheckSubmitGoodsButton"
+        ],
         "pre_wait_freezes": {
             "time": 300,
             "target": [
@@ -150,13 +166,13 @@
         ],
         "box_index": 0,
         "pre_wait_freezes": {
+            "time": 300,
             "target": [
                 528,
                 299,
                 222,
                 131
             ],
-            "time": 300,
             "threshold": 0.97,
             "timeout": 1500
         },
@@ -203,9 +219,13 @@
         "order_by": "Score"
     },
     "AutoDeliveryNavigateDestination": {
-        "desc": "动态调用送货目标识别节点选择的生成路线；未配置时安全失败",
+        "desc": "[运行时覆盖] 动态调用送货目标识别节点选择的生成路线；未配置时安全失败",
         "pre_delay": 0,
         "action": "Custom",
+        // custom_action / custom_action_param 运行时由 AutoDeliveryResolveDestinationAction 覆写：
+        // 换成 SubTask + custom_action_param.sub=[该终点的主路线节点]，滑索或步行由终点配置与调用方选项共同决定。
+        // 每次解析终点都会显式重写，避免上个终点的路线残留。
+        // 静态的 FalseAction 是「还没解析出终点就执行到本节点」时的安全失败占位，不会真的导航。
         "custom_action": "FalseAction",
         "post_wait_freezes": {
             "time": 300,
@@ -219,8 +239,11 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryCheckSubmitGoodsButton",
+            "AutoDeliveryCheckSubmitGoodsTarget",
             "AutoDeliverySearchSubmitGoodsButton"
+        ],
+        "on_error": [
+            "AutoDeliveryNavigateDestinationFailed"
         ],
         "focus": {
             "Node.Action.Starting": "$task.AutoDelivery.focus.navigate_destination",
@@ -231,31 +254,28 @@
                 "trace": true
             }
         },
+        // attach.zip 不由本文件决定：调用方的任务选项会通过 pipeline_override（接口层，不是 go）注入，
+        // 例如 assets/tasks/DeliveryJobs.json 的 DeliveryJobsAutoDeliveryPreferZipline 选项把它设成 true/false。
+        // AutoDeliveryResolveDestinationAction 读它来决定选滑索路线还是步行路线。
         "attach": {
             "zip": false
         }
     },
-    "AutoDeliveryPrepareNavigateDestination": {
-        "desc": "通过大地图确认资源回收站后返回任务界面并选中送货任务，以便取消追踪再开始寻路",
+    "AutoDeliveryNavigateDestinationFailed": {
+        "desc": "前往送货目标的导航失败（如到点没认到交互提示）时，照常识别交货图标并环绕查找",
         "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "SubTask",
-        "custom_action_param": {
-            "sub": [
-                "AutoDeliveryEnsureDeliveryMissionSelected"
-            ],
-            "continue": false,
-            "strict": true
-        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryCancelCurrentJobTracking",
-            "AutoDeliveryCheckCurrentJobTrackingAlreadyOff"
+            "AutoDeliveryCheckSubmitGoodsTarget",
+            "AutoDeliverySearchSubmitGoodsButton"
         ]
     },
     "AutoDeliveryRetryNavigateDestination": {
-        "desc": "动态调用送货目标配置的一次性站位修正路线；无重试路线时不启用",
+        "desc": "[运行时覆盖] 动态调用送货目标配置的一次性站位修正路线；无重试路线时不启用",
+        // enabled 与（启用时的）custom_action / custom_action_param 运行时由 AutoDeliveryResolveDestinationAction 覆写：
+        // 终点配了重试路线就置 enabled=true 并换成 SubTask + sub=[该终点的一次性站位修正路线]；
+        // 没配则显式置 false，本节点整轮跳过。静态 false 表示「默认不启用」。
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
@@ -272,11 +292,11 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryCheckSubmitGoodsButton"
+            "AutoDeliveryCheckSubmitGoodsTarget"
         ]
     },
     "AutoDeliveryReturnWorldAndNavigateDestination": {
-        "desc": "确认任务未追踪后返回大世界并前往已识别的送货目标",
+        "desc": "返回大世界并前往已识别的送货目标",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "SubTask",
@@ -294,19 +314,19 @@
         ]
     },
     "AutoDeliverySearchSubmitGoodsButton": {
-        "desc": "到达送货目标后未找到交货按钮时，环绕微调站位并持续查找按钮",
+        "desc": "到达送货目标后未确认站在目标前时，环绕微调站位并持续查找目标",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "CharacterSearchAction",
         "custom_action_param": {
             "wait_nodes": [
-                "AutoDeliveryCheckSubmitGoodsButton"
+                "AutoDeliveryCheckSubmitGoodsTarget"
             ]
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoDeliveryCheckSubmitGoodsButton"
+            "AutoDeliveryCheckSubmitGoodsTarget"
         ],
         "on_error": [
             "AutoDeliveryRetryNavigateDestination"
@@ -329,7 +349,7 @@
         ]
     },
     "AutoDeliverySkipChat": {
-        "desc": "送货交互进入对话时，先将鼠标移到左上角",
+        "desc": "送货交互进入对话后单击跳过对话",
         "recognition": "And",
         "all_of": [
             "AutoDeliveryInChatDialog",
@@ -337,65 +357,8 @@
         ],
         "box_index": 1,
         "pre_delay": 0,
-        "action": "TouchMove",
-        "target": [
-            0,
-            0,
-            1,
-            1
-        ],
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliveryCheckSkipChatAfterMoveAway"
-        ]
-    },
-    "AutoDeliveryCheckSkipChatAfterMoveAway": {
-        "desc": "鼠标移到左上角后，重新识别对话和跳过按钮，确认按钮仍可见并产出最新识别框",
-        "recognition": "And",
-        "all_of": [
-            "AutoDeliveryInChatDialog",
-            "AutoDeliveryCheckSkipChatButton"
-        ],
-        "box_index": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliverySkipChatMoveToButton"
-        ]
-    },
-    "AutoDeliverySkipChatMoveToButton": {
-        "desc": "按移开后重新识别到的跳过按钮位置，将鼠标移回跳过按钮",
-        "pre_delay": 0,
-        "action": "TouchMove",
-        "target": "AutoDeliveryCheckSkipChatAfterMoveAway",
-        "post_delay": 0,
-        "rate_limit": 0,
-        "next": [
-            "AutoDeliverySkipChatClick"
-        ]
-    },
-    "AutoDeliverySkipChatClick": {
-        "desc": "鼠标移回跳过按钮后，重新确认对话和按钮仍然可见再点击",
-        "recognition": "And",
-        "all_of": [
-            "AutoDeliveryInChatDialog",
-            "AutoDeliveryCheckSkipChatButton"
-        ],
-        "box_index": 1,
-        "pre_delay": 0,
-        "action": "Click",
-        "post_wait_freezes": {
-            "target": [
-                520,
-                300,
-                240,
-                120
-            ],
-            "time": 500,
-            "timeout": 10000
-        },
+        "action": "Custom",
+        "custom_action": "AutoSwipeClickAction",
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -426,17 +389,30 @@
         ]
     },
     "AutoDeliverySubmitGoods": {
-        "desc": "在送货目标附近识别交互按钮并提交货物",
+        "desc": "[运行时覆盖] 在送货目标附近识别交互按钮并提交货物；next 按终点类型重写成 NPC 进入对话 / 资源回收站直接出奖励结算框",
         "recognition": "And",
         "all_of": [
-            "AutoDeliveryCheckSubmitGoodsButton"
+            "AutoDeliveryCheckSubmitGoodsTarget"
         ],
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "AutoAltClickAction",
+        "custom_action": "RepeatUntilFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_nodes": [
+                "AutoDeliveryInChatDialog",
+                "AutoDeliveryCloseRewardDialog"
+            ],
+            "repeat_count": 5
+        },
         "post_delay": 0,
+        "timeout": 6000,
         "rate_limit": 0,
         "next": [
+            // next 运行时由 AutoDeliveryResolveDestinationAction 按终点类型整体重写：
+            // ・NPC 终点 → [AutoDeliveryCheckSkipChatReady]，提交后先进入对话；
+            // ・资源回收站终点 → [AutoDeliveryCloseRewardDialog]，提交后直接出奖励结算框。
+            // 静态这里两个都留，只是「还没解析出终点就执行到本节点」时的兜底。
             "AutoDeliveryCheckSkipChatReady",
             "AutoDeliveryCloseRewardDialog"
         ],

@@ -3,16 +3,18 @@
         {
             "name": "BatchDeleteFriends",
             "label": "$task.BatchDeleteFriends.label",
-            "description": "$task.BatchDeleteFriends.description",
             "entry": "BatchDeleteFriendsMain",
-            "option": [
-                "BatchDeleteFriendsInactiveDays"
-            ],
-            "controller": [
-                "Win32-Front"
-            ],
+            "description": "$task.BatchDeleteFriends.description",
             "group": [
                 "dijiang_ship"
+            ],
+            "controller": [
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
+                "Win32-Front"
+            ],
+            "option": [
+                "BatchDeleteFriendsInactiveDays"
             ]
         }
     ],
@@ -20,7 +22,6 @@
         "BatchDeleteFriendsInactiveDays": {
             "type": "select",
             "label": "$option.BatchDeleteFriendsInactiveDays.label",
-            "default_case": "Days30",
             "cases": [
                 {
                     "name": "Days1",
@@ -29,7 +30,6 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // 文案：在线 / X小时X分钟前在线 / X天X小时前在线；≥1 天
-                                // @i18n-skip
                                 "[1-9]\\d*天.*前在线"
                             ]
                         }
@@ -42,7 +42,6 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥3 天：匹配「N天…前在线」且 N≥3
-                                // @i18n-skip
                                 "(?:[3-9]|[1-9]\\d+)天.*前在线"
                             ]
                         }
@@ -55,7 +54,6 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥7 天
-                                // @i18n-skip
                                 "(?:[7-9]|[1-9]\\d+)天.*前在线"
                             ]
                         }
@@ -68,7 +66,6 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥14 天
-                                // @i18n-skip
                                 "(?:1[4-9]|[2-9]\\d+)天.*前在线"
                             ]
                         }
@@ -81,7 +78,6 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥30 天
-                                // @i18n-skip
                                 "(?:[3-9]\\d|\\d{3,})天.*前在线"
                             ]
                         }
@@ -94,13 +90,13 @@
                         "BatchDeleteFriendsInactive": {
                             "expected": [
                                 // ≥60 天
-                                // @i18n-skip
                                 "(?:[6-9]\\d|\\d{3,})天.*前在线"
                             ]
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Days30"
         }
     }
 }

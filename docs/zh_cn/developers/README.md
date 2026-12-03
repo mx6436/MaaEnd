@@ -33,7 +33,7 @@ flowchart TD
 9. 维护某个具体任务时 → 查 `tasks/` 下的对应文档
 
 > [!WARNING]
-> **提交任何代码前，必须先通读 [编码规范](./coding-standards.md)。**
+> **提交任何代码前，必须先通读 [贡献指南](../../../CONTRIBUTING.md) 和 [编码规范](./coding-standards.md)。**
 > 不合规范的 PR 会被直接打回。
 
 ## 文档索引
@@ -53,6 +53,7 @@ flowchart TD
 | [组件指南](./components-guide.md) | 项目架构、判断改哪、可复用节点目录 |
 | [工具与调试](./tools-and-debug.md) | 开发工具清单、常用调试入口、交流群信息 |
 | [节点测试](./node-testing.md) | 如何编写和运行节点测试，验证识别是否稳定命中 |
+| [Android 构建环境准备](./android-build-env.md) | JDK / Android SDK / NDK / CMake 安装与环境变量（构建步骤见 `Android/README.md`） |
 | [Go Service `pkg/` 公共包](./go-service-pkg.md) | And 解包、条件计算、OCR 数值、i18n / focus / 资源读取等通用工具 |
 | [Pipeline 协议](https://maafw.com/docs/3.1-PipelineProtocol/) | MaaFramework 官方 Pipeline 协议全文 |
 | [发版流程](./release-process.md) | 发版周期、分支模型、PR 往哪提、自动化说明 |
@@ -88,7 +89,9 @@ flowchart TD
 | [MapLocator 小地图定位](./components/map-locator.md) | 基于 AI + CV 的小地图定位系统，输出区域、坐标与朝向 |
 | [MapNavigator 路径导航](./components/map-navigator.md) | 路径导航 Action，支持免录制的目标式寻路与 GUI 录制 |
 | [WorldMap 大地图识别](./components/world-map.md) | 大地图坐标识别，按区域底图坐标确认图标并交回屏幕位置 |
-| [IMS 物品管理系统](./components/ims.md) | 培养道具缓存：A2 同步 / A1 加减 / A3 累加，R1 数量门禁 / R2 就绪门禁 |
+| [IMS 物品管理系统](./components/ims.md) | 培养道具缓存：A2 同步 / A1 加减 / A3 累加 / A4 设值，R1 数量门禁 / R2 就绪门禁 |
+| [CaptureUid 获取 UID](./components/capture-uid.md) | 通用 UID 获取与缓存，按 `output_type` 输出哈希（默认）、打码或原始 UID |
+| [IconRecognition 物品图标识别](./components/icon-recognition.md) | C++ Custom Recognition，在已知界面和 ROI 内定位并分类物品图标 |
 
 ### 任务维护文档（`tasks/`）
 
@@ -102,6 +105,7 @@ flowchart TD
 | [CreditShopping 信用点商店](./tasks/credit-shopping-maintain.md) | 购买优先级、补信用联动、刷新策略与商品扩展 |
 | [EnvironmentMonitoring 环境监测](./tasks/environment-monitoring-maintain.md) | 观察点路线数据、`pipeline-generate` 自动生成与新点接入流程 |
 | [OutpostTrading 据点交易](./tasks/outpost-trading-maintain.md) | 主流程、zmdmap 精简游戏数据同步、自动干员与动态售卖循环维护 |
+| [SeizeDeliveryJobs 抢委托送货](./tasks/seize-delivery-jobs-maintain.md) | 终点数据驱动生成、地标名称维护、回退文案与多语言同步 |
 | [GiftOperator 赠送干员礼物](./tasks/gift-operator-maintain.md) | 导航寻路、联络选人、送礼收礼分支与干员扩展维护 |
 | [DeliveryJobs 转交委托](./tasks/delivery-jobs-maintain.md) | 仓储节点处理方式、anchor 落点规则、报价分支与装箱优先级维护 |
 
@@ -123,20 +127,13 @@ flowchart TD
 | 改 Pipeline 节点 | [components-guide.md](./components-guide.md) → [common-buttons.md](./common-buttons.md) / [in-scene.md](./in-scene.md) / [scene-manager.md](./scene-manager.md) |
 | 写或调 Go Service | [components-guide.md](./components-guide.md) → [custom.md](./custom.md) → [go-service-pkg.md](./go-service-pkg.md) |
 | 查阅编码规范 | [coding-standards.md](./coding-standards.md) |
+| 准备 Android 构建环境（出 APK 前） | [android-build-env.md](./android-build-env.md) |
 | 发版 / 提 PR 该往哪分支 | [release-process.md](./release-process.md) |
 
 ## 交流
 
 开发 QQ 群: [1072587329](https://qm.qq.com/q/EyirQpBiW4) （干活群，欢迎加入一起开发，但不受理用户问题）
 
-## AI 自动同步
+## 中英文文档
 
-- 对应 GitHub Action 位于：`.github/workflows/docs-sync.yml`
-- 用途：手动触发后，先固定一个仓库快照，再根据 `docs/en_us/.docs-sync-state.json` 记录的中文源文件 hash，找出该快照里需要同步的 `docs/zh_cn/**` 文档，并把对应内容翻译到 `docs/en_us/**`，最后由 bot 自动创建 PR
-- 当前模式：仅手动 `workflow_dispatch`，自动触发已先注释停用
-- 限制：LLM 只作为逐文件翻译器；diff 收集、文档链接重写、文件写入、允许修改范围校验、推分支和建 PR 都由脚本与 workflow 处理
-- 翻译脚本：`tools/docs/translate_with_llm.py`
-- 运行依赖：一个 `DOCS_TRANSLATION_CONFIG` secret；`MAAEND_BOT_TOKEN` 可选，未配置时使用 GitHub Actions 自带的 `GITHUB_TOKEN`
-- `DOCS_TRANSLATION_CONFIG` 包含翻译端点配置：`api_key`、`model`、`base_url`、可选 `api_style`（`openai`、`anthropic` 或 `gemini`）和 `max_tokens`
-- 可选后端：手动触发时可选择 `translator=copilot`，此时使用 `COPILOT_GITHUB_TOKEN`；默认 `translator=config`，平时不使用 Copilot
-- `pr_branch` 只能使用 `chore/docs-auto-sync*` 前缀，且不能等于默认分支名
+`docs/en_us` 与 `docs/zh_cn` 按相同路径一一对应，都由人工维护。新增或修改文档时，在同一个 PR 里同时改好中英文两份。

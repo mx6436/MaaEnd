@@ -1,0 +1,120 @@
+{
+    "AutoCollectWulingBlightedJadeleaf1Start": {
+        "enabled": false,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingWulingCityTianjingCourtyard"
+            ]
+        },
+        "next": [
+            "AutoCollectWulingBlightedJadeleaf1AssertLocation"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingBlightedJadeleaf1.label"
+        }
+    },
+    "AutoCollectWulingBlightedJadeleaf1End": {
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoCollectWulingBlightedJadeleaf1AssertLocation": {
+        "desc": "传送到采集点",
+        "recognition": "Custom",
+        "custom_recognition": "MapLocateAssertLocation",
+        "custom_recognition_param": {
+            "zone_id": "Wuling_Base",
+            "target": [
+                1037,
+                1778,
+                20,
+                20
+            ]
+        },
+        "action": "DoNothing",
+        "next": [
+            "AutoCollectWulingBlightedJadeleaf1Goto"
+        ]
+    },
+    "AutoCollectWulingBlightedJadeleaf1Goto": {
+        "desc": "前往采集点",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "MapNavigateAction",
+                "custom_action_param": {
+                    "path": [
+                        {
+                            "action": "ZONE",
+                            "zone_id": "Wuling_Base"
+                        },
+                        {
+                            "action": "NAVMESH",
+                            "target": [
+                                1029,
+                                1706
+                            ]
+                        },
+                        [
+                            1026.94,
+                            1708.2,
+                            "COLLECT"
+                        ],
+                        [
+                            1029.06,
+                            1705.76,
+                            "COLLECT"
+                        ],
+                        [
+                            1030.35,
+                            1704.16,
+                            "COLLECT"
+                        ],
+                        [
+                            1030.24,
+                            1701.93,
+                            "COLLECT"
+                        ],
+                        [
+                            1025.94,
+                            1698.25,
+                            "COLLECT"
+                        ],
+                        [
+                            1023.13,
+                            1700.67,
+                            "COLLECT"
+                        ],
+                        [
+                            1022.96,
+                            1703.02,
+                            "COLLECT"
+                        ],
+                        [
+                            1025.01,
+                            1705.42,
+                            "COLLECT"
+                        ],
+                        [
+                            1026.7,
+                            1708.19,
+                            "COLLECT"
+                        ]
+                    ]
+                }
+            }
+        },
+        "next": [
+            "AutoCollectWulingBlightedJadeleaf1End"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    }
+}

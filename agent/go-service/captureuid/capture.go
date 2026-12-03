@@ -7,16 +7,18 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strings"
 	"sync"
 
-	"github.com/MaaXYZ/MaaEnd/agent/go-service/pretask/gamesetting"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/gamesetting"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/pienv"
+	maa "github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 )
 
 const component = "captureuid"
-
-const saltPath = "debug/record/random_salt.txt"
 
 // OutputType 表示 CaptureUid 捕获结果的输出格式。
 type OutputType string
@@ -31,17 +33,17 @@ const (
 )
 
 var (
-	// capturedUid 缓存从 gamesetting 读到的原始 UID 数字；未捕获或失败时为空字符串。
+	// capturedUid 缓存 OCR 或注册表得到的原始 UID 数字；未捕获或失败时为空字符串。
 	capturedUid   string
 	capturedUidMu sync.Mutex
+	uidGeneration uint64
+
+	uidDigitRe = regexp.MustCompile(`\d+`)
 )
 
-// Capture 读取玩家 UID，并按 outputType 返回格式化结果。
-// 缓存恒存原始 UID 数字，输出时才进行转换，因此 use_cache 命中时也能按任意 outputType 返回。
-//   - useCache: if true and cache has a UID, return cached UID immediately
-//   - allowUnknown: if true and registry read fails, return "unknown" instead of error
-//   - outputType: 输出格式，hashed / masked / raw
-func Capture(useCache, allowUnknown bool, outputType OutputType) (string, error) {
+// Capture 捕获玩家 UID，并按 outputType 返回格式化结果。
+// 本地 Win32 控制器从注册表读取；云游戏网页版（CloudWeb）及其他控制器使用 OCR 流程。
+func Capture(ctx *maa.Context, ctrl *maa.Controller, useCache, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
 	if useCache {
 		if uid := GetCachedUID(outputType); uid != "" {
 			log.Debug().Str("component", component).Str("uid", safeUIDForLog(uid, outputType)).
@@ -50,24 +52,113 @@ func Capture(useCache, allowUnknown bool, outputType OutputType) (string, error)
 		}
 	}
 
+	typ := controllerType(ctrl)
+	if typ == "" {
+		return captureErr(allowUnknown, "cannot determine controller type")
+	}
+	if !useRegistryUID(typ) {
+		return captureByOCR(ctx, ctrl, typ, stayOnCurrentScreen, allowUnknown, outputType)
+	}
+
 	raw, err := gamesetting.GetCachedUID()
 	if err != nil {
 		return captureErr(allowUnknown, "gamesetting GetCachedUID failed: %w", err)
 	}
+	return cacheAndFormat(raw, allowUnknown, outputType)
+}
+
+// useRegistryUID 仅本地 Win32 客户端从注册表读 UID；CloudWeb 本机没有游戏客户端，走 OCR。
+func useRegistryUID(ctrlKind string) bool {
+	return ctrlKind == pienv.ControllerKindWin32 && !pienv.IsCloudWebController()
+}
+
+// controllerType 返回归一化后的控制器类别（见 pienv.ControllerKind*）。
+// PI_CONTROLLER 缺失时回退到 controller.GetInfo()：PI 协议允许 Client 省略变量，
+// 少了这层兜底会让 ADB 控制器误走 OCR 流程。ctrl 由调用方传入，本函数不自己取句柄。
+func controllerType(ctrl *maa.Controller) string {
+	return pienv.ResolveControllerKind(ctrl)
+}
+
+func captureByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool, outputType OutputType) (string, error) {
+	raw, err := readUIDByOCR(ctx, ctrl, ctrlKind, stayOnCurrentScreen, allowUnknown)
+	if err != nil || !IsValidRawUID(raw) {
+		return raw, err
+	}
+	return cacheAndFormat(raw, allowUnknown, outputType)
+}
+
+// Observe reads identity without publishing OCR noise into the shared login-session cache.
+func Observe(ctx *maa.Context, ctrl *maa.Controller, outputType OutputType) (string, error) {
+	var raw string
+	var err error
+	typ := controllerType(ctrl)
+	if useRegistryUID(typ) {
+		raw, err = gamesetting.GetCachedUID()
+	} else {
+		raw, err = readUIDByOCR(ctx, ctrl, typ, true, false)
+	}
+	if err != nil {
+		return "", err
+	}
 	if !IsValidRawUID(raw) {
-		// 不写入原值；gamesetting 侧已做同类校验，此处仅作防御性兜底。
-		return captureErr(allowUnknown, "uid is not a valid 8-12 digit uid (len=%d)", len(raw))
+		return "", fmt.Errorf("unverified account identity")
+	}
+	return formatUID(raw, outputType)
+}
+
+func readUIDByOCR(ctx *maa.Context, ctrl *maa.Controller, ctrlKind string, stayOnCurrentScreen, allowUnknown bool) (string, error) {
+	if ctx == nil || ctrl == nil {
+		return captureErr(allowUnknown, "OCR capture requires context and controller")
+	}
+	if !stayOnCurrentScreen {
+		if _, err := ctx.RunTask("SceneEnterMenuOperationalManual"); err != nil {
+			return captureErr(allowUnknown, "failed to navigate to SceneEnterMenuOperationalManual: %w", err)
+		}
 	}
 
+	if job, err := ctrl.PostScreencap(); err == nil {
+		job.Wait()
+	}
+	img, err := ctrl.CacheImage()
+	if err != nil || img == nil {
+		return captureErr(allowUnknown, "screenshot failed: %w", err)
+	}
+	// 移动端 UID 在安全区内；PC 端更靠左，需开检测
+	roi, onlyRec := maa.Rect{60, 690, 155, 25}, true
+	if !pienv.IsAdbLikeControllerType(ctrlKind) {
+		roi, onlyRec = maa.Rect{0, 688, 215, 32}, false
+	}
+	param := maa.OCRParam{
+		ROI:      maa.NewTargetRect(roi),
+		Expected: []string{".*"},
+		OnlyRec:  onlyRec,
+		OrderBy:  maa.OCROrderByLength,
+	}
+	detail, err := ctx.RunRecognitionDirect(maa.RecognitionTypeOCR, &param, img)
+	if err != nil || detail == nil || !detail.Hit {
+		return captureErr(allowUnknown, "uid OCR miss")
+	}
+	digits := extractAllDigits(bestOCRText(detail))
+	if !IsValidRawUID(digits) {
+		return captureErr(allowUnknown, "uid digit count %d not in [8,12]", len(digits))
+	}
+	return digits, nil
+}
+
+func cacheAndFormat(raw string, allowUnknown bool, outputType OutputType) (string, error) {
+	if !IsValidRawUID(raw) {
+		return captureErr(allowUnknown, "uid is not a valid 8-12 digit uid (len=%d)", len(raw))
+	}
 	capturedUidMu.Lock()
+	if capturedUid != raw {
+		uidGeneration++
+	}
 	capturedUid = raw
 	capturedUidMu.Unlock()
-
 	uid, err := formatUID(raw, outputType)
 	if err != nil {
 		return captureErr(allowUnknown, "format uid: %w", err)
 	}
-
 	log.Info().Str("component", component).Str("uid", safeUIDForLog(uid, outputType)).Str("output_type", string(outputType)).Msg("captured uid")
 	return uid, nil
 }
@@ -76,8 +167,16 @@ func Capture(useCache, allowUnknown bool, outputType OutputType) (string, error)
 func ClearCache() {
 	capturedUidMu.Lock()
 	capturedUid = ""
+	uidGeneration++
 	capturedUidMu.Unlock()
 	log.Info().Str("component", component).Msg("uid cache cleared")
+}
+
+// CacheGeneration changes when a different UID is observed or the login session is cleared.
+func CacheGeneration() uint64 {
+	capturedUidMu.Lock()
+	defer capturedUidMu.Unlock()
+	return uidGeneration
 }
 
 // GetCachedUID 返回最近捕获的原始 UID 按 outputType 转换后的结果（线程安全）。
@@ -175,8 +274,37 @@ func normalizeOutputType(s string) (OutputType, error) {
 	}
 }
 
+func bestOCRText(detail *maa.RecognitionDetail) string {
+	if detail == nil || detail.Results == nil {
+		return ""
+	}
+	if detail.Results.Best != nil {
+		if o, ok := detail.Results.Best.AsOCR(); ok {
+			return strings.TrimSpace(o.Text)
+		}
+	}
+	for _, r := range detail.Results.Filtered {
+		if r == nil {
+			continue
+		}
+		if o, ok := r.AsOCR(); ok {
+			return strings.TrimSpace(o.Text)
+		}
+	}
+	return ""
+}
+
+func extractAllDigits(s string) string {
+	parts := uidDigitRe.FindAllString(s, -1)
+	var b strings.Builder
+	for _, p := range parts {
+		b.WriteString(p)
+	}
+	return b.String()
+}
+
 func loadOrCreateSalt() (string, error) {
-	path := saltPath
+	path := fsutil.UserDataPath("debug", "record", "random_salt.txt")
 	data, err := os.ReadFile(path)
 	if err == nil && len(strings.TrimSpace(string(data))) > 0 {
 		return strings.TrimSpace(string(data)), nil
@@ -198,10 +326,10 @@ func loadOrCreateSalt() (string, error) {
 }
 
 func captureErr(allowUnknown bool, format string, args ...any) (string, error) {
+	err := fmt.Errorf(format, args...)
 	if allowUnknown {
-		msg := fmt.Sprintf(format, args...)
-		log.Warn().Str("component", component).Str("reason", msg).Msg("uid capture failed, returning unknown")
+		log.Warn().Str("component", component).Str("reason", err.Error()).Msg("uid capture failed, returning unknown")
 		return "unknown", nil
 	}
-	return "", fmt.Errorf(format, args...)
+	return "", err
 }

@@ -1,0 +1,356 @@
+{
+    "configs": {
+        "name": "自动采集连通性（正例）"
+    },
+    "cases": [
+        {
+            "name": "AutoCollectValleyIVFirebuckle1AssertLocation1",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                446,
+                911
+            ],
+            "goal": [
+                340.15,
+                983.54
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVUmbraline1AssertLocation1",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                446,
+                911
+            ],
+            "goal": [
+                357.84,
+                949.37
+            ]
+        },
+        {
+            "name": "AutoCollectWulingScorchbug1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                611,
+                2583
+            ],
+            "goal": [
+                596.38,
+                2490.12
+            ]
+        },
+        {
+            "name": "AutoCollectWulingGlowbug1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1076,
+                2508
+            ],
+            "goal": [
+                1052.74,
+                2535.91
+            ]
+        },
+        {
+            "name": "AutoCollectWulingFluffedJincao1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                588,
+                2119
+            ],
+            "goal": [
+                507.37,
+                2132.9
+            ]
+        },
+        {
+            "name": "AutoCollectWulingRedjadeGinseng1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                695,
+                2241
+            ],
+            "goal": [
+                732.26,
+                2293.87
+            ]
+        },
+        {
+            "name": "AutoCollectWulingRedjadeGinseng1AssertLocation2",
+            "zone_id": "Wuling_Base",
+            "start": [
+                551,
+                2389
+            ],
+            "goal": [
+                563.08,
+                2400.82
+            ]
+        },
+        {
+            "name": "AutoCollectWulingThornyYazhen1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                588,
+                2119
+            ],
+            "goal": [
+                504.71,
+                2122.16
+            ]
+        },
+        {
+            "name": "AutoCollectWulingAmberRice1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1389,
+                1753
+            ],
+            "goal": [
+                1432.21,
+                1763.47
+            ]
+        },
+        {
+            "name": "AutoCollectWulingBlightedJadeleaf1AssertLocation",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1047,
+                1788
+            ],
+            "goal": [
+                1029,
+                1706
+            ]
+        },
+        {
+            "name": "AutoCollectWulingRubyBolete1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1071,
+                2202
+            ],
+            "goal": [
+                1029.27,
+                2222.41
+            ]
+        },
+        {
+            "name": "AutoCollectWulingRubyBolete1AssertLocation2",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1029,
+                2222
+            ],
+            "goal": [
+                1027.64,
+                2201.9
+            ]
+        },
+        {
+            "name": "AutoCollectWulingUmbronyx1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                834,
+                2412
+            ],
+            "goal": [
+                797.34,
+                2317.76
+            ]
+        },
+        {
+            "name": "AutoCollectWulingRedBolete1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                694,
+                2242
+            ],
+            "goal": [
+                720.05,
+                2263.63
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVAuronyx1AssertLocation1",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                1102,
+                453
+            ],
+            "goal": [
+                1007.91,
+                362.95
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVKalkodendra1AssertLocation1",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                446,
+                911
+            ],
+            "goal": [
+                593.63,
+                979.66
+            ]
+        },
+        {
+            "name": "AutoCollectWulingCrimsonSpearleaf1AssertLocation",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1214.96,
+                598.59
+            ],
+            "goal": [
+                1192.46,
+                575.99
+            ]
+        },
+        {
+            "name": "AutoCollectWulingProtocolith1AssertLocation",
+            "zone_id": "Wuling_L8_382",
+            "start": [
+                142.84,
+                271.89
+            ],
+            "goal": [
+                1598,
+                538.13
+            ]
+        },
+        {
+            "name": "AutoCollectWulingTalosCap1AssertLocation",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1812.07,
+                995.23
+            ],
+            "goal": [
+                1762.32,
+                1016.35
+            ],
+            "goal_deck_y": 126.37
+        },
+        {
+            "name": "AutoCollectWulingFalseAggela1AssertLocation",
+            "zone_id": "Wuling_Base",
+            "start": [
+                1016,
+                1593
+            ],
+            "goal": [
+                914.71,
+                1519.42
+            ]
+        },
+        {
+            "name": "AutoCollectWulingVitrodendra1AssertLocation",
+            "zone_id": "Wuling_Base",
+            "start": [
+                812,
+                1903
+            ],
+            "goal": [
+                829,
+                1885
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVChrysodendra1AssertLocation",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                652,
+                377
+            ],
+            "goal": [
+                728.68,
+                366.75
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVKalkonyx1AssertLocation",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                530,
+                698
+            ],
+            "goal": [
+                532.43,
+                754.71
+            ]
+        },
+        {
+            "name": "AutoCollectValleyIVPinkBolete1AssertLocation",
+            "zone_id": "ValleyIV_Base",
+            "start": [
+                530,
+                697
+            ],
+            "goal": [
+                585,
+                723
+            ]
+        },
+        {
+            "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                593,
+                1565
+            ],
+            "goal": [
+                650,
+                1404.52
+            ]
+        },
+        {
+            "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation4",
+            "zone_id": "Wuling_Base",
+            "start": [
+                651,
+                1398
+            ],
+            "goal": [
+                660.83,
+                1367.48
+            ]
+        },
+        {
+            "name": "AutoCollectWulingBloodcapWulingstone1AssertLocation5",
+            "zone_id": "Wuling_Base",
+            "start": [
+                674,
+                1358
+            ],
+            "goal": [
+                658.27,
+                1332.9
+            ]
+        },
+        {
+            "name": "AutoCollectWulingCosmagaric1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                803,
+                1894
+            ],
+            "goal": [
+                761.72,
+                1858.93
+            ]
+        },
+        {
+            "name": "AutoCollectWulingIgneosite1AssertLocation1",
+            "zone_id": "Wuling_Base",
+            "start": [
+                803,
+                1894
+            ],
+            "goal": [
+                934.22,
+                1943.85
+            ]
+        }
+    ]
+}

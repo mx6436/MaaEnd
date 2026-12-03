@@ -63,7 +63,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "OutpostTradingOperatorAlreadyAssignedPrompt": {
+    "OutpostTradingCheckOperatorAlreadyAssignedDialogText": {
         "desc": "联络干员已派驻到其他据点确认弹窗",
         "recognition": "OCR",
         "roi": [
@@ -78,7 +78,6 @@
         // "%sは%sに派遣中ですが、派遣先を変更しますか？"
         // "%s 오퍼레이터가 %s에 배치되어 있습니다. 현재 거점으로 배치를 변경하시겠습니까?"
         "expected": [
-            // @i18n-skip
             "更改派驻至当前据点",
             "更改派駐至目前據點",
             "(?i)Re-assign\\s*the\\s*operator",
@@ -98,7 +97,7 @@
             162,
             116
         ],
-        "template": "OutpostTrading/OutpostTradingOpenOperatorListButton.png",
+        "template": "OutpostTrading/OperatorLiaisonButton.png",
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0

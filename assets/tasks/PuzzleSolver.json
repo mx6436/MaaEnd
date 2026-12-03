@@ -6,17 +6,19 @@
             "label": "$task.PuzzleSolver.label",
             "entry": "PuzzleSolverMain",
             "description": "$task.PuzzleSolver.description",
-            "option": [
-                "PuzzleSolverMode"
+            "group": [
+                "open_world"
             ],
             "controller": [
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
                 "Win32-Front"
             ],
-            "group": [
-                "open_world"
+            "option": [
+                "PuzzleSolverMode"
             ]
         }
     ],
@@ -93,6 +95,7 @@
                             "next": [] // 仅演示时，主入口不循环
                         },
                         "PuzzleSolverOnSuccess": {
+                            "recognition": "DirectHit", // 仅演示时不会出现结算提示，直接结束
                             "action": "DoNothing",
                             "next": [] // 仅演示时，成功一次之后不循环
                         },

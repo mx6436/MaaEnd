@@ -1,5 +1,3 @@
-from __future__ import annotations
-
 import ctypes
 import inspect
 import json
@@ -16,7 +14,13 @@ from connection_models import (
     RecordingSessionConfig,
     Win32ConnectionConfig,
 )
-from runtime import AGENT_DIR, MAAFW_BIN_DIR, MaaRuntime, RESOURCE_ADB_DIR, RESOURCE_LINUX_DIR
+from runtime import (
+    AGENT_DIR,
+    MAAFW_BIN_DIR,
+    RESOURCE_ADB_DIR,
+    RESOURCE_LINUX_DIR,
+    MaaRuntime,
+)
 
 DEFAULT_ADB_INPUT_METHODS = 1 | 2 | 4
 DEFAULT_ADB_SCREENCAP_METHODS = 1 | 2 | 4 | 64
@@ -150,24 +154,27 @@ class LinuxRecordingConnector(RecordingConnector):
             raise RuntimeError("未选定 gamescope 实例 (缺少 EIS socket 路径)。")
 
         # screencap_method/input_method 枚举与 assets/interface.json 的 Linux-Gamescope
-        # 控制器条目保持一致 (4 = PipeWire / 4 = Libei)。MapNavigator 录制只截图不投递
-        # 按键, input 对录制无实际影响, 但连接器不应自创与项目约定不同的取值。
+        # 控制器条目保持一致 (4 = PipeWire / 4 = Libei)。试跑的导航器使用 Win32
+        # 虚拟键码, 因此必须启用键码转换。
         controller = self._runtime.LinuxController(
             {
                 "screencap_method": 4,
                 "input_method": 4,
                 "pw_node_id": pw_node_id,
                 "eis_socket_path": eis_socket_path,
+                "use_win32_vk_code": True,
             }
         )
         controller.post_connection().wait()
         return controller
 
     def attach_resource(self, resource: Any) -> None:
-        attach_path = getattr(resource, "post_path", None)
-        if callable(attach_path) and RESOURCE_LINUX_DIR.exists():
+        if RESOURCE_LINUX_DIR.exists():
             try:
-                attach_path(str(RESOURCE_LINUX_DIR)).wait()
+                job = resource.post_bundle(str(RESOURCE_LINUX_DIR))
+                job.wait()
+                if not job.succeeded:
+                    raise RuntimeError("资源装载未成功。")
             except Exception as exc:
                 raise RuntimeError(f"附加 Linux 资源失败: {exc}") from exc
 
@@ -248,7 +255,7 @@ def list_gamescope_instances(runtime: Any) -> list[dict[str, Any]]:
     try:
         runtime.Library.open(MAAFW_BIN_DIR)
         instances = toolkit.find_gamescope_instances()
-    except Exception as exc:  # noqa: BLE001
+    except Exception as exc:
         return [{"error": str(exc)}]
     return [
         {
@@ -438,7 +445,7 @@ def find_toolkit_adb_device(toolkit_type: Any, adb_path: str, address: str) -> d
     candidate_invocations = []
     if adb_path:
         candidate_invocations.append((adb_path,))
-    candidate_invocations.append(tuple())
+    candidate_invocations.append(())
 
     for args in candidate_invocations:
         try:

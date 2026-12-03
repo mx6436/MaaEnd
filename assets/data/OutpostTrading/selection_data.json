@@ -541,6 +541,42 @@
                 "ja_jp": "リーノ",
                 "ko_kr": "리노"
             }
+        },
+        "Si": {
+            "names": {
+                "zh_cn": "祀",
+                "zh_tw": "祀",
+                "en_us": "Si",
+                "ja_jp": "スー",
+                "ko_kr": "사"
+            }
+        },
+        "ArgentFlow": {
+            "names": {
+                "zh_cn": "明河",
+                "zh_tw": "明河",
+                "en_us": "Argent Flow",
+                "ja_jp": "ミンホ",
+                "ko_kr": "명하"
+            }
+        },
+        "Purrchena": {
+            "names": {
+                "zh_cn": "噗切娜",
+                "zh_tw": "噗切娜",
+                "en_us": "Purrchena",
+                "ja_jp": "プチエナ",
+                "ko_kr": "푸치나"
+            }
+        },
+        "Kay": {
+            "names": {
+                "zh_cn": "小刻",
+                "zh_tw": "小刻",
+                "en_us": "Kay",
+                "ja_jp": "ケーちゃん",
+                "ko_kr": "케르"
+            }
         }
     },
     "location_order": [
@@ -622,6 +658,11 @@
                     "name": "Laevatain",
                     "bonus_tier": 0,
                     "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
+                    "name": "Kay",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
                 },
                 {
                     "name": "Typhoeus",
@@ -803,6 +844,11 @@
                     "outpost_prosperity_max_bonus_tier": 1
                 },
                 {
+                    "name": "Si",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
                     "name": "Camille",
                     "bonus_tier": 2,
                     "outpost_prosperity_max_bonus_tier": 0
@@ -891,6 +937,11 @@
                     "outpost_prosperity_max_bonus_tier": 1
                 },
                 {
+                    "name": "Kay",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
                     "name": "Typhoeus",
                     "bonus_tier": 1,
                     "outpost_prosperity_max_bonus_tier": 1
@@ -936,18 +987,6 @@
                 "ko_kr": "천왕 평지 건설 지원소"
             },
             "items": [
-                {
-                    "item_id": "item_activity_xiranite_enr_lung",
-                    "rarity": 5,
-                    "unit_price": 200,
-                    "activity_id": "activity_limited_formula_2"
-                },
-                {
-                    "item_id": "item_activity_xiranite_lung",
-                    "rarity": 4,
-                    "unit_price": 100,
-                    "activity_id": "activity_limited_formula_2"
-                },
                 {
                     "item_id": "item_proc_battery_4",
                     "rarity": 4,
@@ -1021,12 +1060,22 @@
                     "outpost_prosperity_max_bonus_tier": 1
                 },
                 {
+                    "name": "ArgentFlow",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
                     "name": "Arcane",
                     "bonus_tier": 2,
                     "outpost_prosperity_max_bonus_tier": 0
                 },
                 {
                     "name": "Wulfgard",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
+                    "name": "Kay",
                     "bonus_tier": 2,
                     "outpost_prosperity_max_bonus_tier": 0
                 },
@@ -1058,6 +1107,7 @@
             ],
             "restore_operators": [
                 "Tangtang",
+                "ArgentFlow",
                 "Arcane",
                 "Wulfgard",
                 "MiFu",
@@ -1074,18 +1124,6 @@
                 "ko_kr": "심장 수복실"
             },
             "items": [
-                {
-                    "item_id": "item_activity_xiranite_enr_lung",
-                    "rarity": 5,
-                    "unit_price": 200,
-                    "activity_id": "activity_limited_formula_2"
-                },
-                {
-                    "item_id": "item_activity_xiranite_lung",
-                    "rarity": 4,
-                    "unit_price": 100,
-                    "activity_id": "activity_limited_formula_2"
-                },
                 {
                     "item_id": "item_xiranite_enr_powder",
                     "rarity": 3,
@@ -1144,6 +1182,16 @@
                     "outpost_prosperity_max_bonus_tier": 0
                 },
                 {
+                    "name": "Si",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
+                    "name": "ArgentFlow",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
                     "name": "MiFu",
                     "bonus_tier": 1,
                     "outpost_prosperity_max_bonus_tier": 1
@@ -1160,6 +1208,11 @@
                 },
                 {
                     "name": "Akekuri",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
+                    "name": "Purrchena",
                     "bonus_tier": 2,
                     "outpost_prosperity_max_bonus_tier": 0
                 },
@@ -1181,6 +1234,7 @@
             ],
             "restore_operators": [
                 "ZhuangFangyi",
+                "Si",
                 "Akekuri",
                 "Pogranichnik",
                 "Yvonne",
@@ -1196,18 +1250,6 @@
                 "ko_kr": "영천대 건설 기지"
             },
             "items": [
-                {
-                    "item_id": "item_activity_xiranite_enr_lung",
-                    "rarity": 5,
-                    "unit_price": 200,
-                    "activity_id": "activity_limited_formula_2"
-                },
-                {
-                    "item_id": "item_activity_xiranite_lung",
-                    "rarity": 4,
-                    "unit_price": 100,
-                    "activity_id": "activity_limited_formula_2"
-                },
                 {
                     "item_id": "item_copper_enr2_cmpt",
                     "rarity": 4,
@@ -1251,12 +1293,22 @@
                     "outpost_prosperity_max_bonus_tier": 0
                 },
                 {
+                    "name": "ArgentFlow",
+                    "bonus_tier": 0,
+                    "outpost_prosperity_max_bonus_tier": 0
+                },
+                {
                     "name": "Lifeng",
                     "bonus_tier": 0,
                     "outpost_prosperity_max_bonus_tier": 0
                 },
                 {
                     "name": "MiFu",
+                    "bonus_tier": 1,
+                    "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
+                    "name": "Si",
                     "bonus_tier": 1,
                     "outpost_prosperity_max_bonus_tier": 1
                 },
@@ -1274,6 +1326,11 @@
                     "name": "Xaihi",
                     "bonus_tier": 1,
                     "outpost_prosperity_max_bonus_tier": 1
+                },
+                {
+                    "name": "Kay",
+                    "bonus_tier": 2,
+                    "outpost_prosperity_max_bonus_tier": 0
                 },
                 {
                     "name": "Typhoeus",

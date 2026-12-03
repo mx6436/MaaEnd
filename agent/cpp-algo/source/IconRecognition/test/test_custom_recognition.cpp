@@ -5,16 +5,19 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 #include <MaaFramework/Utility/MaaBuffer.h>
 #include <MaaUtils/Logger.h>
 #include <MaaUtils/NoWarningCV.hpp>
+#include <MaaUtils/Platform.h>
 #include <meojson/json.hpp>
 
 #include "../../utils.h"
 #include "IconRecognitionRecognition.h"
 #include "IconRecognizer.h"
+#include "detail/Attach.h"
 #include "detail/RecognitionDiagnostics.h"
 
 namespace
@@ -135,6 +138,108 @@ void RequireUntouched(const MaaRect& box)
     Require(box.x == 101 && box.y == 202 && box.width == 303 && box.height == 404, "failed recognition must not write out_box");
 }
 
+void TestAttachOverridesSupportedArrays()
+{
+    for (const auto& [parameter, entries] : {
+             std::pair { "item_ids", json::array { "item_copper_ore", "item_iron_ore" } },
+             std::pair { "item_filters", json::array { "Normal:Ore", "Normal:Product" } },
+             std::pair { "additional_item_filters", json::array { "Normal:Ore", "Normal:Product" } },
+             std::pair { "excluded_item_ids", json::array { "item_copper_ore", "item_iron_ore" } },
+             std::pair { "item_recheck_filters", json::array { "Normal:Ore", "Normal:Product" } },
+         }) {
+        const json::object parameters { { parameter, json::array { entries.at(0) } } };
+        const std::string prefix = std::string("IconRecognition.") + parameter + ".";
+        const json::object data {
+            { "attach",
+              json::object {
+                  { prefix + entries.at(0).as_string(), true },
+                  { prefix + entries.at(1).as_string(), true },
+                  { prefix + "unselected", false },
+              } },
+        };
+        const auto output = iconrecognition::detail::ApplyAttach(parameters, data);
+        Require(
+            output.at(parameter).dumps() == json::value(entries).dumps(),
+            "attach must replace each supported array with all true entries");
+    }
+}
+
+void TestAttachPreservesDefaultArrays()
+{
+    const json::object parameters {
+        { "item_ids", json::array { "item_copper_ore" } },
+        { "item_filters", json::array { "Normal:Ore" } },
+    };
+    // 未配置或全部取消都应沿用默认值，而不是清空数组改变识别范围。
+    for (const auto& data : {
+             json::object {},
+             json::object { { "attach", json::object {} } },
+             json::object {
+                 { "attach",
+                   json::object {
+                       { "IconRecognition.item_ids.item_copper_ore", false },
+                       { "IconRecognition.item_ids.item_iron_ore", false },
+                       { "IconRecognition.item_filters.Normal:Ore", false },
+                   } },
+             },
+         }) {
+        const auto output = iconrecognition::detail::ApplyAttach(parameters, data);
+        Require(json::value(output).dumps() == json::value(parameters).dumps(), "absent or all-false attach flags must preserve defaults");
+    }
+}
+
+void TestAttachDoesNotModifyUnrelatedData()
+{
+    const json::object parameters {
+        { "item_ids", json::array { "item_copper_ore" } },
+        { "item_filters", json::array { "Normal:Ore" } },
+        { "threshold", 0.8 },
+    };
+    const json::object data {
+        { "attach",
+          json::object {
+              { "IconRecognition.item_ids.item_iron_ore", true },
+              { "OtherRecognition.item_ids.item_copper_ore", "not a boolean" },
+          } },
+    };
+    const auto original_parameters = json::value(parameters).dumps();
+    const auto original_data = json::value(data).dumps();
+    auto expected = parameters;
+    expected["item_ids"] = json::array { "item_iron_ore" };
+    const auto output = iconrecognition::detail::ApplyAttach(parameters, data);
+    Require(
+        json::value(output).dumps() == json::value(expected).dumps(),
+        "attach must ignore other namespaces and preserve unrelated parameters");
+    Require(json::value(parameters).dumps() == original_parameters, "attach must not mutate the original parameters");
+    Require(json::value(data).dumps() == original_data, "attach must not mutate the node data");
+}
+
+void TestMalformedAttachIsRejected()
+{
+    const json::object parameters { { "item_ids", json::array { "item_copper_ore" } } };
+    for (const auto& [attach, expected_message] : {
+             std::pair { json::value(json::array {}), "must be an object" },
+             std::pair { json::value(json::object { { "IconRecognition.item_ids", true } }), "IconRecognition.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition..item_iron_ore", true } }), "IconRecognition.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition.item_ids.", true } }), "IconRecognition.<parameter>.<entry>" },
+             std::pair { json::value(json::object { { "IconRecognition.threshold.0.8", true } }), "does not support parameter" },
+             std::pair { json::value(json::object { { "IconRecognition.item_ids.item_iron_ore", 1 } }), "must be booleans" },
+         }) {
+        const json::object data { { "attach", attach } };
+        bool rejected = false;
+        try {
+            iconrecognition::detail::ApplyAttach(parameters, data);
+        }
+        catch (const std::invalid_argument& error) {
+            rejected = true;
+            Require(
+                std::string_view(error.what()).find(expected_message) != std::string_view::npos,
+                "attach failure must identify the invalid configuration");
+        }
+        Require(rejected, "malformed attach configuration must be rejected");
+    }
+}
+
 // 参数校验只需要有效图像，直接读取测试集真实截图；路径由 CMake 注入，不依赖当前工作目录。
 void TestEmptyImageWritesInvalidImageDetail()
 {
@@ -233,6 +338,9 @@ void TestMalformedScalarParametersAreRejected()
              std::pair { R"({"grid_type":"single_roi","debug":"bad"})", "debug" },
              std::pair { R"({"grid_type":"transfer","deduplicate":"bad"})", "deduplicate" },
              std::pair { R"({"grid_type":"single_roi","recognize_region_unavailable":"bad"})", "recognize_region_unavailable" },
+             std::pair { R"({"grid_type":"transfer","order_by":1})", "order_by" },
+             std::pair { R"({"grid_type":"transfer","order_by":"bad"})", "order_by" },
+             std::pair { R"({"grid_type":"transfer","reverse":"bad"})", "reverse" },
          }) {
         MaaRect out_box { 101, 202, 303, 404 };
         const auto detail = RunFailure(image.get(), param, out_box);
@@ -267,29 +375,57 @@ void TestSuccessfulTransferRecognitionUsesPrimaryCellBox()
     Require(!pixels.empty(), "real contract screenshot must be readable");
     image.set(pixels);
     const MaaRect roi { 154, 202, 983, 291 };
-    MaaRect out_box { 0, 0, 0, 0 };
-    StringBuffer detail;
-    const MaaBool matched = iconrecognition::IconRecognitionRun(
-        nullptr,
-        0,
-        "IconRecognitionTest",
-        "IconRecognition",
-        R"({"grid_type":"transfer"})",
-        image.get(),
-        &roi,
-        nullptr,
-        &out_box,
-        detail.get());
-    Require(matched, "representative transfer screenshot must match");
-    const auto object = detail.detail();
-    Require(object.contains("matched") && object.at("matched").as_boolean(), "successful detail must report matched=true");
-    Require(object.contains("matches") && !object.at("matches").as_array().empty(), "successful detail must contain matches");
-    const auto& cell_box = object.at("matches").as_array().at(0).as_object().at("cell_box").as_array();
-    Require(cell_box.size() == 4, "successful match cell_box must contain four components");
-    Require(out_box.x == cell_box.at(0).as_integer(), "out_box.x must equal the primary cell box");
-    Require(out_box.y == cell_box.at(1).as_integer(), "out_box.y must equal the primary cell box");
-    Require(out_box.width == cell_box.at(2).as_integer(), "out_box.width must equal the primary cell box");
-    Require(out_box.height == cell_box.at(3).as_integer(), "out_box.height must equal the primary cell box");
+    for (const char* param : {
+             R"({"grid_type":"transfer"})",
+             R"({"grid_type":"transfer","order_by":"natural"})",
+             R"({"grid_type":"transfer","order_by":"natural","reverse":true})",
+         }) {
+        MaaRect out_box { 101, 202, 303, 404 };
+        StringBuffer detail;
+        const MaaBool matched = iconrecognition::IconRecognitionRun(
+            nullptr,
+            0,
+            "IconRecognitionTest",
+            "IconRecognition",
+            param,
+            image.get(),
+            &roi,
+            nullptr,
+            &out_box,
+            detail.get());
+        Require(matched, "representative transfer screenshot must match");
+        RequireUntouched(out_box);
+        const auto object = detail.detail();
+        Require(!object.contains("matches"), "successful callback must not retain the old aggregate payload");
+        Require(
+            object.contains("$filtered") && !object.at("$filtered").as_array().empty(),
+            "successful detail must contain filtered results");
+        const auto& filtered = object.at("$filtered").as_array();
+        const bool natural = std::string_view(param).find("natural") != std::string_view::npos;
+        const bool reverse = std::string_view(param).find("reverse") != std::string_view::npos;
+        for (std::size_t index = 0; index < filtered.size(); ++index) {
+            const auto& entry = filtered.at(index).as_object();
+            const auto& item = entry.at("detail").as_object();
+            Require(entry.at("box").dumps() == item.at("cell_box").dumps(), "each result box must equal its own cell_box");
+            Require(item.contains("item_id") && !item.contains("matches"), "each result must carry exactly one item detail");
+            if (index == 0) {
+                continue;
+            }
+            const auto& previous = filtered.at(index - 1).as_object().at("detail").as_object();
+            if (natural) {
+                const auto current_position = std::pair { item.at("row").as_integer(), item.at("column").as_integer() };
+                const auto previous_position = std::pair { previous.at("row").as_integer(), previous.at("column").as_integer() };
+                Require(
+                    reverse ? current_position <= previous_position : previous_position <= current_position,
+                    "natural ordering must follow grid rows and columns");
+            }
+            else {
+                Require(
+                    previous.at("score").as_double() >= item.at("score").as_double(),
+                    "default ordering must preserve descending scores");
+            }
+        }
+    }
 }
 
 void TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters()
@@ -299,7 +435,7 @@ void TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters()
     Require(!pixels.empty(), "real single ROI screenshot must be readable");
     image.set(pixels);
     const MaaRect roi { 1177, 450, 54, 54 };
-    MaaRect out_box { 0, 0, 0, 0 };
+    MaaRect out_box { 101, 202, 303, 404 };
     StringBuffer detail;
     const MaaBool matched = iconrecognition::IconRecognitionRun(
         nullptr,
@@ -314,32 +450,33 @@ void TestSuccessfulSingleRoiRecognitionHonorsRecheckFilters()
         detail.get());
     Require(matched, "single ROI screenshot must pass the candidate recheck");
     const auto object = detail.detail();
-    Require(object.contains("matches") && object.at("matches").as_array().size() == 1, "single ROI must contain one match");
-    const auto& cell_box = object.at("matches").as_array().at(0).as_object().at("cell_box").as_array();
-    Require(
-        out_box.x == cell_box.at(0).as_integer() && out_box.y == cell_box.at(1).as_integer() && out_box.width == cell_box.at(2).as_integer()
-            && out_box.height == cell_box.at(3).as_integer(),
-        "single ROI out_box must use the matched cell");
+    Require(object.contains("$filtered") && object.at("$filtered").as_array().size() == 1, "single ROI must contain one filtered result");
+    const auto& entry = object.at("$filtered").as_array().at(0).as_object();
+    const auto& item = entry.at("detail").as_object();
+    Require(entry.at("box").dumps() == item.at("cell_box").dumps(), "single ROI result must use its matched cell");
+    Require(item.at("item_id").as_string() == "item_proc_battery_3", "candidate recheck must preserve the requested item");
+    RequireUntouched(out_box);
 }
 
 void TestGridDiagnosticsSerializeSelectionEvidence()
 {
     iconrecognition::detail::RecognitionDiagnostics diagnostics;
-    diagnostics.grids.push_back(iconrecognition::detail::GridSelectionDiagnostics {
-        .origin = cv::Point2d(161.0, 217.0),
-        .pitch = cv::Point2d(69.0, 69.0),
-        .rows = 2,
-        .columns = 1,
-        .best_score = 0.91,
-        .second_score = 0.42,
-        .score_margin = 0.49,
-        .structure_score = 0.72,
-        .rarity_score = 0.95,
-        .consistency_score = 1.0,
-        .trusted_rarity_cells = { 0, 1, 0, 0, 0, 0 },
-        .fallback_used = false,
-        .rejected_reasons = { "legacy-conflict" },
-    });
+    diagnostics.grids.push_back(
+        iconrecognition::detail::GridSelectionDiagnostics {
+            .origin = cv::Point2d(161.0, 217.0),
+            .pitch = cv::Point2d(69.0, 69.0),
+            .rows = 2,
+            .columns = 1,
+            .best_score = 0.91,
+            .second_score = 0.42,
+            .score_margin = 0.49,
+            .structure_score = 0.72,
+            .rarity_score = 0.95,
+            .consistency_score = 1.0,
+            .trusted_rarity_cells = { 0, 1, 0, 0, 0, 0 },
+            .fallback_used = false,
+            .rejected_reasons = { "legacy-conflict" },
+        });
 
     const auto object = diagnostics.to_json().as_object();
     Require(!object.contains("performance"), "normal diagnostics must not serialize debug performance data");
@@ -353,7 +490,7 @@ void TestGridDiagnosticsSerializeSelectionEvidence()
 
 void TestRecognizerPreloadsEveryRequestedTemplateSize()
 {
-    iconrecognition::IconRecognizer recognizer(get_exe_dir() / ".." / "data" / "IconRecognition");
+    iconrecognition::IconRecognizer recognizer(MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME) / "data" / "IconRecognition");
     Require(recognizer.initialize(), "preload recognizer must initialize");
 
     iconrecognition::RecognitionRequest transfer;
@@ -372,6 +509,12 @@ void TestRecognizerPreloadsEveryRequestedTemplateSize()
 int main()
 {
     try {
+        // 生产入口以 CWD 作为安装根；运行时目录按安装根布局生成（agent/ 与 data/、resource/ 同级）。
+        std::filesystem::current_path(MAA_NS::path(ICON_RECOGNITION_TEST_RUNTIME));
+        TestAttachOverridesSupportedArrays();
+        TestAttachPreservesDefaultArrays();
+        TestAttachDoesNotModifyUnrelatedData();
+        TestMalformedAttachIsRejected();
         TestEmptyImageWritesInvalidImageDetail();
         TestUnknownGridTypeIsRejected();
         TestRequiredParametersAreRejected();

@@ -16,9 +16,13 @@
         "rate_limit": 0,
         "next": [
             "AutoStockTargetCanNotBuyValleyIV",
-            "[JumpBack]AutoStockBuyItemValleyIVTask",
-            "SoldOut",
-            "[JumpBack]AutoStockSwipeValleyIV"
+            "[JumpBack]AutoStockBuyItemValleyIVTaskEngravingPermit",
+            "[JumpBack]AutoStockBuyItemValleyIVTaskDaily",
+            "[JumpBack]AutoStockBuyItemValleyIVTaskIndustrial",
+            "[JumpBack]AutoStockBuyItemValleyIVTaskCultural",
+            "AutoStockSoldOutValleyIV",
+            "[JumpBack]AutoStockSwipeValleyIV",
+            "AutoStockNoMoreTargetValleyIV"
         ]
     },
     "AutoStockTargetCompareValleyIV": {
@@ -48,15 +52,139 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "AutoStockBuyItemValleyIVTask": {
-        "desc": "识别商品，并进入购买流程",
+    // 每个折扣分组对应一条购买任务：命中该分组的商品名白名单 + 该分组折扣档位后才点击商品。
+    "AutoStockBuyItemValleyIVTaskEngravingPermit": {
+        "desc": "识别四号谷地刻写券，并进入购买流程",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
                     "AutoStockInStapleItem",
-                    "AutoStockInStapleItemName_Expected",
-                    "AutoStockInStapleItemDiscountsValleyIV"
+                    "AutoStockInStapleItemNameEngravingPermit_Expected",
+                    "AutoStockInStapleItemDiscountsValleyIVEngravingPermit"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "AutoStockStapleQuantityControl"
+                    ]
+                },
+                "target_offset": [
+                    -45,
+                    85,
+                    -30,
+                    0
+                ]
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStapleQuantityControl"
+        ],
+        "focus": {
+            "Node.Action.Failed": "$task.AutoStockStaple.focus.quantity_control.purchase_page_failed"
+        }
+    },
+    "AutoStockBuyItemValleyIVTaskDaily": {
+        "desc": "识别四号谷地日用消耗类商品，并进入购买流程",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockInStapleItem",
+                    "AutoStockInStapleItemNameDaily_Expected",
+                    "AutoStockInStapleItemDiscountsValleyIVDaily"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "AutoStockStapleQuantityControl"
+                    ]
+                },
+                "target_offset": [
+                    -45,
+                    85,
+                    -30,
+                    0
+                ]
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStapleQuantityControl"
+        ],
+        "focus": {
+            "Node.Action.Failed": "$task.AutoStockStaple.focus.quantity_control.purchase_page_failed"
+        }
+    },
+    "AutoStockBuyItemValleyIVTaskIndustrial": {
+        "desc": "识别四号谷地工业货品类商品，并进入购买流程",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockInStapleItem",
+                    "AutoStockInStapleItemNameIndustrial_Expected",
+                    "AutoStockInStapleItemDiscountsValleyIVIndustrial"
+                ],
+                "box_index": 2
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "AutoStockStapleQuantityControl"
+                    ]
+                },
+                "target_offset": [
+                    -45,
+                    85,
+                    -30,
+                    0
+                ]
+            }
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStapleQuantityControl"
+        ],
+        "focus": {
+            "Node.Action.Failed": "$task.AutoStockStaple.focus.quantity_control.purchase_page_failed"
+        }
+    },
+    "AutoStockBuyItemValleyIVTaskCultural": {
+        "desc": "识别四号谷地人文物产类商品，并进入购买流程",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "AutoStockInStapleItem",
+                    "AutoStockInStapleItemNameCultural_Expected",
+                    "AutoStockInStapleItemDiscountsValleyIVCultural"
                 ],
                 "box_index": 2
             }
@@ -130,6 +258,77 @@
                 99,
                 176
             ]
+        }
+    },
+    "AutoStockNoMoreTargetValleyIV": {
+        "desc": "滑动次数用完仍在物资调度页：列表已到底且没有符合条件的商品，结束当前区域",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "InValleyIVText",
+                    "InStapleColor"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    // 售罄后按右上角「余额/上限」判断券是否溢出：溢出时播报提示，否则空节点接住，两种情况都结束本地区扫描。
+    "AutoStockSoldOutValleyIV": {
+        "desc": "四号谷地已售罄：判断调度券是否已超过上限",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    274,
+                    720
+                ],
+                "expected": [
+                    "已售罄",
+                    "已售完",
+                    "(?i)Sold\\s*Out",
+                    "完売"
+                ],
+                "replace": [
+                    "馨",
+                    "罄"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoStockStockBillOverflowValleyIV",
+            "EmptyNode"
+        ]
+    },
+    "AutoStockStockBillOverflowValleyIV": {
+        "desc": "四号谷地调度券余额大于上限（券已溢出）",
+        "recognition": {
+            "type": "Custom",
+            "param": {
+                "custom_recognition": "ExpressionRecognition",
+                "custom_recognition_param": {
+                    "expression": "{AutoStockCurrentStockBill}>{AutoStockCurrentStockBillCap}"
+                }
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "focus": {
+            "Node.Recognition.Succeeded": {
+                "content": "$task.AutoStockStaple.focus.stock_bill_overflow.valley_iv",
+                "display": [
+                    "log",
+                    "notification"
+                ]
+            }
         }
     }
 }

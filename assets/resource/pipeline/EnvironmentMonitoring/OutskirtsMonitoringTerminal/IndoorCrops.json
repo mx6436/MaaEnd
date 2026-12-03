@@ -82,10 +82,10 @@
         "recognition": "TemplateMatch",
         "roi": "CheckIndoorCropsText",
         "roi_offset": [
-            -18,
+            -20,
             0,
             0,
-            28
+            50
         ],
         "template": "EnvironmentMonitoring/PhotoIcon.png",
         "threshold": 0.8,
@@ -93,7 +93,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckIndoorCropsJob": {
+    "CheckIndoorCropsJobText": {
         "desc": "检查室内作物委托是否可以接取",
         "recognition": "OCR",
         "roi": "CheckIndoorCropsIcon",
@@ -162,7 +162,7 @@
         "all_of": [
             "CheckIndoorCropsText",
             "CheckIndoorCropsIcon",
-            "CheckIndoorCropsJob"
+            "CheckIndoorCropsJobText"
         ],
         "box_index": 2,
         "pre_delay": 0,
@@ -196,6 +196,17 @@
         "all_of": [
             "InIndoorCropsMission"
         ],
+        // 面板入场动画期间点击可能被吞掉，等按钮区域静止后再继续
+        // （wait_freezes 按 ROI 整体判定静止，区域越大越容易把按钮位移稀释掉）
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                904,
+                580,
+                368,
+                130
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -223,7 +234,7 @@
         "desc": "室内作物任务已经在追踪中",
         "recognition": "And",
         "all_of": [
-            "AlreadyTrackedMissionButton",
+            "CheckAlreadyTrackingText",
             "InIndoorCropsMission"
         ],
         "pre_delay": 0,
@@ -383,7 +394,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        474.12,
+                        570.12,
                         1772.18
                     ]
                 },
@@ -421,7 +432,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        474.12,
+                        570.12,
                         1772.18
                     ]
                 },
@@ -449,12 +460,12 @@
         "desc": "在室内作物任务拍照点开始拍照",
         "pre_delay": 0,
         "anchor": {
-            "EnvironmentMonitoringBackToTerminal": "EnvironmentMonitoringGoToOutskirtsMonitoringTerminal"
+            "TakePhotoDone": "EnvironmentMonitoringGoToOutskirtsMonitoringTerminal"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "EnvironmentMonitoringTakePhoto"
+            "TakePhoto"
         ]
     }
 }

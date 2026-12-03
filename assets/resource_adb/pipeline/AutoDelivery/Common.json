@@ -15,7 +15,7 @@
             590
         ]
     },
-    "AutoDeliveryCheckDeliveryMissionListItem": {
+    "AutoDeliveryCheckDeliveryMissionListItemText": {
         "roi": [
             105,
             85,
@@ -23,7 +23,7 @@
             590
         ]
     },
-    "AutoDeliveryCheckDeliveryMissionSelected": {
+    "AutoDeliveryCheckDeliveryMissionSelectedText": {
         "roi": [
             570,
             70,
@@ -39,7 +39,7 @@
             43
         ]
     },
-    "AutoDeliveryCheckDestinationYellowText": {
+    "AutoDeliveryCheckDestinationYellowColor": {
         "roi": [
             621,
             247,
@@ -63,6 +63,25 @@
             270
         ]
     },
+    "AutoDeliveryCheckSubmitGoodsNameText": {
+        "roi": [
+            720,
+            349,
+            240,
+            270
+        ]
+    },
+    "AutoDeliveryCheckSubmitGoodsTarget": {
+        "pre_wait_freezes": {
+            "time": 300,
+            "target": [
+                720,
+                349,
+                240,
+                270
+            ]
+        }
+    },
     "AutoDeliveryScrollMissionList": {
         "post_wait_freezes": {
             "time": 300,
@@ -73,5 +92,21 @@
                 590
             ]
         }
+    },
+    "AutoDeliverySubmitGoodsInteractScan": {
+        "roi": [
+            720,
+            349,
+            240,
+            270
+        ]
+    },
+    "AutoDeliverySubmitGoodsInteractText": {
+        "roi": [
+            720,
+            349,
+            240,
+            270
+        ]
     }
 }

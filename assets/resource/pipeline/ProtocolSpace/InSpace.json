@@ -4,20 +4,7 @@
         "recognition": "Or",
         "any_of": [
             "WhiteConfirmButtonType1",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    -250,
-                    -150,
-                    250,
-                    150
-                ],
-                "expected": [
-                    "进入",
-                    "進入",
-                    "Enter"
-                ]
-            }
+            "ProtocolSpaceEnterSpaceText"
         ],
         "pre_delay": 0,
         "action": {
@@ -36,25 +23,27 @@
             "ProtocolSpaceEnterSpace"
         ]
     },
+    "ProtocolSpaceEnterSpaceText": {
+        "desc": "识别进入协议空间按钮文本",
+        "recognition": "OCR",
+        "roi": [
+            -250,
+            -150,
+            250,
+            150
+        ],
+        "expected": [
+            "进入",
+            "進入",
+            "Enter"
+        ]
+    },
     "ProtocolSpaceEnterSpace": {
         "desc": "进入协议空间",
         "recognition": "And",
         "all_of": [
             "WhiteConfirmButtonType1",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    -250,
-                    -150,
-                    250,
-                    150
-                ],
-                "expected": [
-                    "进入",
-                    "進入",
-                    "Enter"
-                ]
-            }
+            "ProtocolSpaceEnterSpaceText"
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
@@ -100,59 +89,12 @@
         "threshold": 0.9,
         "pre_wait_freezes": 200,
         "next": [
-            "[JumpBack]ProtocolSpaceTeamChoose",
+            "[JumpBack]PrepareTeamChoose",
             "ProtocolSpaceEnterSpaceConfirm"
         ]
     },
-    "ProtocolSpaceTeamChooseTextRecognition": {
-        "desc": "识别协议空间队伍",
-        "recognition": "OCR",
-        "roi": [
-            0,
-            -60,
-            500,
-            35
-        ],
-        "expected": [
-            "01"
-        ]
-    },
-    "ProtocolSpaceTeamChoose": {
-        "desc": "选择协议空间队伍",
-        "recognition": "And",
-        "all_of": [
-            "ProtocolSpaceTeamChooseTextRecognition",
-            {
-                "recognition": "ColorMatch",
-                "roi": "ProtocolSpaceTeamChooseTextRecognition",
-                "roi_offset": [
-                    -30,
-                    0,
-                    10,
-                    0
-                ],
-                "lower": [
-                    0,
-                    0,
-                    0
-                ],
-                "upper": [
-                    45,
-                    45,
-                    45
-                ],
-                "connected": true,
-                "count": 200
-            }
-        ],
-        "action": "Click",
-        "post_wait_freezes": 200,
-        "focus": {
-            "Node.Action.Succeeded": "$task.ProtocolSpace.focus.select_team"
-        }
-    },
     "ProtocolSpacePopupSanityLowExit": {
-        "desc": "弹出理智不足，退出任务",
+        "desc": "弹出理智不足",
         "recognition": {
             "type": "OCR",
             "param": {
@@ -177,20 +119,8 @@
         "enabled": false,
         "recognition": "And",
         "all_of": [
-            "CancelButton",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    279,
-                    295,
-                    310,
-                    40
-                ],
-                "expected": [
-                    "理智不足",
-                    "Insufficient Sanity"
-                ]
-            }
+            "GrayCancelButton",
+            "ProtocolSpacePopupSanityLowExit"
         ],
         "box_index": 0,
         "action": "Click",
@@ -221,19 +151,7 @@
         "desc": "弹出理智不足，继续下一轮",
         "recognition": "And",
         "all_of": [
-            {
-                "recognition": "OCR",
-                "roi": [
-                    279,
-                    295,
-                    310,
-                    40
-                ],
-                "expected": [
-                    "理智不足",
-                    "Insufficient Sanity"
-                ]
-            },
+            "ProtocolSpacePopupSanityLowExit",
             "YellowConfirmButtonType1"
         ],
         "box_index": 1,
@@ -250,20 +168,7 @@
         "recognition": "Or",
         "any_of": [
             "YellowConfirmButtonType2",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    -250,
-                    -150,
-                    250,
-                    150
-                ],
-                "expected": [
-                    "进入",
-                    "進入",
-                    "Enter"
-                ]
-            }
+            "ProtocolSpaceEnterSpaceText"
         ],
         "pre_wait_freezes": 400,
         "action": "Custom",
@@ -281,41 +186,52 @@
         }
     },
     "ProtocolSpaceEnterSpaceSuccess": {
-        "desc": "进入协议空间成功",
+        "desc": "进入协议空间成功（首次进入、继续下一轮、失败后继续、卡住后重新挑战都会经过）：清零向光球移动、找光球、找退出点的次数",
         "recognition": "And",
         "all_of": [
             "InProtocolSpace"
         ],
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "ClearHitCount",
+        "custom_action_param": {
+            "nodes": [
+                "ProtocolSpaceEnterSpaceMove",
+                "ProtocolSpaceTouchStartNotFound",
+                "ProtocolSpaceTouchExitMoveToTarget",
+                "ProtocolSpaceTouchExitNotFound"
+            ]
+        },
         "post_wait_freezes": 200,
         "post_delay": 0,
         "next": [
-            "ProtocolSpaceEnterSpaceMove1"
+            "ProtocolSpaceMechanismPopupClose",
+            "ProtocolSpaceEnterSpaceMove"
         ],
         "focus": {
             "Node.Recognition.Succeeded": "$task.ProtocolSpace.focus.enter_success"
         }
     },
-    "ProtocolSpaceEnterSpaceMove1": {
-        "desc": "尝试第一次移动（技能提升界面起始位置，在全低画质下与光球重叠无法识别）",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
+    "ProtocolSpaceMechanismPopupClose": {
+        "desc": "部分设备在关卡开始时会弹出「机制特性」提示，点击右上角 X 关闭",
+        "recognition": "TemplateMatch",
+        "roi": [
+            1060,
+            200,
+            80,
+            70
         ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
+        "template": "Common/Button/CloseButtonType4.png",
+        "threshold": 0.8,
+        "action": "Click",
+        "post_delay": 400, // 等待关闭提示关闭，大世界界面无法使用wait_freeze
         "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove2"
+            "ProtocolSpaceEnterSpaceMove"
         ]
     },
-    "ProtocolSpaceEnterSpaceMove2": {
-        "desc": "尝试第二次移动",
+    "ProtocolSpaceEnterSpaceMove": {
+        "desc": "向前移动一步，最多 8 步（max_hit，在 ProtocolSpaceEnterSpaceSuccess 清零），之后改为识别光球并向其移动；技能提升界面起始位置在全低画质下与光球重叠无法识别，所以先走",
+        "max_hit": 8,
         "recognition": "And",
         "all_of": [
             "InProtocolSpace"
@@ -329,114 +245,7 @@
         "post_delay": 800,
         "next": [
             "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove3"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove3": {
-        "desc": "尝试第三次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove4"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove4": {
-        "desc": "尝试第四次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove5"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove5": {
-        "desc": "尝试第五次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove6"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove6": {
-        "desc": "尝试第六次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove7"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove7": {
-        "desc": "尝试第七次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
-            "ProtocolSpaceEnterSpaceMove8"
-        ]
-    },
-    "ProtocolSpaceEnterSpaceMove8": {
-        "desc": "尝试第八次移动",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "action": "Custom",
-        "custom_action": "CharacterControllerForwardAxisAction",
-        "custom_action_param": {
-            "axis": 1
-        },
-        "post_delay": 800,
-        "next": [
-            "ProtocolSpaceTouchStartTouch",
+            "ProtocolSpaceEnterSpaceMove",
             "[JumpBack]ProtocolSpaceTouchStartMoveToTarget",
             "[JumpBack]ProtocolSpaceTouchStartNotFound"
         ]
@@ -471,7 +280,8 @@
         }
     },
     "ProtocolSpaceTouchStartNotFound": {
-        "desc": "光点未找到，向右旋转",
+        "desc": "光点未找到，向右旋转，最多 30 次（max_hit，在 ProtocolSpaceEnterSpaceSuccess 清零）",
+        "max_hit": 30,
         "recognition": "And",
         "all_of": [
             "InProtocolSpace"
@@ -544,7 +354,7 @@
         "roi": [
             0,
             200,
-            160,
+            360,
             120
         ],
         "template": "ProtocolSpace/SpaceResart.png",
@@ -555,10 +365,14 @@
             "[JumpBack]AutoFight",
             "[JumpBack]ProtocolSpaceTouchExitMoveToTarget",
             "[JumpBack]ProtocolSpaceTouchExitNotFound"
+        ],
+        "on_error": [
+            "ProtocolSpaceExitStuckRetreat"
         ]
     },
     "ProtocolSpaceTouchExitMoveToTarget": {
-        "desc": "向目标移动",
+        "desc": "向退出点移动，最多 60 次（max_hit，在 ProtocolSpaceEnterSpaceSuccess 清零）；被障碍卡住走不到时超出次数，由上层 on_error 撤离并重新挑战",
+        "max_hit": 60,
         "recognition": "And",
         "all_of": [
             "InProtocolSpace",
@@ -588,7 +402,8 @@
         }
     },
     "ProtocolSpaceTouchExitNotFound": {
-        "desc": "退出未找到，向右旋转",
+        "desc": "退出未找到，向右旋转，最多 60 次（max_hit，在 ProtocolSpaceEnterSpaceSuccess 清零）",
+        "max_hit": 60,
         "recognition": "And",
         "all_of": [
             "InProtocolSpace"
@@ -630,60 +445,55 @@
         "pre_delay": 0,
         "action": "ClickKey",
         "key": 70, // F 交互
-        "post_delay": 2000, // 等一下看有没有弹出界面，如果没有的话继续找，避免例如庄方宜在此时大招结束位移
-        "next": [
-            "ProtocolSpaceReward",
-            "ProtocolSpaceTouchExitRetry"
-        ],
-        "focus": {
-            "Node.Action.Succeeded": "$task.ProtocolSpace.focus.open_reward"
-        }
-    },
-    "ProtocolSpaceTouchExitRetry": {
-        "desc": "触碰后仍在协议空间，重新找退出点",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace"
-        ],
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "ProtocolSpaceTouchExitTouchRetry",
-            "[JumpBack]ProtocolSpaceTouchExitMoveToTarget",
-            "[JumpBack]ProtocolSpaceTouchExitNotFound"
-        ]
-    },
-    "ProtocolSpaceTouchExitTouchRetry": {
-        "desc": "重试触碰退出点",
-        "recognition": "And",
-        "all_of": [
-            "InProtocolSpace",
-            {
-                "recognition": "OCR",
-                "roi": [
-                    755,
-                    330,
-                    297,
-                    312
-                ],
-                "expected": [
-                    "领取",
-                    "領取",
-                    "[Cc]laim",
-                    "受取",
-                    "획득하기"
-                ]
-            }
-        ],
-        "box_index": 1,
-        "action": "ClickKey",
-        "key": 70, // F 交互
         "next": [
             "ProtocolSpaceReward"
         ],
         "focus": {
-            "Node.Action.Succeeded": "$task.ProtocolSpace.focus.open_reward"
+            "Node.Action.Succeeded": "$task.ProtocolSpace.focus.open_reward",
+            "Node.PipelineNode.Failed": "$task.Keymap.focus.interact_failed"
         }
+    },
+    "ProtocolSpaceExitStuckRetreat": {
+        "desc": "找退出点次数用完（被障碍卡住），点击左上角撤离直到弹出撤离弹窗",
+        "recognition": "And",
+        "all_of": [
+            "InProtocolSpace"
+        ],
+        "action": "Custom",
+        "custom_action": "RepeatUntilFoundAction",
+        "custom_action_param": {
+            "custom_action": "AutoAltClickAction",
+            "wait_nodes": [
+                "ProtocolSpaceExitStuckRestartButton"
+            ]
+        },
+        "next": [
+            "ProtocolSpaceExitStuckRestart"
+        ]
+    },
+    "ProtocolSpaceExitStuckRestartButton": {
+        "desc": "撤离弹窗中的重新挑战按钮",
+        "recognition": "TemplateMatch",
+        "roi": [
+            267,
+            200,
+            493,
+            250
+        ],
+        "template": "ProtocolSpace/RetreatRestart.png"
+    },
+    "ProtocolSpaceExitStuckRestart": {
+        "desc": "撤离弹窗点击重新挑战，不计入行动失败次数",
+        "recognition": "And",
+        "all_of": [
+            "ProtocolSpaceExitStuckRestartButton"
+        ],
+        "pre_wait_freezes": 300,
+        "action": "Click",
+        "next": [
+            "[JumpBack]SceneWaitBlackScreenLoadingExit",
+            "ProtocolSpaceEnterSpaceSuccess"
+        ]
     },
     "ProtocolSpaceReward": {
         "desc": "协议空间奖励界面，播报当前理智",
@@ -849,7 +659,7 @@
         "inverse": true,
         "next": [
             "ProtocolSpaceRewardClaimRestoreSanityUseMedication",
-            "ProtocolSpaceSanityLowExitToWorld"
+            "ProtocolSpaceRewardClaimRestoreSanityNoMedication"
         ]
     },
     "ProtocolSpaceRewardClaimRestoreSanityUseMedication": {
@@ -857,12 +667,80 @@
         "enabled": false,
         "pre_delay": 0,
         "anchor": {
-            "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "ProtocolSpaceSanityLowExitToWorld",
+            "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "ProtocolSpaceRewardClaimRestoreSanityNoMedication",
             "AutoUseSpMedicationInPrepareFinishUseAnchor": "ProtocolSpaceRewardClaim"
         },
         "post_delay": 0,
         "next": [
             "AutoUseSpMedicationInPrepareWithAnchor"
+        ]
+    },
+    "ProtocolSpaceRewardClaimRestoreSanityNoMedication": {
+        "desc": "理智不足且未补充理智：双倍模式回退单倍领取，否则收工",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "ProtocolSpaceRewardFallbackSingle",
+            "ProtocolSpaceSanityLowExitToWorld"
+        ]
+    },
+    "ProtocolSpaceRewardFallbackSingle": {
+        "desc": "双倍领取理智不足，切换为不使用许可的单倍领取（默认关闭；仅双倍领取选项启用）",
+        "enabled": false,
+        "recognition": "And",
+        "all_of": [
+            "ProtocolSpaceRewardDontUsePermit"
+        ],
+        "pre_wait_freezes": 200,
+        "action": "Click",
+        "next": [
+            "ProtocolSpaceRewardFallbackSingleClaim"
+        ]
+    },
+    "ProtocolSpaceRewardFallbackSingleClaim": {
+        "desc": "回退单倍后点击领取",
+        "recognition": "And",
+        "all_of": [
+            "YellowConfirmButtonType1"
+        ],
+        "action": "Click",
+        "next": [
+            "ProtocolSpaceRewardFallbackSingleRestoreSanity",
+            "ProtocolSpaceRewardClaimSuccess"
+        ]
+    },
+    "ProtocolSpaceRewardFallbackSingleRestoreSanity": {
+        "desc": "单倍领取仍理智不足，关闭恢复理智窗口后收工",
+        "recognition": "And",
+        "all_of": [
+            "AutoUseSpMedicationDialogText",
+            {
+                "recognition": "TemplateMatch",
+                "roi": [
+                    -400,
+                    100,
+                    400,
+                    260
+                ],
+                "template": "Common/Button/CloseButtonType4.png"
+            }
+        ],
+        "box_index": 1,
+        "pre_wait_freezes": 100,
+        "action": "Click",
+        "next": [
+            "ProtocolSpaceRewardFallbackSingleRestoreSanityDisappear"
+        ]
+    },
+    "ProtocolSpaceRewardFallbackSingleRestoreSanityDisappear": {
+        "desc": "确认恢复理智窗口已关闭",
+        "recognition": "And",
+        "all_of": [
+            "AutoUseSpMedicationDialogText"
+        ],
+        "inverse": true,
+        "next": [
+            "ProtocolSpaceSanityLowExitToWorld"
         ]
     },
     "ProtocolSpaceSanityLowExitToWorld": {
@@ -894,13 +772,13 @@
             "보상 획득"
         ],
         "pre_wait_freezes": {
+            "time": 200,
             "target": [
                 300,
                 250,
                 750,
                 200
-            ],
-            "time": 200
+            ]
         },
         "next": [
             "ProtocolSpaceRewardAddItemData",
@@ -911,13 +789,13 @@
         "desc": "协议空间领取奖励后：等奖励区静止（弹出动画结束），再 IMS A3 累加培养道具数量",
         "recognition": "DirectHit",
         "pre_wait_freezes": {
+            "time": 300,
             "target": [
                 528,
                 299,
                 222,
                 131
             ],
-            "time": 300,
             "threshold": 0.97,
             "timeout": 1500
         },
@@ -1005,11 +883,10 @@
                     "目前理智不足",
                     "Insufficient Sanity",
                     "理性が不足しているため",
-                    "현재 이성이 부족해",
-                    "// @i18n-skip"
+                    "현재 이성이 부족해"
                 ]
             },
-            "CancelButton"
+            "GrayCancelButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 200,
@@ -1036,11 +913,10 @@
                     "目前理智不足",
                     "Insufficient Sanity",
                     "理性が不足しているため",
-                    "현재 이성이 부족해",
-                    "// @i18n-skip"
+                    "현재 이성이 부족해"
                 ]
             },
-            "CancelButton"
+            "GrayCancelButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 200,
@@ -1081,7 +957,7 @@
                     "보상 획득"
                 ]
             },
-            "CancelButton"
+            "WhiteCancelButton"
         ],
         "box_index": 1,
         "pre_wait_freezes": 100,
@@ -1094,7 +970,7 @@
         "desc": "协议空间奖励界面，结束任务",
         "recognition": "And",
         "all_of": [
-            "CancelButton"
+            "WhiteCancelButton"
         ],
         "action": "Click",
         "next": [
@@ -1112,18 +988,9 @@
     },
     "ProtocolSpaceOperationFailed": {
         "desc": "行动失败",
-        "recognition": "OCR",
-        "roi": [
-            520,
-            0,
-            240,
-            180
-        ],
-        "expected": [
-            "行动失败",
-            "行動失敗",
-            "Operation Failed",
-            "작전 실패"
+        "recognition": "And",
+        "all_of": [
+            "CheckOperationFailedText"
         ],
         "pre_wait_freezes": 200,
         "action": "Click",
@@ -1154,7 +1021,7 @@
         "desc": "协议空间行动失败界面，结束任务",
         "recognition": "And",
         "all_of": [
-            "CancelButton"
+            "WhiteCancelButton"
         ],
         "action": "Click",
         "next": [

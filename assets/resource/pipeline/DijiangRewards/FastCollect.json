@@ -71,14 +71,14 @@
         },
         "pre_wait_freezes": {
             "time": 300,
-            "threshold": 0.97,
-            "timeout": 1500,
             "target": [
-                528,
-                299,
-                222,
-                131
-            ]
+                0,
+                0,
+                0,
+                0
+            ],
+            "threshold": 0.97,
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -128,6 +128,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "DijiangRewardsFastCollectAddItemData",
             "DijiangRewardsFastCollectCluesSuccess"
         ]
     },

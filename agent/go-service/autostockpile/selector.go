@@ -110,7 +110,7 @@ func (a *SelectItemAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	serverNow := time.Now()
 	serverDate, serverWeekday := serverDateInfo(serverNow, serverLocation)
 	if attach.AllowDataUpload {
-		uid, err := captureuid.Capture(true, true, captureuid.OutputTypeHashed)
+		uid, err := captureuid.Capture(ctx, ctx.GetTasker().GetController(), true, true, true, captureuid.OutputTypeHashed)
 		if err != nil {
 			log.Warn().
 				Err(err).
@@ -143,14 +143,21 @@ func (a *SelectItemAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 	}
 
 	// 第一轮：正常选品
-	// 「至少购买一个」：锁定本次运行首个访问的地区，选品失败时降级为最低价商品（数量 1）
-	minBuyEnabled := attach.MinBuy && !bypassThresholdFilter
+	// 「至少购买一个」：锁定本次运行首个执行决策的地区，选品失败时降级为最低价商品（数量 1）。
+	// 判定与防溢出无关：防溢出购买也是真实购买，同样占用本地区保底资格。
+	minBuyEnabled := claimMinBuyEligibility(attach.MinBuy, region)
 	if minBuyEnabled {
 		log.Info().
 			Str("component", "autostockpile").
 			Str("region", region).
-			Str("min_buy_region", syncMinBuyRegion(region)).
+			Str("min_buy_region", getMinBuyRegion()).
 			Msg("min buy region resolved")
+	} else if attach.MinBuy {
+		log.Info().
+			Str("component", "autostockpile").
+			Str("region", region).
+			Str("min_buy_region", getMinBuyRegion()).
+			Msg("min buy skipped, another region already used the daily minimum")
 	}
 
 	selection, quantityDecision, err := computeDecision(*data, cfg, bypassThresholdFilter)
@@ -160,7 +167,7 @@ func (a *SelectItemAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 
 	if !selection.Selected {
 		if fallbackSelection, fallbackQuantity, ok := resolveMinBuyFallback(
-			selection, *data, region, minBuyEnabled, i18n.T("autostockpile.qty_min_buy_fallback"),
+			selection, *data, minBuyEnabled, i18n.T("autostockpile.qty_min_buy_fallback"),
 		); ok {
 			selection = fallbackSelection
 			quantityDecision = fallbackQuantity
@@ -191,20 +198,27 @@ func (a *SelectItemAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool 
 		return true
 	}
 
-	if isSecondPageOnlyID(*data, selection.ProductID) {
+	// 选中商品不在首屏时，先把它下滑到可见位置，再交给 AutoStockpileSelectedGoodsClick 做模板点击。
+	if swipeCount := swipeCountToRevealID(*data, selection.ProductID); swipeCount > 0 {
 		log.Info().
 			Str("component", "autostockpile").
 			Str("product_id", selection.ProductID).
 			Str("product_name", selection.ProductName).
-			Msg("selected goods only on second page, swipe shelf down before click")
-		if swipeErr := swipeShelfDown(ctx); swipeErr != nil {
-			log.Error().
-				Err(swipeErr).
-				Str("component", "autostockpile").
-				Str("product_id", selection.ProductID).
-				Str("step", "shelf_swipe_down_before_click").
-				Msg("failed to reveal second-page-only goods before click")
-			return false
+			Int("swipe_count", swipeCount).
+			Msg("selected goods is not on the first page, swipe shelf down before click")
+		for i := 0; i < swipeCount; i++ {
+			if swipeErr := runShelfSwipe(ctx, swipeShelfDownNodeName); swipeErr != nil {
+				log.Error().
+					Err(swipeErr).
+					Str("component", "autostockpile").
+					Str("product_id", selection.ProductID).
+					Str("node", swipeShelfDownNodeName).
+					Int("swipe_index", i).
+					Int("swipe_count", swipeCount).
+					Str("step", "shelf_swipe_down_before_click").
+					Msg("failed to reveal selected goods before click")
+				return false
+			}
 		}
 	}
 

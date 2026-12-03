@@ -2,13 +2,13 @@
 
 本文说明 `DijiangRewards` 的文件分布与执行流程。  
 设计核心是「总控中枢分发 + 子阶段回跳」：各子阶段彼此独立，选项只改阶段入口或分支，不动主流程骨架。  
-该文档更新于 2026 年 8 月 29 日（已同步培养材料多选与动态 OCR 白名单设计）。
+该文档更新于 2026 年 10 月 29 日。
 
 ## 文件路径
 
 | 路径 | 作用 |
 | -------------------------------------------------------------------- | --------------------------------------- |
-| `assets/interface.json` | 任务挂载（`dijiang_ship` / `daily` 组） |
+| `assets/interface.json` | 任务挂载（`dijiang_ship` 组；另被 `DailyFull` / `QuickDaily` 预设引用） |
 | `assets/tasks/DijiangRewards.json` | 任务入口、阶段开关、会客室与培养舱选项 |
 | `assets/resource/pipeline/DijiangRewards/Entry.json` | 进入帝江号总控中枢 |
 | `assets/resource/pipeline/DijiangRewards/MainFlow.json` | 总控中枢按顺序分发各子阶段 |
@@ -17,7 +17,7 @@
 | `assets/resource/pipeline/DijiangRewards/ReceptionRoom.json` | 会客室线索收集、交流、赠予 |
 | `assets/resource/pipeline/DijiangRewards/Manufacturing.json` | 制造舱收菜、补货、助力 |
 | `assets/resource/pipeline/DijiangRewards/GrowthChamber.json` | 培养舱领奖、再次种植、选材培养 |
-| `assets/resource/pipeline/DijiangRewards/NeedCredit.json` | 供信用点商店联动的补信用子流程 |
+| `assets/resource/pipeline/DijiangRewards/Entry.json` → `NeedCredit` | 供信用点商店联动的补信用入口，进入会客室流程 |
 | `assets/resource/pipeline/DijiangRewards/Template/Location.json` | 各舱室界面定位 |
 | `assets/resource/pipeline/DijiangRewards/Template/TextTemplate.json` | 按钮与状态 OCR 模板 |
 | `assets/resource/pipeline/DijiangRewards/Template/Status.json` | 红点、数量、库存等辅助识别 |
@@ -42,20 +42,22 @@
 ### 一键收取
 
 实现位于 `FastCollect.json`，在总控中枢直接点击「产物」「线索」快捷收取，无需进入对应舱室。  
-由 `StageTaskSetting` → `FastCollect` 开关控制，默认关闭。
+由 `StageTaskSetting` → `FastCollect` 开关控制，默认关闭。开启后可在 `FastCollect` 中分别选择 `FastCollectClue` 和 `FastCollectProduction` 对应线索和产物，默认全选，全部取消时跳过一键收取。
 
 ### 恢复心情
 
-`RecoveryEmotionMain` 每轮中枢扫描只触发一次（`max_hit: 1`）。
+`RecoveryEmotionCabins` 默认全选五个舱室；全部取消时跳过本阶段。按游戏的心情升序列表，每页从左到右、从上到下检查 12 位干员的固定舱室标签。总控中枢、会客室、培养舱按对应颜色或完整名称识别；制造舱要求黄色和包含 I/II 的完整舱名，并优先判断 II。无安排卡片继续扫描下一位。
 
-选干员逻辑：点击左侧第一个干员 → 检查心情是否已满、剩余次数是否为 0 → 两者均为 false 时再点左侧第二个干员 → 收尾回总控中枢。
+按可用助力点数选择一至两名。点击后，以当前舱名框的固定偏移识别右上角黄色选中标记，命中后继续选人或确认，未命中则继续下一位；遍历完当前页才翻页。滑动先在起点按住并启动拖动，再翻过两排干员，终点保持 1 秒。每次翻页前后比较右侧滑条顶部位置，偏移不超过 3 px 视为未移动；连续三次未移动时结束查找，偏移超过 3 px 则扫描新页并重新计数。确认已选干员后返回总控中枢；首名未找到时关闭助力窗口、返回中枢并提示未找到。
 
 ### 会客室
 
 进入会客室后依次尝试：处理交流结束弹窗 → 收集线索 → 接收线索 → 放置/替换线索 →（可选）开始线索交流 → 退出。
 
 线索库存满时走[线索赠予](#线索赠予)分支，不是独立顶层阶段。  
-是否主动「开始线索交流」由 `AutoStartExchange` 控制，默认关闭，留给信用点商店联动。
+是否主动「开始线索交流」由任务级选项 `AutoStartExchange` 控制，默认开启，与 `ClueSetting` 无关。
+
+自定义赠送线索，默认关闭，允许用户选择哪些线索应进行赠送，未被选中的线索将会进行保留。赠送逻辑沿用 `ReceptionRoomSendCluesClickSend` 的逻辑。
 
 ### 制造舱
 
@@ -83,6 +85,10 @@
 
 次数限制改赠予循环的 `max_hit`；库存阈值改数量 OCR 正则。
 
+两种赠送入口（`ClueSend.MaxClueSend` 与 `CreditShoppingClueSend.MaxClueSendWhenInsufficient`）写的是同一个 `ReceptionRoomSendCluesSendMain.max_hit`，可选范围统一为 `0`–`20`（上限与单种线索库存上限 20 对齐），`0` 表示不赠送。
+
+注意 `max_hit` 计的是「进入赠予循环的轮数」，其中包含 7 种线索都未达阈值而空转的轮次，因此它不等于实际送出的线索条数。
+
 ### 培养舱选项
 
 实现位于 `GrowthChamber.json` + `DijiangRewards.json` 的 `pipeline_override`。
@@ -91,7 +97,7 @@
 
 | 模式 | 实际行为 |
 | -------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| `DoNothing`（不培养） | 只收成熟奖励，不进选材 |
+| `DoNothing`（不种植） | 只收成熟奖励，不进选材 |
 | `GrowAgain`（再次种植） | 关闭普通培养；领奖关闭后尝试「再次种植」并确认（[#2003](https://github.com/MaaEnd/MaaEnd/pull/2003) 后由领奖关闭触发，非详情页直接点） |
 | `Any`（界面显示「指定材料」） | 展开材料多选、提取基核和排序子选项，再从勾选材料中寻找可用目标 |
 
@@ -120,15 +126,31 @@
 
 ```text
 DijiangRewards
-├── AutoStartExchange          # 会客室是否主动开线索交流
 ├── StageTaskSetting           # 展开阶段细分开关
 │   ├── FastCollect            # 一键收取
+│   │   └── FastCollectClue         # 决定是否收取线索的子选项
+│   │   └── FastCollectProduction   # 决定是否收取产物的子选项
 │   ├── RecoveryEmotionStage
+│   │   └── RecoveryEmotionCabins  # 指定舱室，默认全选五个
 │   ├── ReceptionRoomStage
 │   ├── ManufacturingStage
 │   └── GrowthChamberStage
-├── ClueSetting                # 展开线索赠送次数 / 库存阈值
-├── QuickGiveDuplicateClues    # 快速赠予重复线索，默认关
+├── AutoStartExchange          # 会客室是否主动开线索交流，默认开启
+│   └── WaitExchangeBeforeStart  # 线索齐全时等待当前交流结束；开启后展开 WaitExchangeBeforeStartThreshold
+├── ClueSetting                # 展开赠送规则（直接赠予 / 溢出后赠送 / 库存上限 / 赠送种类）
+│   ├── SendCluesDirect
+│   ├── ClueSend        # 线索最多赠送的数量
+│   ├── ClueStockLimit  # 线索最多保留的数量
+│   ├── QuickGiveDuplicateClues # 快速赠予重复线索，默认关
+│   ├── CustomSendClues
+│   │   └── Checkbox
+│   │       ├── ClueOne
+│   │       ├── ClueTwo
+│   │       ├── ClueThree
+│   │       ├── ClueFour
+│   │       ├── ClueFive
+│   │       ├── ClueSix
+│   │       └── ClueSeven
 └── SelectToGrow               # 培养舱主模式
     ├── DoNothing
     ├── GrowAgain
@@ -157,7 +179,7 @@ DijiangRewards
 | 领奖后没再次种植 | `SelectToGrow=GrowAgain`；领奖关闭后的 next 链 |
 | 培养点错材料 | `SelectToGrowItems` 勾选范围、各 case 的五语言 `attach`、`GrowthChamberInitSelectTarget` 生成的精确白名单 |
 | 所有材料都不命中 | 是否未勾选材料而生成 `a^`；目标别名是否完整；初始化动作是否成功执行 |
-| 有本体却不提取 | `AutoExtractSeed` 与 `GrowthChamberCheckTargetNotEmpty` 联动覆盖 |
+| 有本体却不提取 | `AutoExtractSeed` 与 `GrowthChamberFindTargetByPlant` 任务选项禁用 |
 | 排序不符合预期 | `SortBy` / `SortOrder`；两者仅在「指定材料」模式生效 |
 | 其他 OCR 识别漂移 | `Template/` 下三文件的多语言 `expected` |
 

@@ -1,0 +1,26 @@
+{
+    "task": [
+        {
+            "name": "AdbAutoFightTest",
+            "label": "$task.AdbAutoFightTest.label",
+            "entry": "AdbAutoFightTest",
+            "description": "$task.AdbAutoFightTest.description",
+            "group": [
+                "other_menu"
+            ],
+            "controller": [
+                "ADB",
+                "CloudADB",
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
+                "Linux-Gamescope",
+                "Linux-ScreenCast",
+                "Linux-Wlroots",
+                "MacOS-Background",
+                "MacOS-Front",
+                "PlayCover",
+                "Win32-Front"
+            ]
+        }
+    ]
+}

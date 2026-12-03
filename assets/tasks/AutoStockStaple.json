@@ -5,9 +5,13 @@
             "label": "$task.AutoStockStaple.label",
             "entry": "AutoStockStapleSchedule",
             "description": "$task.AutoStockStaple.description",
+            "group": [
+                "regional_development"
+            ],
             "controller": [
                 "ADB",
                 "CloudADB",
+                "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -16,11 +20,9 @@
                 "PlayCover",
                 "Win32-Front"
             ],
-            "group": [
-                "regional_development"
-            ],
             "option": [
                 "AutoStockStapleSchedule",
+                "AutoStockStapleStashBackpackSubTask",
                 "AutoStockStapleValleyIV",
                 "AutoStockStapleWuling"
             ]
@@ -30,15 +32,6 @@
         "AutoStockStapleSchedule": {
             "type": "checkbox",
             "label": "$option.TaskSchedule.label",
-            "default_case": [
-                "AutoStockStapleScheduleMonday",
-                "AutoStockStapleScheduleTuesday",
-                "AutoStockStapleScheduleWednesday",
-                "AutoStockStapleScheduleThursday",
-                "AutoStockStapleScheduleFriday",
-                "AutoStockStapleScheduleSaturday",
-                "AutoStockStapleScheduleSunday"
-            ],
             "cases": [
                 {
                     "name": "AutoStockStapleScheduleMonday",
@@ -117,37 +110,41 @@
                         }
                     }
                 }
+            ],
+            "default_case": [
+                "AutoStockStapleScheduleMonday",
+                "AutoStockStapleScheduleTuesday",
+                "AutoStockStapleScheduleWednesday",
+                "AutoStockStapleScheduleThursday",
+                "AutoStockStapleScheduleFriday",
+                "AutoStockStapleScheduleSaturday",
+                "AutoStockStapleScheduleSunday"
             ]
         },
         "AutoStockStapleValleyIV": {
             "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockStapleValleyIV.label",
             "description": "$task.AutoStockStaple.option.AutoStockStapleValleyIV.description",
-            "default_case": "Yes",
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "AutoStockReserveValleyIV",
+                        "AutoStockBuyDailyGoodsValleyIV",
+                        "AutoStockBuyStockFactoryGoodsValleyIV",
+                        "AutoStockBuyCulturalGoodsValleyIV"
+                    ],
                     "pipeline_override": {
                         "AutoStockStapleValleyIV": {
                             "enabled": true
                         }
-                    },
-                    "option": [
-                        "AutoStockReserveValleyIV",
-                        "AutoStockBuyDailyGoodsValleyIV",
-                        "AutoStockBuyDailyGoodsValleyIVEngravingPermitLimit",
-                        "AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit",
-                        "AutoStockBuyStockFactoryGoodsValleyIV",
-                        "AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit",
-                        "AutoStockBuyCulturalGoodsValleyIV",
-                        "AutoStockBuyCulturalGoodsValleyIVGiftLimit",
-                        "AutoStockUseDiscountsValleyIV"
-                    ]
+                    }
                 },
                 {
                     "name": "No"
                 }
-            ]
+            ],
+            "default_case": "Yes"
         },
         "AutoStockReserveValleyIV": {
             "type": "input",
@@ -158,9 +155,9 @@
                     "name": "ReserveValleyIV",
                     "label": "$task.AutoStockStaple.option.AutoStockReserveValleyIV.inputs.ReserveValleyIV.label",
                     "description": "$task.AutoStockStaple.option.AutoStockReserveValleyIV.inputs.ReserveValleyIV.description",
-                    "pipeline_type": "int",
-                    "verify": "^(?:[2-9][4-9]\\d{4}|[3-9]\\d{5}|[1-9]\\d{6,})$",
                     "default": "240000",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[2-9][4-9]\\d{4}|[3-9]\\d{5}|[1-9]\\d{6,8})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockReserveValleyIV.inputs.ReserveValleyIV.pattern_msg"
                 }
             ],
@@ -177,15 +174,37 @@
             }
         },
         "AutoStockBuyDailyGoodsValleyIV": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIV.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIV.description",
             "cases": [
                 {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyDailyGoodsValleyIVItems",
+                        "AutoStockBuyDailyGoodsValleyIVEngravingPermitLimit",
+                        "AutoStockMinDiscountValleyIVEngravingPermit",
+                        "AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit",
+                        "AutoStockMinDiscountValleyIVDaily"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyDailyGoodsValleyIVItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVItems.description",
+            "cases": [
+                {
                     "name": "ValleyEngravingPermit",
                     "label": "$option.CreditShoppingItems.cases.ValleyEngravingPermit.label",
+                    "icon": "resource/image/UI/Item/item_gem_stable_energy_point_tundra.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameEngravingPermit": {
                             "attach": {
                                 "valley_engraving_permit": [
                                     "谷地刻写券",
@@ -201,8 +220,9 @@
                 {
                     "name": "KunstTube",
                     "label": "$option.CreditShoppingItems.cases.KunstTube.label",
+                    "icon": "resource/image/UI/Item/item_bottled_insec2_2.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "kunst_tube": [
                                     "附术铁瓶",
@@ -218,8 +238,9 @@
                 {
                     "name": "JakubsLegacy",
                     "label": "$option.CreditShoppingItems.cases.JakubsLegacy.label",
+                    "icon": "resource/image/UI/Item/item_agrange_1_erhound_1_sp_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "jakubs_legacy": [
                                     "雅各布的遗产",
@@ -235,8 +256,9 @@
                 {
                     "name": "PulledSlugMeat",
                     "label": "$option.CreditShoppingItems.cases.PulledSlugMeat.label",
+                    "icon": "resource/image/UI/Item/item_slimeml_1_erhound_1_agfly_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "pulled_slug_meat": [
                                     "手撕虫肉",
@@ -252,8 +274,9 @@
                 {
                     "name": "HazefyreBlossom",
                     "label": "$option.CreditShoppingItems.cases.HazefyreBlossom.label",
+                    "icon": "resource/image/UI/Item/item_erhound_1_agmelee_1_moss_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "hazefyre_blossom": [
                                     "雾火之花",
@@ -269,8 +292,9 @@
                 {
                     "name": "CartilageTack",
                     "label": "$option.CreditShoppingItems.cases.CartilageTack.label",
+                    "icon": "resource/image/UI/Item/item_lbmob_1_lbshamman_1_sp_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "cartilage_tack": [
                                     "软骨饼干",
@@ -286,8 +310,9 @@
                 {
                     "name": "CosmoMeltoJelly",
                     "label": "$option.CreditShoppingItems.cases.CosmoMeltoJelly.label",
+                    "icon": "resource/image/UI/Item/item_agfly_1_agmelee_1_moss_2_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "cosmo_melto_jelly": [
                                     "星融果冻",
@@ -311,9 +336,9 @@
                     "name": "ValleyEngravingPermitLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVEngravingPermitLimit.inputs.ValleyEngravingPermitLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVEngravingPermitLimit.inputs.ValleyEngravingPermitLimit.description",
+                    "default": "200",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVEngravingPermitLimit.inputs.ValleyEngravingPermitLimit.pattern_msg"
                 }
             ],
@@ -338,6 +363,233 @@
                 }
             }
         },
+        "AutoStockMinDiscountValleyIVEngravingPermit": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountValleyIVEngravingPermit.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameEngravingPermit",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-50%"
+        },
         "AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit": {
             "type": "input",
             "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit.label",
@@ -347,9 +599,9 @@
                     "name": "ValleyFoodAndBuffLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit.inputs.ValleyFoodAndBuffLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit.inputs.ValleyFoodAndBuffLimit.description",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$",
                     "default": "20",
+                    "pipeline_type": "int",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsValleyIVFoodAndBuffLimit.inputs.ValleyFoodAndBuffLimit.pattern_msg"
                 }
             ],
@@ -464,20 +716,263 @@
                 }
             }
         },
+        "AutoStockMinDiscountValleyIVDaily": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountValleyIVDaily.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameDaily",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-50%"
+        },
         "AutoStockBuyStockFactoryGoodsValleyIV": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIV.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIV.description",
-            "default_case": [
-                "KeenValleyDetector",
-                "KeenValleyCompass"
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyStockFactoryGoodsValleyIVItems",
+                        "AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit",
+                        "AutoStockMinDiscountValleyIVIndustrial"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
             ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyStockFactoryGoodsValleyIVItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIVItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIVItems.description",
             "cases": [
                 {
                     "name": "KeenValleyDetector",
                     "label": "$option.CreditShoppingItems.cases.KeenValleyDetector.label",
+                    "icon": "resource/image/UI/Item/item_tundra_detector_trchest_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameIndustrial": {
                             "attach": {
                                 "keen_valley_detector": [
                                     "新锐谷地探物器",
@@ -493,8 +988,9 @@
                 {
                     "name": "KeenValleyCompass",
                     "label": "$option.CreditShoppingItems.cases.KeenValleyCompass.label",
+                    "icon": "resource/image/UI/Item/item_tundra_detector_coin_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameIndustrial": {
                             "attach": {
                                 "keen_valley_compass": [
                                     "新锐谷地罗盘",
@@ -507,6 +1003,10 @@
                         }
                     }
                 }
+            ],
+            "default_case": [
+                "KeenValleyDetector",
+                "KeenValleyCompass"
             ]
         },
         "AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit": {
@@ -518,9 +1018,9 @@
                     "name": "ValleyDetectorCompassLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit.inputs.ValleyDetectorCompassLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit.inputs.ValleyDetectorCompassLimit.description",
+                    "default": "50",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsValleyIVDetectorCompassLimit.inputs.ValleyDetectorCompassLimit.pattern_msg"
                 }
             ],
@@ -563,16 +1063,263 @@
                 }
             }
         },
+        "AutoStockMinDiscountValleyIVIndustrial": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountValleyIVIndustrial.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameIndustrial",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-50%"
+        },
         "AutoStockBuyCulturalGoodsValleyIV": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIV.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIV.description",
             "cases": [
                 {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyCulturalGoodsValleyIVItems",
+                        "AutoStockBuyCulturalGoodsValleyIVGiftLimit",
+                        "AutoStockMinDiscountValleyIVCultural"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyCulturalGoodsValleyIVItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIVItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIVItems.description",
+            "cases": [
+                {
                     "name": "BreezeOfKjersch",
                     "label": "$option.CreditShoppingItems.cases.BreezeOfKjersch.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_4.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "breeze_of_kjersch": [
                                     "耶尔什微风",
@@ -588,8 +1335,9 @@
                 {
                     "name": "TidestoneSpecimen",
                     "label": "$option.CreditShoppingItems.cases.TidestoneSpecimen.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_5.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "tidestone_specimen": [
                                     "浪潮海石",
@@ -605,8 +1353,9 @@
                 {
                     "name": "SimonchShawl",
                     "label": "$option.CreditShoppingItems.cases.SimonchShawl.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_6.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "simonch_shawl": [
                                     "塞梦珂披巾",
@@ -622,8 +1371,9 @@
                 {
                     "name": "FrontiersWatch",
                     "label": "$option.CreditShoppingItems.cases.FrontiersWatch.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_7.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "frontiers_watch": [
                                     "《前沿瞭望》",
@@ -639,8 +1389,9 @@
                 {
                     "name": "AuryleneCamera",
                     "label": "$option.CreditShoppingItems.cases.AuryleneCamera.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "aurylene_camera": [
                                     "醚质相机",
@@ -656,8 +1407,9 @@
                 {
                     "name": "CosmicGatePuzzle",
                     "label": "$option.CreditShoppingItems.cases.CosmicGatePuzzle.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_2.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "cosmic_gate_puzzle": [
                                     "星门锁",
@@ -673,8 +1425,9 @@
                 {
                     "name": "SurfingFestivalTicket",
                     "label": "$option.CreditShoppingItems.cases.SurfingFestivalTicket.label",
+                    "icon": "resource/image/UI/Item/item_gift_tundra_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "surfing_festival_ticket": [
                                     "冲浪大赛门票",
@@ -698,9 +1451,9 @@
                     "name": "ValleyGiftLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIVGiftLimit.inputs.ValleyGiftLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIVGiftLimit.inputs.ValleyGiftLimit.description",
+                    "default": "50",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsValleyIVGiftLimit.inputs.ValleyGiftLimit.pattern_msg"
                 }
             ],
@@ -833,21 +1586,19 @@
                 }
             }
         },
-        "AutoStockUseDiscountsValleyIV": {
+        "AutoStockMinDiscountValleyIVCultural": {
             "type": "select",
-            "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.label",
-            "description": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.description",
-            "default_case": "50",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountValleyIVCultural.label",
             "cases": [
                 {
                     "name": "Any",
                     "label": "$option.DiscountValue.cases.Any.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "type": "ColorMatch",
                                 "param": {
-                                    "roi": "AutoStockInStapleItemName",
+                                    "roi": "AutoStockInStapleItemNameCultural",
                                     "roi_offset": [
                                         37,
                                         -190,
@@ -870,43 +1621,45 @@
                     }
                 },
                 {
-                    "name": "95",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.95.label",
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
                                         "-99",
                                         "-95"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "90",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.90.label",
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
                                         "-99",
                                         "-95",
                                         "-90"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "85",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.85.label",
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -914,17 +1667,18 @@
                                         "-95",
                                         "-90",
                                         "-85"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "80",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.80.label",
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -933,17 +1687,18 @@
                                         "-90",
                                         "-85",
                                         "-80"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "75",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.75.label",
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -953,17 +1708,18 @@
                                         "-85",
                                         "-80",
                                         "-75"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "70",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.70.label",
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -974,17 +1730,18 @@
                                         "-80",
                                         "-75",
                                         "-70"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "65",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.65.label",
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -996,17 +1753,42 @@
                                         "-75",
                                         "-70",
                                         "-65"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "50",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsValleyIV.cases.50.label",
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsValleyIV": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsValleyIVCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -1021,44 +1803,40 @@
                                         "-60",
                                         "-55",
                                         "-50"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "-50%"
         },
         "AutoStockStapleWuling": {
             "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockStapleWuling.label",
             "description": "$task.AutoStockStaple.option.AutoStockStapleWuling.description",
-            "default_case": "Yes",
             "cases": [
                 {
                     "name": "Yes",
+                    "option": [
+                        "AutoStockReserveWuling",
+                        "AutoStockBuyDailyGoodsWuling",
+                        "AutoStockBuyStockFactoryGoodsWuling",
+                        "AutoStockBuyCulturalGoodsWuling"
+                    ],
                     "pipeline_override": {
                         "AutoStockStapleWuling": {
                             "enabled": true
                         }
-                    },
-                    "option": [
-                        "AutoStockReserveWuling",
-                        "AutoStockBuyDailyGoodsWuling",
-                        "AutoStockBuyDailyGoodsWulingEngravingPermitLimit",
-                        "AutoStockBuyDailyGoodsWulingFoodAndBuffLimit",
-                        "AutoStockBuyStockFactoryGoodsWuling",
-                        "AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit",
-                        "AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit",
-                        "AutoStockBuyCulturalGoodsWuling",
-                        "AutoStockBuyCulturalGoodsWulingGiftLimit",
-                        "AutoStockUseDiscountsWuling"
-                    ]
+                    }
                 },
                 {
                     "name": "No"
                 }
-            ]
+            ],
+            "default_case": "Yes"
         },
         "AutoStockReserveWuling": {
             "type": "input",
@@ -1069,9 +1847,9 @@
                     "name": "ReserveWuling",
                     "label": "$task.AutoStockStaple.option.AutoStockReserveWuling.inputs.ReserveWuling.label",
                     "description": "$task.AutoStockStaple.option.AutoStockReserveWuling.inputs.ReserveWuling.description",
-                    "pipeline_type": "int",
-                    "verify": "^(?:[2-9][4-9]\\d{4}|[3-9]\\d{5}|[1-9]\\d{6,})$",
                     "default": "240000",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[2-9][4-9]\\d{4}|[3-9]\\d{5}|[1-9]\\d{6,8})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockReserveWuling.inputs.ReserveWuling.pattern_msg"
                 }
             ],
@@ -1088,15 +1866,37 @@
             }
         },
         "AutoStockBuyDailyGoodsWuling": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWuling.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWuling.description",
             "cases": [
                 {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyDailyGoodsWulingItems",
+                        "AutoStockBuyDailyGoodsWulingEngravingPermitLimit",
+                        "AutoStockMinDiscountWulingEngravingPermit",
+                        "AutoStockBuyDailyGoodsWulingFoodAndBuffLimit",
+                        "AutoStockMinDiscountWulingDaily"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyDailyGoodsWulingItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingItems.description",
+            "cases": [
+                {
                     "name": "WulingEngravingPermit",
                     "label": "$option.CreditShoppingItems.cases.WulingEngravingPermit.label",
+                    "icon": "resource/image/UI/Item/item_gem_stable_energy_point_wuling.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameEngravingPermit": {
                             "attach": {
                                 "wuling_engraving_permit": [
                                     "武陵刻写券",
@@ -1112,8 +1912,9 @@
                 {
                     "name": "FortifyingInfusion",
                     "label": "$option.CreditShoppingItems.cases.FortifyingInfusion.label",
+                    "icon": "resource/image/UI/Item/item_corp3_grass1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "fortifying_infusion": [
                                     "正本补元汤剂",
@@ -1129,8 +1930,9 @@
                 {
                     "name": "GardenFriedRice",
                     "label": "$option.CreditShoppingItems.cases.GardenFriedRice.label",
+                    "icon": "resource/image/UI/Item/item_corp4_grass2_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "garden_fried_rice": [
                                     "锦素炒饭",
@@ -1146,8 +1948,9 @@
                 {
                     "name": "MasterPansEggPudding",
                     "label": "$option.CreditShoppingItems.cases.MasterPansEggPudding.label",
+                    "icon": "resource/image/UI/Item/item_hscrane_1_hsmob_1_grass_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "master_pans_egg_pudding": [
                                     "潘师傅蛋羹",
@@ -1163,8 +1966,9 @@
                 {
                     "name": "EchoingRemedy",
                     "label": "$option.CreditShoppingItems.cases.EchoingRemedy.label",
+                    "icon": "resource/image/UI/Item/item_ethillu_1_wgslime_1_wgthorns_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "echoing_remedy": [
                                     "回响秘剂",
@@ -1180,8 +1984,9 @@
                 {
                     "name": "RindFlavoredSprouts",
                     "label": "$option.CreditShoppingItems.cases.RindFlavoredSprouts.label",
+                    "icon": "resource/image/UI/Item/item_jzmonk_1_hsmob_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "rind_flavored_sprouts": [
                                     "陈皮拌笋",
@@ -1197,8 +2002,9 @@
                 {
                     "name": "StoneholdRemedy",
                     "label": "$option.CreditShoppingItems.cases.StoneholdRemedy.label",
+                    "icon": "resource/image/UI/Item/item_klcreatures_1_wgthorns_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "stonehold_remedy": [
                                     "蓄石秘剂",
@@ -1214,8 +2020,9 @@
                 {
                     "name": "RuinPurgerRemedy",
                     "label": "$option.CreditShoppingItems.cases.RuinPurgerRemedy.label",
+                    "icon": "resource/image/UI/Item/item_klbuds_1_hsfly_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "ruin_purger_remedy": [
                                     "洗灾秘剂",
@@ -1231,8 +2038,9 @@
                 {
                     "name": "SearToastedLiver",
                     "label": "$option.CreditShoppingItems.cases.SearToastedLiver.label",
+                    "icon": "resource/image/UI/Item/item_slwood_1_hshog_1_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameDaily": {
                             "attach": {
                                 "sear_toasted_liver": [
                                     "香焗兽肝",
@@ -1240,6 +2048,78 @@
                                     "Sear-Toasted Liver",
                                     "レバーの塩蒸し焼き",
                                     "향신료로 구운 비스트의 간"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "HerbalTisane",
+                    "label": "$task.AutoStockStaple.item.item_inkbiter_1_wgshoal_1_1",
+                    "icon": "resource/image/UI/Item/item_inkbiter_1_wgshoal_1_1.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameDaily": {
+                            "attach": {
+                                "item_inkbiter_1_wgshoal_1_1": [
+                                    "草本清凉饮",
+                                    "草本清涼飲",
+                                    "Herbal Tisane",
+                                    "薬草清涼飲料",
+                                    "약초 청량 음료"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "NumbingCrispyPupae",
+                    "label": "$task.AutoStockStaple.item.item_inkkirin_1_hscrane_1_1",
+                    "icon": "resource/image/UI/Item/item_inkkirin_1_hscrane_1_1.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameDaily": {
+                            "attach": {
+                                "item_inkkirin_1_hscrane_1_1": [
+                                    "酥麻炸虫蛹",
+                                    "酥麻炸蟲蛹",
+                                    "Numbing Crispy Pupae",
+                                    "シビカリさなぎフライ",
+                                    "바삭한 번데기 튀김"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "UsurpersWaffle",
+                    "label": "$task.AutoStockStaple.item.item_jzmonk_1_mushbug_spmushroom1_1",
+                    "icon": "resource/image/UI/Item/item_jzmonk_1_mushbug_spmushroom1_1.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameDaily": {
+                            "attach": {
+                                "item_jzmonk_1_mushbug_spmushroom1_1": [
+                                    "僭越的蜜饼",
+                                    "僭越的蜜餅",
+                                    "Usurper's Waffle",
+                                    "はちみつワッフルもどき",
+                                    "모양만 벌꿀 와플"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "FungalKingsBlood",
+                    "label": "$task.AutoStockStaple.item.item_wgthorns_1_mushbug_spmushroom1_1",
+                    "icon": "resource/image/UI/Item/item_wgthorns_1_mushbug_spmushroom1_1.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameDaily": {
+                            "attach": {
+                                "item_wgthorns_1_mushbug_spmushroom1_1": [
+                                    "菌王之血",
+                                    "菌王之血",
+                                    "Fungal King's Blood",
+                                    "キノコ菌グの血",
+                                    "버섯 대왕의 피"
                                 ]
                             }
                         }
@@ -1256,9 +2136,9 @@
                     "name": "WulingEngravingPermitLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingEngravingPermitLimit.inputs.WulingEngravingPermitLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingEngravingPermitLimit.inputs.WulingEngravingPermitLimit.description",
+                    "default": "200",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingEngravingPermitLimit.inputs.WulingEngravingPermitLimit.pattern_msg"
                 }
             ],
@@ -1283,6 +2163,233 @@
                 }
             }
         },
+        "AutoStockMinDiscountWulingEngravingPermit": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountWulingEngravingPermit.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameEngravingPermit",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingEngravingPermit": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-95%"
+        },
         "AutoStockBuyDailyGoodsWulingFoodAndBuffLimit": {
             "type": "input",
             "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingFoodAndBuffLimit.label",
@@ -1292,9 +2399,9 @@
                     "name": "WulingFoodAndBuffLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingFoodAndBuffLimit.inputs.WulingFoodAndBuffLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingFoodAndBuffLimit.inputs.WulingFoodAndBuffLimit.description",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$",
                     "default": "20",
+                    "pipeline_type": "int",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyDailyGoodsWulingFoodAndBuffLimit.inputs.WulingFoodAndBuffLimit.pattern_msg"
                 }
             ],
@@ -1442,24 +2549,340 @@
                             }
                         }
                     }
+                },
+                "AutoStockStapleGoodsItemInkbiter1Wgshoal11Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemInkbiter1Wgshoal11ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemInkkirin1Hscrane11Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemInkkirin1Hscrane11ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemJzmonk1MushbugSpmushroom11Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemJzmonk1MushbugSpmushroom11ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemWgthorns1MushbugSpmushroom11Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemWgthorns1MushbugSpmushroom11ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingFoodAndBuffLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
                 }
             }
         },
+        "AutoStockMinDiscountWulingDaily": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountWulingDaily.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameDaily",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingDaily": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-50%"
+        },
         "AutoStockBuyStockFactoryGoodsWuling": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWuling.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWuling.description",
-            "default_case": [
-                "WulingArtificingCatalyst",
-                "KeenWulingDetector",
-                "KeenWulingCompass"
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyStockFactoryGoodsWulingItems",
+                        "AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit",
+                        "AutoStockMinDiscountWulingArtificingCatalyst",
+                        "AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit",
+                        "AutoStockMinDiscountWulingIndustrial"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
             ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyStockFactoryGoodsWulingItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingItems.description",
             "cases": [
                 {
                     "name": "WulingArtificingCatalyst",
                     "label": "$option.CreditShoppingItems.cases.WulingArtificingCatalyst.label",
+                    "icon": "resource/image/UI/Item/item_equip_enhance_wuling.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameArtificingCatalyst": {
                             "attach": {
                                 "wuling_artificing_catalyst": [
                                     "武陵精锻助剂",
@@ -1475,8 +2898,9 @@
                 {
                     "name": "KeenWulingDetector",
                     "label": "$option.CreditShoppingItems.cases.KeenWulingDetector.label",
+                    "icon": "resource/image/UI/Item/item_wuling_detector_trchest_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameIndustrial": {
                             "attach": {
                                 "keen_wuling_detector": [
                                     "新锐武陵探物器",
@@ -1492,8 +2916,9 @@
                 {
                     "name": "KeenWulingCompass",
                     "label": "$option.CreditShoppingItems.cases.KeenWulingCompass.label",
+                    "icon": "resource/image/UI/Item/item_wuling_detector_coin_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameIndustrial": {
                             "attach": {
                                 "keen_wuling_compass": [
                                     "新锐武陵罗盘",
@@ -1509,8 +2934,9 @@
                 {
                     "name": "WulingTalositeProbe",
                     "label": "$option.CreditShoppingItems.cases.WulingTalositeProbe.label",
+                    "icon": "resource/image/UI/Item/item_wuling_detector_star.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameIndustrial": {
                             "attach": {
                                 "wuling_talosite_probe": [
                                     "武陵塔晶探针",
@@ -1523,6 +2949,11 @@
                         }
                     }
                 }
+            ],
+            "default_case": [
+                "WulingArtificingCatalyst",
+                "KeenWulingDetector",
+                "KeenWulingCompass"
             ]
         },
         "AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit": {
@@ -1534,9 +2965,9 @@
                     "name": "WulingArtificingCatalystLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit.inputs.WulingArtificingCatalystLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit.inputs.WulingArtificingCatalystLimit.description",
+                    "default": "1000",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingArtificingCatalystLimit.inputs.WulingArtificingCatalystLimit.pattern_msg"
                 }
             ],
@@ -1561,6 +2992,233 @@
                 }
             }
         },
+        "AutoStockMinDiscountWulingArtificingCatalyst": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountWulingArtificingCatalyst.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameArtificingCatalyst",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingArtificingCatalyst": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-90%"
+        },
         "AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit": {
             "type": "input",
             "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit.label",
@@ -1570,9 +3228,9 @@
                     "name": "WulingDetectorCompassLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit.inputs.WulingDetectorCompassLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit.inputs.WulingDetectorCompassLimit.description",
+                    "default": "50",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyStockFactoryGoodsWulingDetectorCompassLimit.inputs.WulingDetectorCompassLimit.pattern_msg"
                 }
             ],
@@ -1633,16 +3291,263 @@
                 }
             }
         },
+        "AutoStockMinDiscountWulingIndustrial": {
+            "type": "select",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountWulingIndustrial.label",
+            "cases": [
+                {
+                    "name": "Any",
+                    "label": "$option.DiscountValue.cases.Any.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "type": "ColorMatch",
+                                "param": {
+                                    "roi": "AutoStockInStapleItemNameIndustrial",
+                                    "roi_offset": [
+                                        37,
+                                        -190,
+                                        10,
+                                        28
+                                    ],
+                                    "lower": [
+                                        0,
+                                        0,
+                                        0
+                                    ],
+                                    "upper": [
+                                        255,
+                                        255,
+                                        255
+                                    ]
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingIndustrial": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60",
+                                        "-55",
+                                        "-50"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "-75%"
+        },
         "AutoStockBuyCulturalGoodsWuling": {
-            "type": "checkbox",
+            "type": "switch",
             "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWuling.label",
             "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWuling.description",
             "cases": [
                 {
+                    "name": "Yes",
+                    "option": [
+                        "AutoStockBuyCulturalGoodsWulingItems",
+                        "AutoStockBuyCulturalGoodsWulingGiftLimit",
+                        "AutoStockMinDiscountWulingCultural"
+                    ]
+                },
+                {
+                    "name": "No"
+                }
+            ],
+            "default_case": "Yes"
+        },
+        "AutoStockBuyCulturalGoodsWulingItems": {
+            "type": "checkbox",
+            "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWulingItems.label",
+            "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWulingItems.description",
+            "cases": [
+                {
                     "name": "EurekaTeabox",
                     "label": "$option.CreditShoppingItems.cases.EurekaTeabox.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_1.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "eureka_teabox": [
                                     "岳研茶盒",
@@ -1658,8 +3563,9 @@
                 {
                     "name": "YinglungDumbbells",
                     "label": "$option.CreditShoppingItems.cases.YinglungDumbbells.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_2.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "yinglung_dumbbells": [
                                     "应龙哑铃",
@@ -1675,8 +3581,9 @@
                 {
                     "name": "WovenAggelos",
                     "label": "$option.CreditShoppingItems.cases.WovenAggelos.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_3.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "woven_aggelos": [
                                     "草编天使",
@@ -1692,8 +3599,9 @@
                 {
                     "name": "ScrimshawOfThePack",
                     "label": "$option.CreditShoppingItems.cases.ScrimshawOfThePack.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_4.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "scrimshaw_of_the_pack": [
                                     "狼群骨雕",
@@ -1709,8 +3617,9 @@
                 {
                     "name": "FinNChips",
                     "label": "$option.CreditShoppingItems.cases.FinNChips.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_6.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "fin_n_chips": [
                                     "炸鳞薯条",
@@ -1726,8 +3635,9 @@
                 {
                     "name": "BizarroCupcake",
                     "label": "$option.CreditShoppingItems.cases.BizarroCupcake.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_7.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "bizarro_cupcake": [
                                     "怪味纸杯蛋糕",
@@ -1743,8 +3653,9 @@
                 {
                     "name": "ChubbyLungFangxingMemorabilia",
                     "label": "$option.CreditShoppingItems.cases.ChubbyLungFangxingMemorabilia.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_5.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "chubby_lung_fangxing_memorabilia": [
                                     "方兴纪念",
@@ -1762,8 +3673,9 @@
                 {
                     "name": "FowlbeastPaperKite",
                     "label": "$option.CreditShoppingItems.cases.FowlbeastPaperKite.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_8.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "fowlbeast_paper_kite": [
                                     "羽兽剪纸风筝",
@@ -1779,8 +3691,9 @@
                 {
                     "name": "SwingingGentlemanClassicalAlbum",
                     "label": "$option.CreditShoppingItems.cases.SwingingGentlemanClassicalAlbum.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_9.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "swinging_gentleman_classical_album": [
                                     "《摇摆绅士古典特辑》",
@@ -1802,8 +3715,9 @@
                 {
                     "name": "MyrkwoodBerryPreserve",
                     "label": "$option.CreditShoppingItems.cases.MyrkwoodBerryPreserve.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_10.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "myrkwood_berry_preserve": [
                                     "黑森林浆果酱",
@@ -1819,8 +3733,9 @@
                 {
                     "name": "MiracleCake",
                     "label": "$option.CreditShoppingItems.cases.MiracleCake.label",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_11.png",
                     "pipeline_override": {
-                        "AutoStockInStapleItemName": {
+                        "AutoStockInStapleItemNameCultural": {
                             "attach": {
                                 "miracle_cake": [
                                     "奇迹蛋糕",
@@ -1828,6 +3743,78 @@
                                     "Miracle Cake",
                                     "ミラクルケーキ",
                                     "기적의 케이크"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "YuanyuanManorJigsaw",
+                    "label": "$task.AutoStockStaple.item.item_gift_jinlong_12",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_12.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameCultural": {
+                            "attach": {
+                                "item_gift_jinlong_12": [
+                                    "缘缘庄拼图",
+                                    "緣緣莊拼圖",
+                                    "Yuanyuan Manor Jigsaw",
+                                    "縁縁荘のパズル",
+                                    "인연 마을 퍼즐"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WoodenSword",
+                    "label": "$task.AutoStockStaple.item.item_gift_jinlong_13",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_13.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameCultural": {
+                            "attach": {
+                                "item_gift_jinlong_13": [
+                                    "木雕剑",
+                                    "木雕劍",
+                                    "Wooden Sword",
+                                    "木彫りの剣",
+                                    "장식용 목검"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "WOWFFLEFusionEvent",
+                    "label": "$task.AutoStockStaple.item.item_gift_jinlong_14",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_14.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameCultural": {
+                            "attach": {
+                                "item_gift_jinlong_14": [
+                                    "风味蜜饼·联名款",
+                                    "風味蜜餅·聯名款",
+                                    "WOW-FFLE: Fusion Event",
+                                    "はちみつワッフル・コラボ限定味",
+                                    "벌꿀 와플 · 콜라보 한정판"
+                                ]
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "TheUnicity",
+                    "label": "$task.AutoStockStaple.item.item_gift_jinlong_15",
+                    "icon": "resource/image/UI/Item/item_gift_jinlong_15.png",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemNameCultural": {
+                            "attach": {
+                                "item_gift_jinlong_15": [
+                                    "《团结号》",
+                                    "《團結號》",
+                                    "The Unicity",
+                                    "『ユニシティ号』",
+                                    "<유니티>"
                                 ]
                             }
                         }
@@ -1844,9 +3831,9 @@
                     "name": "WulingGiftLimit",
                     "label": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWulingGiftLimit.inputs.WulingGiftLimit.label",
                     "description": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWulingGiftLimit.inputs.WulingGiftLimit.description",
+                    "default": "50",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "20",
+                    "verify": "^(?:0|[1-9]\\d{0,17})$",
                     "pattern_msg": "$task.AutoStockStaple.option.AutoStockBuyCulturalGoodsWulingGiftLimit.inputs.WulingGiftLimit.pattern_msg"
                 }
             ],
@@ -2048,31 +4035,100 @@
                             }
                         }
                     }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong12Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong12ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong13Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong13ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong14Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong14ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong15Validate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} > {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
+                },
+                "AutoStockStapleGoodsItemGiftJinlong15ExcludeValidate": {
+                    "recognition": {
+                        "param": {
+                            "custom_recognition_param": {
+                                "expression": "{WulingGiftLimit} <= {AutoStockStapleGoodsCountValidate}"
+                            }
+                        }
+                    }
                 }
             }
         },
-        "AutoStockUseDiscountsWuling": {
+        "AutoStockMinDiscountWulingCultural": {
             "type": "select",
-            "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.label",
-            "description": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.description",
-            "default_case": "50",
+            "label": "$task.AutoStockStaple.option.AutoStockMinDiscountWulingCultural.label",
             "cases": [
                 {
                     "name": "Any",
                     "label": "$option.DiscountValue.cases.Any.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "type": "ColorMatch",
                                 "param": {
-                                    "roi": "AutoStockInStapleItemName",
+                                    "roi": "AutoStockInStapleItemNameCultural",
                                     "roi_offset": [
                                         37,
                                         -190,
                                         10,
                                         28
                                     ],
-                                    "method": 40,
                                     "lower": [
                                         0,
                                         0,
@@ -2082,23 +4138,6 @@
                                         255,
                                         255,
                                         255
-                                    ],
-                                    "order_by": "Vertical"
-                                }
-                            }
-                        }
-                    }
-                },
-                {
-                    "name": "95",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.95.label",
-                    "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
-                            "recognition": {
-                                "param": {
-                                    "expected": [
-                                        "-99",
-                                        "-95"
                                     ]
                                 }
                             }
@@ -2106,27 +4145,45 @@
                     }
                 },
                 {
-                    "name": "90",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.90.label",
+                    "name": "-95%",
+                    "label": "$option.DiscountValue.cases.-95%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-90%",
+                    "label": "$option.DiscountValue.cases.-90%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
                                         "-99",
                                         "-95",
                                         "-90"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "85",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.85.label",
+                    "name": "-85%",
+                    "label": "$option.DiscountValue.cases.-85%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2134,17 +4191,18 @@
                                         "-95",
                                         "-90",
                                         "-85"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "80",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.80.label",
+                    "name": "-80%",
+                    "label": "$option.DiscountValue.cases.-80%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2153,17 +4211,18 @@
                                         "-90",
                                         "-85",
                                         "-80"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "75",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.75.label",
+                    "name": "-75%",
+                    "label": "$option.DiscountValue.cases.-75%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2173,17 +4232,18 @@
                                         "-85",
                                         "-80",
                                         "-75"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "70",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.70.label",
+                    "name": "-70%",
+                    "label": "$option.DiscountValue.cases.-70%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2194,17 +4254,18 @@
                                         "-80",
                                         "-75",
                                         "-70"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "65",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.65.label",
+                    "name": "-65%",
+                    "label": "$option.DiscountValue.cases.-65%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2216,17 +4277,42 @@
                                         "-75",
                                         "-70",
                                         "-65"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 },
                 {
-                    "name": "50",
-                    "label": "$task.AutoStockStaple.option.AutoStockUseDiscountsWuling.cases.50.label",
+                    "name": "-60%",
+                    "label": "$option.DiscountValue.cases.-60%.label",
                     "pipeline_override": {
-                        "AutoStockInStapleItemDiscountsWuling": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
+                            "recognition": {
+                                "param": {
+                                    "expected": [
+                                        "-99",
+                                        "-95",
+                                        "-90",
+                                        "-85",
+                                        "-80",
+                                        "-75",
+                                        "-70",
+                                        "-65",
+                                        "-60"
+                                    ],
+                                    "order_by": "Expected"
+                                }
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "-50%",
+                    "label": "$option.DiscountValue.cases.-50%.label",
+                    "pipeline_override": {
+                        "AutoStockInStapleItemDiscountsWulingCultural": {
                             "recognition": {
                                 "param": {
                                     "expected": [
@@ -2241,13 +4327,42 @@
                                         "-60",
                                         "-55",
                                         "-50"
-                                    ]
+                                    ],
+                                    "order_by": "Expected"
                                 }
                             }
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "-95%"
+        },
+        "AutoStockStapleStashBackpackSubTask": {
+            "type": "switch",
+            "label": "$task.AutoStockStaple.option.AutoStockStapleStashBackpackSubTask.label",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "option": [
+                        "StashBackpackType",
+                        "StashBackpackArea"
+                    ],
+                    "pipeline_override": {
+                        "StashBackpackMain": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "StashBackpackMain": {
+                            "enabled": false
+                        }
+                    }
+                }
+            ],
+            "default_case": "Yes"
         }
     }
 }

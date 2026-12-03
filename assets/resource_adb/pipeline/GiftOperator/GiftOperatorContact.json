@@ -1,4 +1,50 @@
 {
+    "GiftOperatorSelectSpecifiedOp": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    520,
+                    130,
+                    690,
+                    390
+                ]
+            }
+        }
+    },
+    "GiftOperatorRevealSpecifiedOp": {
+        "action": {
+            "param": {
+                "begin": [
+                    600,
+                    450
+                ],
+                "end": [
+                    600,
+                    375
+                ]
+            }
+        },
+        "post_wait_freezes": {
+            "target": [
+                520,
+                130,
+                690,
+                390
+            ]
+        }
+    },
+    "GiftOperatorSelectGiftOp": {
+        "recognition": {
+            "param": {
+                "roi": [
+                    520,
+                    130,
+                    690,
+                    390
+                ]
+            }
+        }
+    },
     "GiftOperatorContacChooseSortOrder": {
         "recognition": {
             "param": {
@@ -76,6 +122,18 @@
                 ],
                 "end_hold": 100,
                 "duration": 50
+            }
+        }
+    },
+    "GiftOperatorCheckSelectedLabelColor": {
+        "recognition": {
+            "param": {
+                "roi_offset": [
+                    38,
+                    -110,
+                    15,
+                    13
+                ]
             }
         }
     }

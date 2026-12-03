@@ -82,10 +82,10 @@
         "recognition": "TemplateMatch",
         "roi": "CheckCisternOriginiumSlugsText",
         "roi_offset": [
-            -18,
+            -20,
             0,
             0,
-            28
+            50
         ],
         "template": "EnvironmentMonitoring/PhotoIcon.png",
         "threshold": 0.8,
@@ -93,7 +93,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckCisternOriginiumSlugsJob": {
+    "CheckCisternOriginiumSlugsJobText": {
         "desc": "检查蓄水源石虫委托是否可以接取",
         "recognition": "OCR",
         "roi": "CheckCisternOriginiumSlugsIcon",
@@ -162,7 +162,7 @@
         "all_of": [
             "CheckCisternOriginiumSlugsText",
             "CheckCisternOriginiumSlugsIcon",
-            "CheckCisternOriginiumSlugsJob"
+            "CheckCisternOriginiumSlugsJobText"
         ],
         "box_index": 2,
         "pre_delay": 0,
@@ -196,6 +196,17 @@
         "all_of": [
             "InCisternOriginiumSlugsMission"
         ],
+        // 面板入场动画期间点击可能被吞掉，等按钮区域静止后再继续
+        // （wait_freezes 按 ROI 整体判定静止，区域越大越容易把按钮位移稀释掉）
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                904,
+                580,
+                368,
+                130
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -223,7 +234,7 @@
         "desc": "蓄水源石虫任务已经在追踪中",
         "recognition": "And",
         "all_of": [
-            "AlreadyTrackedMissionButton",
+            "CheckAlreadyTrackingText",
             "InCisternOriginiumSlugsMission"
         ],
         "pre_delay": 0,
@@ -383,12 +394,12 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        788.14,
+                        884.14,
                         2603.23
                     ]
                 },
                 [
-                    795.02,
+                    891.02,
                     2602.86
                 ],
                 {
@@ -425,12 +436,12 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        788.14,
+                        884.14,
                         2603.23
                     ]
                 },
                 [
-                    795.02,
+                    891.02,
                     2602.86
                 ],
                 {
@@ -457,12 +468,12 @@
         "desc": "在蓄水源石虫任务拍照点开始拍照",
         "pre_delay": 0,
         "anchor": {
-            "EnvironmentMonitoringBackToTerminal": "EnvironmentMonitoringGoToOutskirtsMonitoringTerminal"
+            "TakePhotoDone": "EnvironmentMonitoringGoToOutskirtsMonitoringTerminal"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "EnvironmentMonitoringTakePhoto"
+            "TakePhoto"
         ]
     }
 }

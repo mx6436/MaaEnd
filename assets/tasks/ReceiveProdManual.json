@@ -5,8 +5,14 @@
             "label": "$task.ReceiveProdManual.label",
             "entry": "ProdManualStart",
             "description": "$task.ReceiveProdManual.description",
+            "group": [
+                "backpack"
+            ],
             "controller": [
                 "ADB",
+                "CloudADB",
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -14,9 +20,6 @@
                 "MacOS-Front",
                 "PlayCover",
                 "Win32-Front"
-            ],
-            "group": [
-                "backpack"
             ]
         }
     ],

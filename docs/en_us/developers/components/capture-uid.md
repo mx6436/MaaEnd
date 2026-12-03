@@ -1,6 +1,6 @@
 # Developer Manual - CaptureUid Reference Documentation
 
-`CaptureUid` is a generic UID acquisition and caching module. It reads the player UID via `gamesetting.GetCachedUID` from Unity PlayerPrefs `PLDK_cachedRoleId` (game role UID), caches the raw UID digits, and converts them at output time according to `output_type` — hashed (default), masked, or raw — for other subsystems to reference as a pseudonymous identifier.
+`CaptureUid` is a generic UID acquisition and caching module. Win32 controllers read the player UID via `gamesetting.GetCachedUID` from Unity PlayerPrefs `PLDK_cachedRoleId` (game role UID); other controllers use the original OCR flow without reading the host registry. The module caches the raw UID digits, and converts them at output time according to `output_type` — hashed (default), masked, or raw — for other subsystems to reference as a pseudonymous identifier.
 
 > [!important]
 > The original UID is kept only in the in-memory cache and is never persisted. Use the default `hashed` pseudonymous identifier when persisting or uploading data.
@@ -12,13 +12,10 @@ The current implementation is located in `agent/go-service/captureuid/`:
 | File | Responsibility |
 | ------------- | ---------------------------------------------------------------------------------- |
 | `action.go` | CustomAction entry point, deserializes parameters, calls `Capture` or `ClearCache` |
-| `capture.go` | Core logic: registry read, hashing, caching |
+| `capture.go` | Core logic: controller routing, registry read, OCR, hashing, caching |
 | `register.go` | Registers the `CaptureUid` custom action with MaaFramework |
 
-Related tasks call `CaptureUid` when an account identity is needed and write the default
-pseudonymous hash to the shared state node `CurrentAccountIdentity.attach.account_id`. This
-Resource-scoped node shares the current account identity between Go Service and cpp-algo. Only the
-hash crosses the process boundary; the raw UID remains in Go memory.
+Related tasks call `CaptureUid` when an account identity is needed and write the default pseudonymous hash to the shared state node `CurrentAccountIdentity.attach.account_id`. This node uses a Resource-level override so that Go Service and cpp-algo can share the current account identity. Only the hash crosses the process boundary; the raw UID remains in Go memory.
 
 ## Calling in Pipeline
 
@@ -58,13 +55,14 @@ After switching accounts, the cache must be cleared to prevent reuse of old UIDs
 
 | Field | Type | Default | Description |
 | -------------- | -------- | --------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `use_cache` | `bool` | `true` | If the cache contains a UID, return it directly without reading the registry again. |
-| `allow_unknown` | `bool` | `true` | If registry read or region resolution fails, return `"unknown"` instead of throwing an error. If `false`, failure causes the action to fail. |
-| `clear_cache` | `bool` | `false` | Clear the UID cache and return immediately, without reading the registry. |
+| `use_cache` | `bool` | `true` | Return a cached UID without reading the registry or running OCR. |
+| `stay_on_current_screen` | `bool` | `true` | Non-Win32 only: if `false`, call `SceneEnterMenuOperationalManual` before screenshot OCR. |
+| `allow_unknown` | `bool` | `true` | If registry read, region resolution, or OCR fails, return `"unknown"` instead of throwing an error. If `false`, failure causes the action to fail. |
+| `clear_cache` | `bool` | `false` | Clear the UID cache and empty `CurrentAccountIdentity`, then return immediately, without reading the registry or running OCR. |
 | `output_type` | `string` | `"hashed"` | Output format: `hashed` (salted SHA-256, first 16 hex characters), `masked` (first and last 3 characters kept, middle replaced with `*`), or `raw` (original UID digits). |
 
 > [!note]
-> When `clear_cache` is `true`, all other parameters are ignored—the action only clears the cache and returns success directly.
+> When `clear_cache` is `true`, all other parameters are ignored (`output_type` is still validated, and an invalid value fails the action)—the action only clears the UID cache and empties `CurrentAccountIdentity`, and returns success once that succeeds.
 
 Region is resolved by `gamesetting.ResolveRegion` / `SetRegion`; CaptureUid itself does not accept a region parameter.
 
@@ -75,8 +73,8 @@ In addition to Pipeline, other Go modules can also call the exported functions f
 ### Get UID (with cache)
 
 ```go
-uid, err := captureuid.Capture(true, true, captureuid.OutputTypeHashed)
-// useCache=true, allowUnknown=true, outputType=hashed
+uid, err := captureuid.Capture(ctx, ctrl, true, true, true, captureuid.OutputTypeHashed)
+// useCache=true, stayOnCurrentScreen=true, allowUnknown=true, outputType=hashed
 ```
 
 ### Read Cached UID (converted to the requested output format)
@@ -96,11 +94,11 @@ captureuid.ClearCache()
 
 The action executes in the following order:
 
-1. **Cache Check** — If `use_cache` is `true` and the cache already contains a UID, return it directly.
-2. **Registry Read** — Call `gamesetting.GetCachedUID()` to read `PLDK_cachedRoleId` for the current region.
-3. **Digit Validation** — Verify the number has 8–12 digits. On failure, based on `allow_unknown`, either return `"unknown"` or throw an error.
-4. **Output Formatting** — Convert according to `output_type`: for `hashed`, read (or generate for the first time) the random salt `debug/record/random_salt.txt`, compute `SHA-256(numeric UID + salt)`, and take the first 16 hexadecimal characters; for `masked`, keep the first and last 3 characters and mask the middle with `*`; for `raw`, return the digits unchanged.
-5. **Caching** — Store the raw UID digits in an in-memory cache so subsequent calls can convert them to any `output_type`.
+1. **Cache Check** — If `use_cache` is `true` and the cache already contains a UID, skip steps 2–4 and format the cached UID directly.
+2. **Get UID by Controller** — Win32 calls `gamesetting.GetCachedUID()`; other controllers optionally navigate according to `stay_on_current_screen`, then capture a screenshot and extract UID digits with OCR at the original ROI `[60, 690, 155, 25]`. Win32 read failures never fall back to OCR. An unknown controller type is handled according to `allow_unknown`.
+3. **Digit Validation** — Verify the number has 8–12 digits. If the digit count is outside this range or the read fails, based on `allow_unknown`, either return `"unknown"` or throw an error.
+4. **Caching** — Store the raw UID digits in an in-memory cache so subsequent calls can convert them to any `output_type`.
+5. **Output Formatting** — Convert according to `output_type`: for `hashed`, read (or generate for the first time) the random salt `debug/record/random_salt.txt`, compute `SHA-256(numeric UID + salt)`, and take the first 16 hexadecimal characters; for `masked`, keep the first and last 3 characters and mask the middle with `*`; for `raw`, return the digits unchanged.
 6. **Publish Account Identity** — The Custom Action writes the hash to the shared state node `CurrentAccountIdentity` so cross-Agent consumers such as zipline planning can identify the current account. An `"unknown"` capture publishes an empty value and planning falls back to walking.
 
 ## Privacy Design
@@ -113,13 +111,11 @@ The action executes in the following order:
 
 | User | File | Method | Purpose |
 | ---------------------- | ----------------------------------------------------------------------------------- | ------------------------ | ----------------------------------------------- |
-| AutoStockpile | `agent/go-service/autostockpile/selector.go` | Go API (`Capture`) | Correlate price upload with pseudonymous identity |
-| CreditShopping | `agent/go-service/creditshopping/action_record.go` | Go API (`Capture`) | Correlate UID when recording shelf snapshots |
+| AutoStockpile selector | `agent/go-service/autostockpile/selector.go` | Go API (`Capture`) | Correlate price upload with pseudonymous identity |
+| OutpostTrading | `assets/resource/pipeline/OutpostTrading.json` (`OutpostTradingCaptureUid` node), `agent/go-service/outposttrading/operator/cache.go` | Pipeline (`CaptureUid`) + Go API (`GetCachedUID`) | Partition the operator cache by account |
 | AccountSwitch | `assets/resource/pipeline/AccountSwitch.json` (`__AccountSwitchClearUidCache` node) | Pipeline (`clear_cache`) | Clear cache after switching accounts |
 | SceneImageCheck | `assets/resource/pipeline/SceneManager/SceneImageCheck.json` (`__SceneImageCaptureUid`) | Pipeline (empty-param `CaptureUid`) | Publish `CurrentAccountIdentity` during scene screen check |
-| MapNavigator | `assets/resource/pipeline/Common/AccountIdentity.json` | Resource shared state node | Automatically select zipline records for the current account |
+| MapNavigator | `assets/resource/pipeline/Common/AccountIdentity.json`, `assets/resource/pipeline/MapNavigator/Zipline.json` (`MapNavigatorZiplineCaptureUid` node) | Resource shared state node + Pipeline (empty-param `CaptureUid`) | Automatically select zipline records for the current account, capturing once first when no account identity is available |
 | ZiplineImport (Linux) | `agent/go-service/ziplineimport/parse.go` | Go API (`AccountIDFromRawUID`) | Derive the same account identity from the web `roleId` and store zipline records per account |
 
-After `AccountSwitch` succeeds, it also resets scene-image initialization so the next scene task in
-the same queue re-runs the screen check, and clears the UID cache plus `CurrentAccountIdentity` so
-the previous account identity is not reused.
+After `AccountSwitch` succeeds, it also resets the scene image check state to incomplete so the next scene task in the same queue re-runs the screen check, and clears the UID cache plus `CurrentAccountIdentity` so the previous account identity is not reused.

@@ -10,6 +10,7 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "agent/**"
+      - "CloudShell/**"
       - "tests/MaaEndTestset"
       - "tools/**"
 
@@ -20,6 +21,7 @@ on:
       - ".github/workflows/install.yml"
       - "assets/**"
       - "agent/**"
+      - "CloudShell/**"
       - "tests/MaaEndTestset"
       - "tools/**"
 
@@ -30,6 +32,12 @@ on:
         required: false
         type: string
         default: ''
+
+# 同一 PR / 分支再次推送时取消上一次运行；tag 推送与手动触发是发版构建，
+# 永不取消，排队等前一次跑完
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')) }}
 
 jobs:
   meta:
@@ -43,6 +51,12 @@ jobs:
         with:
           ref: ${{ github.event.inputs.ref || github.ref }}
           fetch-depth: 0
+
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+          cache-python: true
+
       - id: icon-recognition-changes
         uses: dorny/paths-filter@v3
         with:
@@ -131,13 +145,19 @@ jobs:
           FAIL_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           set +e
-          out=$(python3 tools/check_maautils_sync.py --maafw-ref "$MAAFW_VERSION")
+          out=$(uv run tools/check_maautils_sync.py --maafw-ref "$MAAFW_VERSION")
           rc=$?
           set -e
           echo "$out"
           status=$(sed -n 's/^status=//p' <<<"$out")
           expected=$(sed -n 's/^expected_sha=//p' <<<"$out")
           current=$(sed -n 's/^current_sha=//p' <<<"$out")
+
+          # uv / 脚本自身失败时不会输出 status，按 unknown 处理，不误判为分叉
+          if [ -z "$status" ]; then
+            echo "::warning::MaaUtils sync check produced no status (uv or script failure); skipping the gate this run."
+            exit 0
+          fi
 
           # 写入 Run Summary，打开构建页即可看到判定结果，无需翻日志
           {
@@ -203,6 +223,11 @@ jobs:
           ref: ${{ github.event.inputs.ref || github.ref }}
           submodules: true
 
+      - uses: astral-sh/setup-uv@v10.3.0
+        with:
+          enable-cache: true
+          cache-python: true
+
       - name: Install Linux dependencies
         if: matrix.os == 'linux'
         run: |
@@ -229,7 +254,7 @@ jobs:
           # Strawberry Perl 自带的 ccache 是 3.x 不支持 MSVC。直接下载官方 4.14 release。
           CCACHE_ARCH=x86_64
           mkdir -p .cache/ccache-bin
-          curl -sSL -o .cache/ccache.zip "https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-${CCACHE_ARCH}.zip"
+          curl -fsSL --retry 5 --retry-delay 3 --retry-all-errors -o .cache/ccache.zip "https://github.com/ccache/ccache/releases/download/v4.14/ccache-4.14-windows-${CCACHE_ARCH}.zip"
           unzip -o .cache/ccache.zip -d .cache/ccache-bin
           find .cache/ccache-bin -name 'ccache.exe' -exec cp -f {} .cache/ccache-bin/ccache.exe \;
           ./.cache/ccache-bin/ccache.exe --version | head -1
@@ -243,12 +268,6 @@ jobs:
           cache-dependency-path: |
             agent/go-service/go.mod
             agent/go-service/go.sum
-
-      # Python 依赖下载: tools.setup.cli_support（dep_3rdparty/build_and_install 共用）顶层 import json5，
-      # 必须先于任何 import cli_support 的模块装好（Setup WebView2 SDK 的 dep_3rdparty 即会触发）
-      - name: Install Python JSONC dependency
-        shell: bash
-        run: python -m pip install json5
 
       # 缓存策略: restore/save 分离。PR 只恢复 v2 缓存不写入, 非 PR 才 save, 全仓只维护一份 v2 快照。
       - name: Restore MaaDeps
@@ -264,7 +283,7 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          python3 tools/maadeps-download.py ${{ matrix.arch == 'x86_64' && 'x64' || 'arm64' }}-${{ matrix.os == 'win' && 'windows' || (matrix.os == 'macos' && 'osx' || 'linux') }}
+          uv run tools/maadeps-download.py ${{ matrix.arch == 'x86_64' && 'x64' || 'arm64' }}-${{ matrix.os == 'win' && 'windows' || (matrix.os == 'macos' && 'osx' || 'linux') }}
 
       - name: Save MaaDeps
         # 仅非 PR 保存: 避免每个 PR 各囤一份快照撑爆 10GB 上限
@@ -297,7 +316,7 @@ jobs:
         if: matrix.os == 'win'
         shell: bash
         run: |
-          python -m tools.setup.dep_3rdparty --webview2
+          uv run -m tools.setup.dep_3rdparty --webview2
 
       - name: Download MaaFramework
         uses: robinraju/release-downloader@v1
@@ -326,8 +345,8 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |
-          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源）
-          python -m tools.setup.build_and_install --cpp-algo --ci --os ${{ matrix.os }} --arch ${{ matrix.arch }} --version ${{ needs.meta.outputs.tag }}
+          # 运行安装脚本（构建 Go Agent + Cpp Agent + 复制资源；CloudShell 只在 Windows 上构建）
+          uv run -m tools.setup.build_and_install --cpp-algo --cloud-shell --ci --os ${{ matrix.os }} --arch ${{ matrix.arch }} --version ${{ needs.meta.outputs.tag }}
 
           # 安装 MaaFramework
           echo "Install MaaFramework"
@@ -343,17 +362,19 @@ jobs:
               cp downloads/MXU/mxu.exe install/MaaEnd.exe
             elif [[ -f downloads/MXU/mxu ]]; then
               cp downloads/MXU/mxu install/MaaEnd
+            elif [[ -f downloads/MXU/mxu.app/Contents/MacOS/mxu ]]; then
+              # MXU v2.10.0 起 macOS 包改为 mxu.app 布局
+              cp downloads/MXU/mxu.app/Contents/MacOS/mxu install/MaaEnd
             fi
           fi
 
-          # 合并各 resource 的 pipeline JSON 文件（json5 已在依赖下载区安装）
+          # 合并各 resource 的 pipeline JSON 文件（json5 由 uv 环境提供）
           echo "Merge pipeline JSON"
-          python tools/merge_pipeline.py install
+          uv run tools/merge_pipeline.py install
 
           # 更新 interface.json（版本号 + 资源 hash）
           echo "Update interface.json: version=${{ needs.meta.outputs.tag }}, compute resource hashes"
-          python -m pip install maafw
-          python tools/fill_interface.py \
+          uv run tools/fill_interface.py \
             --version "${{ needs.meta.outputs.tag }}" \
             --interface install/interface.json
 
@@ -398,6 +419,15 @@ jobs:
           path: |
             install/agent/cpp-algo*
             install/agent/WebView2Loader.dll
+          retention-days: 90
+
+      # 云游戏外壳只有 Windows 会构建（其他平台的 install/cloud-shell 不存在），
+      # 单独出一个 artifact，供 setup-workspace 只取这一个 exe，不必下整个安装包
+      - uses: actions/upload-artifact@v6
+        if: matrix.os == 'win'
+        with:
+          name: cloud-shell-${{ matrix.os }}-${{ matrix.arch }}
+          path: install/cloud-shell
           retention-days: 90
 
   package_linux_tarball:
@@ -531,6 +561,7 @@ jobs:
           codesign --force --deep --sign - "$APP_NAME"
 
           create-dmg \
+            --filesystem APFS \
             --volname "MaaEnd Installer" \
             --volicon "maaend.icns" \
             --window-pos 200 120 \
@@ -541,6 +572,14 @@ jobs:
             --app-drop-link 600 185 \
             "MaaEnd.dmg" \
             "$APP_NAME"
+
+      - name: Verify app signature in DMG
+        shell: bash
+        run: |
+          mount_point="$(mktemp -d "$RUNNER_TEMP/maaend-dmg-check.XXXXXX")"
+          hdiutil attach -readonly -nobrowse -mountpoint "$mount_point" MaaEnd.dmg
+          trap 'hdiutil detach "$mount_point"' EXIT
+          codesign --verify --deep --strict --verbose=2 "$mount_point/MaaEnd.app"
 
       - uses: actions/upload-artifact@v6
         with:
@@ -668,9 +707,21 @@ jobs:
           OUTPUT: CHANGES.md
           GITHUB_REPO: ${{ github.repository }}
 
+  # 正式版的 Android APK：与桌面包同一 tag、同一 MaaFramework 版本，一起进 Release
+  android:
+    if: ${{ needs.meta.outputs.is_release == 'true' }}
+    needs: meta
+    uses: ./.github/workflows/android.yml
+    with:
+      assemble: release
+      ref: ${{ github.event.inputs.ref || github.ref }}
+      tag: ${{ needs.meta.outputs.tag }}
+      maafw_version: ${{ needs.meta.outputs.maafw_version }}
+    secrets: inherit
+
   release:
     if: ${{ needs.meta.outputs.is_release == 'true' }}
-    needs: [meta, package_linux_tarball, package_macos_dmg, package_win_zip, changelog]
+    needs: [meta, package_linux_tarball, package_macos_dmg, package_win_zip, changelog, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v7
@@ -686,6 +737,11 @@ jobs:
       - uses: actions/download-artifact@v7
         with:
           pattern: MaaEnd-*-dmg
+          path: artifacts
+
+      - uses: actions/download-artifact@v7
+        with:
+          pattern: MaaEnd-android-*-release
           path: artifacts
 
       - name: Prepare release artifacts
@@ -714,6 +770,8 @@ jobs:
               mv "$f" "MaaEnd-${arch}-${{ needs.meta.outputs.tag }}.dmg"
             fi
           done
+          # APK 在 android.yml 里已按最终文件名命名，只需移出 artifact 目录
+          mv MaaEnd-android-*-release/*.apk .
           # 清理空目录
           rm -rf MaaEnd-*/
           ls -la
@@ -744,11 +802,12 @@ jobs:
 
   sentry_release:
     if: ${{ needs.meta.outputs.is_release == 'true' && github.repository_owner == 'MaaEnd' }}
-    needs: [meta, release]
+    needs: [meta, release, android]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
         with:
+          ref: ${{ github.event.inputs.ref || github.ref }}
           fetch-depth: 0
 
       - name: Resolve Sentry release
@@ -756,9 +815,14 @@ jobs:
         env:
           MAAEND_VERSION: ${{ needs.meta.outputs.tag }}
           MXU_VERSION: ${{ needs.meta.outputs.mxu_version }}
+          MAFW_APP_VERSION: ${{ needs.android.outputs.mafw_app_version }}
         run: |
           release="MXU@${MXU_VERSION#v}+MaaEnd@$MAAEND_VERSION"
           echo "release=$release" | tee -a "$GITHUB_OUTPUT"
+          # 外壳版本取自 APK 构建时 gradle 生成的值；取不到就只登记桌面 release
+          if [[ -n "$MAFW_APP_VERSION" ]]; then
+            echo "android_release=MaaFwApp@$MAFW_APP_VERSION+MaaEnd@$MAAEND_VERSION" | tee -a "$GITHUB_OUTPUT"
+          fi
 
       - name: Create Sentry release
         uses: getsentry/action-release@v3
@@ -772,3 +836,48 @@ jobs:
           set_commits: auto
           ignore_missing: true
           ignore_empty: true
+
+      # 外壳代码在 Aliothmoon/MaaFwApp，本仓库只 pin 一个 commit，没有可自动关联的
+      # 提交范围，所以只登记 release / deploy，不设 commits
+      - name: Create Android Sentry release
+        if: steps.sentry_release.outputs.android_release != ''
+        uses: getsentry/action-release@v3
+        env:
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_ORG: maaend
+          SENTRY_PROJECT: rust
+        with:
+          environment: ${{ needs.meta.outputs.is_prerelease == 'true' && 'beta' || 'stable' }}
+          release: ${{ steps.sentry_release.outputs.android_release }}
+          set_commits: skip
+
+  # 正式稳定版全部产物上传完成后，触发官网重新构建部署；不传 release_tag，
+  # 由官网自动按 SemVer 为各平台/架构选取最新稳定版（避免旧版滞后重试回退）
+  update_website:
+    if: >-
+      ${{
+        needs.meta.outputs.is_release == 'true' &&
+        needs.meta.outputs.is_prerelease == 'false' &&
+        github.repository_owner == 'MaaEnd'
+      }}
+    needs: [meta, release]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Generate MaaEndBot GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.MAAEND_BOT_APP_CLIENT_ID }}
+          private-key: ${{ secrets.MAAEND_BOT_APP_PRIVATE_KEY }}
+          owner: MaaEnd
+          repositories: maaend-website
+          permission-actions: write
+
+      - name: Trigger website deploy
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          gh workflow run deploy.yml \
+            --repo MaaEnd/maaend-website \
+            --ref main \
+            -f deploy-to-prod=true

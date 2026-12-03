@@ -11,6 +11,7 @@ import (
 	"sort"
 	"time"
 
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/fsutil"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
 	"github.com/MaaXYZ/maa-framework-go/v4"
@@ -33,21 +34,64 @@ type autoFightAttach struct {
 	EndAxisTimelineCode          string   `json:"end_axis_timeline_code"`
 	SkipComboCooldown            bool     `json:"skip_combo_cooldown"`
 	PauseExitNodes               []string `json:"pause_exit_nodes"`
+	SkillMode1                   string   `json:"skill_mode_1"`
+	SkillMode2                   string   `json:"skill_mode_2"`
+	SkillMode3                   string   `json:"skill_mode_3"`
+	SkillMode4                   string   `json:"skill_mode_4"`
+	StartOperator                int      `json:"start_operator"`
+}
+
+// 每名干员的战技释放方式；空值按 cycle 处理。
+const (
+	skillModeCycle = "cycle"
+	skillModeOnce  = "once"
+	skillModeNever = "never"
+)
+
+func (p *autoFightAttach) skillModes() [4]string {
+	return [4]string{p.SkillMode1, p.SkillMode2, p.SkillMode3, p.SkillMode4}
+}
+
+// pickSkillOperator 从 cycleIndex 起轮转查找下一个可释放战技的干员（1-based），
+// 跳过 never 以及已释放过的 once；返回选中的干员与下一轮的起点，找不到时 ok 为 false。
+func pickSkillOperator(modes [4]string, usedOnce *[4]bool, cycleIndex, characterCount int) (op, next int, ok bool) {
+	n := characterCount
+	if n <= 0 || n > 4 {
+		n = 4
+	}
+	for i := range n {
+		candidate := ((cycleIndex-1+i)%n + n) % n
+		switch modes[candidate] {
+		case skillModeNever:
+			continue
+		case skillModeOnce:
+			if usedOnce[candidate] {
+				continue
+			}
+			usedOnce[candidate] = true
+		}
+		return candidate + 1, candidate + 2, true
+	}
+	return 0, cycleIndex, false
 }
 
 var screenAnalyzer = NewScreenAnalyzer()
 
 func getCharactorLevelShow(ctx *maa.Context, img image.Image) bool {
-	box, ok := screenAnalyzer.GetCharacterSelectBox()
-	if !ok {
-		return false
+	var override map[string]any
+	if !screenAnalyzer.mobileLayout {
+		box, ok := screenAnalyzer.GetCharacterSelectBox()
+		if !ok {
+			return false
+		}
+		override = map[string]any{
+			"__AutoFightRecognitionCharactorLevelShow": map[string]any{
+				"roi":        []int{box[0], box[1], box[2], box[3]},
+				"roi_offset": []int{-25, box[3] + 35, 20, 4},
+			},
+		}
 	}
-	detail, err := ctx.RunRecognition("__AutoFightRecognitionCharactorLevelShow", img, map[string]any{
-		"__AutoFightRecognitionCharactorLevelShow": map[string]any{
-			"roi":        []int{box[0], box[1], box[2], box[3]},
-			"roi_offset": []int{-25, box[3] + 35, 20, 4},
-		},
-	})
+	detail, err := ctx.RunRecognition("__AutoFightRecognitionCharactorLevelShow", img, override)
 	if err != nil || detail == nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to run recognition for character level show")
 		return false
@@ -74,8 +118,35 @@ func hitExitNode(ctx *maa.Context, img image.Image, nodes []string) string {
 	return ""
 }
 
+// switchOffDisplacingOperator 战斗结束后，若当前操控的干员终结技结束后会位移（如庄方宜），切到其他干员。
+// 切走后终结技在后台继续，切上来的干员不会位移，避免后续流程中人物离开交互范围。
+func switchOffDisplacingOperator(ctx *maa.Context) {
+	img, ok := captureAndUpdateScreenDetail(ctx)
+	slot := screenAnalyzer.GetCharacterSelect()
+	if !ok || slot == 0 {
+		return
+	}
+	region := characterRegion(slot - 1)
+	detail, err := ctx.RunRecognition("__AutoFightRecognitionSwitchOffOperator", img, map[string]any{
+		"__AutoFightRecognitionSwitchOffOperator": map[string]any{
+			"roi": []int{region[0], region[1], region[2], region[3]},
+		},
+	})
+	if err != nil || detail == nil || !detail.Hit {
+		return
+	}
+	switchTo := 1
+	if slot == 1 {
+		switchTo = 2
+	}
+	maafocus.Print(ctx, i18n.T("autofight.switch_off_operator", slot, switchTo))
+	ctx.RunAction(fmt.Sprintf("__AutoFightActionSwitchCharacterOperators%d", switchTo), maa.Rect{600, 320, 80, 80}, "", nil)
+}
+
 func screencapImage(ctx *maa.Context) (image.Image, bool) {
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -185,7 +256,9 @@ func captureAndUpdateScreenDetail(ctx *maa.Context) (image.Image, bool) {
 		}
 	}()
 
-	ctx.GetTasker().GetController().PostScreencap().Wait()
+	if job, err := ctx.GetTasker().GetController().PostScreencap(); err == nil {
+		job.Wait()
+	}
 	img, err := ctx.GetTasker().GetController().CacheImage()
 	if err != nil {
 		log.Error().Err(err).Str("component", "AutoFight").Msg("failed to cache image")
@@ -205,27 +278,40 @@ func (r *AutoFightEntryRecognition) Run(ctx *maa.Context, arg *maa.CustomRecogni
 		return nil, false
 	}
 
+	// 回调入口刷新一次控制器布局，下游的识别区域与 label 都按它取。
+	screenAnalyzer.RefreshLayout(ctx)
+
 	if !screenAnalyzer.UpdateScreenDetail(ctx, arg.Img) {
 		return nil, false
 	}
 
-	if screenAnalyzer.GetEnergyLevel(false) < 0 {
-		return nil, false
+	// 间隔很久才识别一次时（如寻路到怪旁边后识别一次），历史里的旧非战斗画面会在多帧投票里
+	// 压过当前的战斗画面。最新一帧已有能量条却没判进战斗时，补截至多 2 帧，让投票按最新的画面来。
+	var ctrl *maa.Controller
+	for extra := 0; ; extra++ {
+		if screenAnalyzer.GetEnergyLevel(false) >= 0 &&
+			!screenAnalyzer.GetCharacterLevel() {
+			return &maa.CustomRecognitionResult{
+				Box:    arg.Roi,
+				Detail: `{"custom": "fake result"}`,
+			}, true
+		}
+		if extra == 2 ||
+			!screenAnalyzer.hasLabelInFrames(LabelEnergyLevelFull, 1, false) &&
+				!screenAnalyzer.hasLabelInFrames(LabelEnergyLevelEmpty, 1, false) {
+			return nil, false
+		}
+		if ctrl == nil {
+			ctrl = ctx.GetTasker().GetController()
+		}
+		if job, err := ctrl.PostScreencap(); err == nil {
+			job.Wait()
+		}
+		img, err := ctrl.CacheImage()
+		if err != nil || img == nil || !screenAnalyzer.UpdateScreenDetail(ctx, img) {
+			return nil, false
+		}
 	}
-
-	comboFull := screenAnalyzer.GetCharacterComboFull()
-	if len(comboFull) == 0 {
-		return nil, false
-	}
-
-	if screenAnalyzer.GetCharacterLevel() {
-		return nil, false
-	}
-
-	return &maa.CustomRecognitionResult{
-		Box:    arg.Roi,
-		Detail: `{"custom": "fake result"}`,
-	}, true
 }
 
 // saveExitImage 将当前画面保存到 debug/autofight_exit 目录，用于排查退出时的画面。
@@ -233,7 +319,7 @@ func saveExitImage(img image.Image, reason string) {
 	if img == nil {
 		return
 	}
-	dir := filepath.Join("debug", "autofight_exit")
+	dir := fsutil.UserDataPath("debug", "autofight_exit")
 	if err := os.MkdirAll(dir, 0755); err != nil {
 		log.Debug().Err(err).Str("component", "AutoFight").Str("dir", dir).Msg("failed to create debug dir for exit image")
 		return
@@ -257,10 +343,22 @@ type lockStage int
 
 const (
 	lockStageLocked  lockStage = -1
-	lockStageInitial lockStage = 0
-	lockStageRetry   lockStage = 1
 	lockStageRecover lockStage = 2
 )
+
+// 丢失锁定后的找敌时序（从最后一次识别到 EnemyLocked 开始计时），整个周期 lockCycleDuration 后重来。
+// 锁定键在已锁定时会取消锁定，重试间隔必须覆盖游戏响应与识别延迟，避免把刚锁上的目标按掉。
+const (
+	lockLostConfirmDuration = 1 * time.Second // 持续未锁定超过该时长才视为真正丢失；EnemyLocked 实测漏检空窗最长约 0.55s
+	lockRetryInterval       = 1 * time.Second // 两次锁定尝试的最小间隔
+	lockMoveAfter           = 3 * time.Second // 仍未锁定则按 EnemyFacing 移动找敌
+	lockCycleDuration       = 5 * time.Second
+)
+
+// attackReassertInterval 是 ADB 普攻的补按周期。ADB 的普攻靠整场按住的触点流维持，
+// 模拟器层面的中断（例如拖动模拟器窗口）会把它掐断且不会自行恢复；周期补按把
+// "整场失去普攻"压缩成最多丢失这个时长。PC 端按住的是键鼠状态，不参与补按。
+const attackReassertInterval = 5 * time.Second
 
 type ActionType int
 
@@ -286,6 +384,9 @@ const (
 	ActionMoveForward
 	ActionMoveLeft
 	ActionMoveRight
+	// ActionReassertAttack 先抬起再按下普攻触点，用于补回被外部掐断的按住状态。
+	// 必须留在末尾：上面的战技 / 终结技 / 切人分组靠 skillAction 等函数做下标加法。
+	ActionReassertAttack
 )
 
 func skillAction(idx int) ActionType {
@@ -341,6 +442,9 @@ var (
 type AutoFightMainAction struct{}
 
 func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bool {
+	// 回调入口刷新一次控制器布局，下游的识别区域与 label 都按它取。
+	screenAnalyzer.RefreshLayout(ctx)
+
 	raw, err := ctx.GetNodeJSON(arg.CurrentTaskName)
 	if err != nil || raw == "" {
 		log.Error().Err(err).Str("component", "AutoFight").Str("step", "get node json").Msg("get node json for custom action param")
@@ -364,6 +468,10 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			timeline = tl
 			log.Info().Str("component", "AutoFight").Msg("endaxis timeline enabled")
 			maafocus.Print(ctx, i18n.T("autofight.endaxis.timeline_enabled"))
+			if !tl.HasUltimateFreeScenario() {
+				log.Warn().Str("component", "AutoFight").Msg("endaxis timeline has no scenario without ultimate")
+				maafocus.Print(ctx, i18n.T("autofight.endaxis.no_ultimate_free_scenario"))
+			}
 		} else {
 			log.Info().Str("component", "AutoFight").Msg("endaxis timeline code invalid, fallback to default skill logic")
 			maafocus.Print(ctx, i18n.T("autofight.endaxis.timeline_invalid_fallback"))
@@ -376,11 +484,24 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 	var pauseStart time.Time
 	var lastLevelShowCheck time.Time
 	var noLockStart time.Time
+	var lastLockAttempt time.Time
+	var lastAttackReassert time.Time
 	var lockTargetStage lockStage
+	// 上一场可能从中断、暂停超时等出口直接 break，队列里过期的动作会在本场开局被误执行，进场前清空
+	actionQueue = nil
 	lastDodgeAt = time.Now()
+	lastAttackReassert = time.Now()
 	firstNoLockIteration := true
 	characterCount := -1
 	skillCycleIndex := 1
+	skillModes := params.skillModes()
+	var skillUsedOnce [4]bool
+
+	// 战斗开始前切换到用户指定的干员，0 表示不切换
+	if params.StartOperator >= 1 && params.StartOperator <= 4 {
+		maafocus.Print(ctx, i18n.T("autofight.start_operator", params.StartOperator))
+		ctx.RunAction(fmt.Sprintf("__AutoFightActionSwitchCharacterOperators%d", params.StartOperator), maa.Rect{600, 320, 80, 80}, "", nil)
+	}
 
 	if params.EnableAttack {
 		ctx.RunAction("__AutoFightActionAttackTouchDown", maa.Rect{600, 320, 80, 80}, "", nil)
@@ -408,6 +529,9 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 		if inFightSpace {
 			pauseStart = time.Time{}
 		} else {
+			// 暂停期间（终结技动画等）看不到锁定状态，不计入丢失锁定的确认时长
+			noLockStart = time.Now()
+			lockTargetStage = lockStageLocked
 			if pauseStart.IsZero() {
 				pauseStart = time.Now()
 				log.Info().Str("component", "AutoFight").Msg("not in fight space, start pause timer")
@@ -493,57 +617,53 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 
 		if params.EnableLockTarget {
 			// 锁定目标时序状态机（按距上次检测到 EnemyLocked 的累计时长划分）：
-			//   首次未锁定的那一帧               -> 直接 continue，过滤瞬时识别抖动
-			//   阶段 0 [0, 3s)    -> 宽限期，不特殊处理，正常进入战斗决策
-			//   阶段 1 [3s, 6s)   -> 进入时发一次 ActionLockTarget
-			//   阶段 2 [6s, 9s)   -> 进入时根据 EnemyFacing 方向升级动作：
-			//                        左/右/后 -> 对应方向移动 + Sleep + Sleep + ActionLockTarget
-			//                        无 facing -> 前进 + ActionLockTarget
-			//   阶段 3 [9s, ∞)    -> 重置 noLockStart 重新进入阶段 0（含首帧 continue），循环重试
-			//   任意时刻检测到 EnemyLocked     -> 把 noLockStart 推回当前时刻、回到阶段 0，并重置首帧标记
-			if screenAnalyzer.GetEnemyLocked() {
+			//   开局第一帧未锁定                         -> 立即发一次 ActionLockTarget
+			//   [0, lockLostConfirmDuration)             -> 等待确认，过滤单帧识别抖动
+			//   [lockLostConfirmDuration, lockMoveAfter) -> 每隔 lockRetryInterval 发一次 ActionLockTarget
+			//   [lockMoveAfter, lockCycleDuration)       -> 进入时根据 EnemyFacing 方向移动一次：
+			//                                               左/右/后 -> 对应方向移动 + Sleep + Sleep（阻塞队列）+ ActionLockTarget
+			//                                               无 facing -> 前进 + ActionLockTarget
+			//   [lockCycleDuration, ∞)                   -> 重置 noLockStart，从头循环重试
+			//   任意时刻检测到 EnemyLocked               -> 把 noLockStart 推回当前时刻
+			//   当前帧 HUD 不可见（终结技等动画）        -> 无法判断锁定，把 noLockStart 推回当前时刻并重置阶段，不发锁定
+			if !screenAnalyzer.hasLabelInFrames(LabelCharacterSelect, 1, false) {
+				noLockStart = time.Now()
+				lockTargetStage = lockStageLocked
+			} else if screenAnalyzer.GetEnemyLocked() {
 				noLockStart = time.Now()
 				lockTargetStage = lockStageLocked
 				firstNoLockIteration = false
 				// 5秒内没有闪避/冲刺则向前冲刺一次，防止怪跑远
 				if time.Since(lastDodgeAt) >= 5*time.Second {
-					maafocus.Print(ctx, i18n.T("autofight.approach_enemy"))
 					enqueueAction(fightAction{
 						executeAt: time.Now().Add(time.Millisecond),
 						action:    ActionMoveForward,
 					})
 				}
 			} else {
-				if noLockStart.IsZero() {
-					noLockStart = time.Now()
+				now := time.Now()
+				if noLockStart.IsZero() || now.Sub(noLockStart) >= lockCycleDuration {
+					noLockStart = now
 					lockTargetStage = lockStageLocked
 				}
-				if time.Since(noLockStart) >= 9*time.Second {
-					noLockStart = time.Now()
-					lockTargetStage = lockStageLocked
-				}
-				elapsed := time.Since(noLockStart)
+				elapsed := now.Sub(noLockStart)
 
 				switch {
-				case elapsed < 3*time.Second:
+				case elapsed < lockMoveAfter:
 					if firstNoLockIteration {
-						if lockTargetStage < lockStageInitial {
-							maafocus.Print(ctx, i18n.T("autofight.start_combat_lock_target"))
-							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
-								action:    ActionLockTarget,
-							})
-							lockTargetStage = lockStageInitial
-						}
-					}
-				case elapsed < 6*time.Second:
-					if lockTargetStage < lockStageRetry {
-						maafocus.Print(ctx, i18n.T("autofight.lock_target"))
+						maafocus.Print(ctx, i18n.T("autofight.start_combat_lock_target"))
 						enqueueAction(fightAction{
-							executeAt: time.Now().Add(time.Millisecond),
+							executeAt: now.Add(time.Millisecond),
 							action:    ActionLockTarget,
 						})
-						lockTargetStage = lockStageRetry
+						lastLockAttempt = now
+						firstNoLockIteration = false
+					} else if elapsed >= lockLostConfirmDuration && now.Sub(lastLockAttempt) >= lockRetryInterval {
+						enqueueAction(fightAction{
+							executeAt: now.Add(time.Millisecond),
+							action:    ActionLockTarget,
+						})
+						lastLockAttempt = now
 					}
 				default:
 					if lockTargetStage < lockStageRecover {
@@ -552,44 +672,45 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 						facingRight := screenAnalyzer.GetEnemyFacingRight()
 						switch {
 						case facingBack:
-							maafocus.Print(ctx, i18n.T("autofight.move_back"))
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(time.Millisecond),
 								action:    ActionMoveBack,
 							})
 						case facingLeft:
-							maafocus.Print(ctx, i18n.T("autofight.move_left"))
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(time.Millisecond),
 								action:    ActionMoveLeft,
 							})
 						case facingRight:
-							maafocus.Print(ctx, i18n.T("autofight.move_right"))
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(time.Millisecond),
 								action:    ActionMoveRight,
 							})
 						default:
-							maafocus.Print(ctx, i18n.T("autofight.move_forward"))
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(time.Millisecond),
 								action:    ActionMoveForward,
 							})
 						}
+						// 侧向/向后移动后阻塞整个动作队列等待转身完成，再锁定。
+						// 队列按 executeAt 排序，用递增偏移保证 移动 -> Sleep -> Sleep -> 锁定 的顺序
+						lockAt := now.Add(2 * time.Millisecond)
 						if facingBack || facingLeft || facingRight {
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(2 * time.Millisecond),
 								action:    ActionSleepSecond,
 							})
 							enqueueAction(fightAction{
-								executeAt: time.Now().Add(time.Millisecond),
+								executeAt: now.Add(3 * time.Millisecond),
 								action:    ActionSleepSecond,
 							})
+							lockAt = now.Add(4 * time.Millisecond)
 						}
 						enqueueAction(fightAction{
-							executeAt: time.Now().Add(time.Millisecond),
+							executeAt: lockAt,
 							action:    ActionLockTarget,
 						})
+						lastLockAttempt = lockAt
 						lockTargetStage = lockStageRecover
 					}
 				}
@@ -626,7 +747,7 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 
 			if params.EnableEndSkill && hasEnemyTarget {
 				if len(endSkillFull) > 0 {
-					screenAnalyzer.MarkLabelUsed(LabelEndSkillFull)
+					screenAnalyzer.MarkLabelUsed(endSkillFullLabel())
 					for _, idx := range endSkillFull {
 						if idx >= 5-characterCount {
 							op := idx + characterCount - 4
@@ -641,31 +762,27 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			}
 			if params.EnableSkill && energyLevel >= 1 {
 				if params.EnableBreakAccumulatingPower && screenAnalyzer.GetEnemyAccumulatingPower(true) {
-					maafocus.Print(ctx, i18n.T("autofight.enemy_accumulating_power"))
-					op := skillCycleIndex
-					if characterCount > 0 {
-						op = ((op - 1) % characterCount) + 1
+					if op, next, ok := pickSkillOperator(skillModes, &skillUsedOnce, skillCycleIndex, characterCount); ok {
+						maafocus.Print(ctx, i18n.T("autofight.enemy_accumulating_power"))
+						enqueueAction(fightAction{
+							executeAt: time.Now(),
+							action:    skillAction(op),
+						})
+						skillCycleIndex = next
 					}
-					enqueueAction(fightAction{
-						executeAt: time.Now(),
-						action:    skillAction(op),
-					})
-					skillCycleIndex++
 				} else if energyLevel > params.ReserveSkillLevel && hasEnemyTarget {
 					log.Debug().
 						Str("component", "AutoFight").
 						Int("energyLevel", energyLevel).
 						Int("reserveLevel", params.ReserveSkillLevel).
 						Msg("energy level above reserve, using skill")
-					op := skillCycleIndex
-					if characterCount > 0 {
-						op = ((op - 1) % characterCount) + 1
+					if op, next, ok := pickSkillOperator(skillModes, &skillUsedOnce, skillCycleIndex, characterCount); ok {
+						enqueueAction(fightAction{
+							executeAt: time.Now(),
+							action:    skillAction(op),
+						})
+						skillCycleIndex = next
 					}
-					enqueueAction(fightAction{
-						executeAt: time.Now(),
-						action:    skillAction(op),
-					})
-					skillCycleIndex++
 				}
 				screenAnalyzer.MarkLabelUsed(LabelEnergyLevelFull)
 			}
@@ -706,16 +823,19 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 								executeAt: time.Now(),
 								action:    endSkillAction(op),
 							})
-							screenAnalyzer.MarkLabelUsed(LabelEndSkillFull)
+							screenAnalyzer.MarkLabelUsed(endSkillFullLabel())
 							timeline.PopFrontAction()
 						}
 					case "skill":
-						if energyLevel >= 1 && hasEnemyTarget {
+						// 不消耗技力的动作（如取消架势）不检查能量，也不标记能量已用
+						if (energyLevel >= 1 || action.NoEnergyCost) && hasEnemyTarget {
 							enqueueAction(fightAction{
 								executeAt: time.Now(),
 								action:    skillAction(op),
 							})
-							screenAnalyzer.MarkLabelUsed(LabelEnergyLevelFull)
+							if !action.NoEnergyCost {
+								screenAnalyzer.MarkLabelUsed(LabelEnergyLevelFull)
+							}
 							timeline.PopFrontAction()
 						}
 					}
@@ -723,7 +843,20 @@ func (a *AutoFightMainAction) Run(ctx *maa.Context, arg *maa.CustomActionArg) bo
 			}
 		}
 
+		// ADB 断触兜底：按住中的普攻触点被模拟器层面的中断掐断后不会自行恢复，
+		// 按周期补按一次。PC 端的按住是键鼠状态，不需要也不应该重按。
+		if params.EnableAttack && screenAnalyzer.mobileLayout && time.Since(lastAttackReassert) >= attackReassertInterval {
+			lastAttackReassert = time.Now()
+			enqueueAction(fightAction{
+				executeAt: time.Now(),
+				action:    ActionReassertAttack,
+			})
+		}
+
 		drainActionQueue(ctx)
+	}
+	if result && !ctx.GetTasker().Stopping() {
+		switchOffDisplacingOperator(ctx)
 	}
 	if params.EnableAttack {
 		ctx.RunAction("__AutoFightActionAttackTouchUp", maa.Rect{600, 320, 80, 80}, "", nil)
@@ -813,6 +946,11 @@ func drainActionQueue(ctx *maa.Context) {
 			ctx.RunAction("__AutoFightActionMoveRightKeyDown", maa.Rect{600, 320, 80, 80}, "", nil)
 			ctx.RunAction("__AutoFightActionDodge", maa.Rect{600, 320, 80, 80}, "", nil)
 			ctx.RunAction("__AutoFightActionMoveRightKeyUp", maa.Rect{600, 320, 80, 80}, "", nil)
+		case ActionReassertAttack:
+			// 先抬起再按下：对已经按住的触点重复 TouchDown 在后端行为不一致，
+			// 而触点已断时 TouchUp 只是空操作，错误无需处理。
+			ctx.RunAction("__AutoFightActionAttackTouchUp", maa.Rect{600, 320, 80, 80}, "", nil)
+			ctx.RunAction("__AutoFightActionAttackTouchDown", maa.Rect{600, 320, 80, 80}, "", nil)
 		}
 	}
 }

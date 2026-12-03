@@ -18,7 +18,17 @@
                 ]
             }
         },
-        "pre_wait_freezes": 200,
+        // 进入会客室前等待画面静止的时长由 200ms 延长到 350ms，避免总控中枢的收取通知/结算动画尚未结束就点击入口
+        "pre_wait_freezes": {
+            "time": 350,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
@@ -41,7 +51,16 @@
                 ]
             }
         },
-        "pre_wait_freezes": 100,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -122,7 +141,16 @@
                 "box_index": 1
             }
         },
-        "pre_wait_freezes": 200,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
@@ -171,13 +199,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
                 0,
                 0,
-                300,
-                100
-            ]
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -211,7 +240,16 @@
                 "box_index": 2
             }
         },
-        "pre_wait_freezes": 200,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
@@ -246,11 +284,12 @@
         "pre_wait_freezes": {
             "time": 200,
             "target": [
-                -300,
                 0,
-                300,
-                150
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -272,18 +311,27 @@
                 "box_index": 1
             }
         },
-        "pre_wait_freezes": 200,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 150,
+            "time": 200,
             "target": [
-                1073,
                 0,
-                117,
-                56
+                0,
+                0,
+                0
             ],
             "timeout": 2000
         },
@@ -336,7 +384,7 @@
             "type": "ColorMatch",
             "param": {
                 "roi": [
-                    727,
+                    750,
                     350,
                     346,
                     198
@@ -450,14 +498,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
-                880,
-                120,
-                380,
-                520
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -525,12 +573,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -580,12 +628,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -635,12 +683,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -690,12 +738,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -745,12 +793,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -800,12 +848,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -855,12 +903,12 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                746,
-                170,
-                499,
-                500
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -904,14 +952,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
-                880,
-                120,
-                380,
-                520
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -937,14 +985,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
-                880,
-                120,
-                380,
-                520
+                0,
+                0,
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -1080,14 +1128,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
                 0,
                 0,
-                300,
-                100
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -1106,7 +1154,16 @@
             }
         },
         "pre_delay": 0,
-        "post_wait_freezes": 200,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -1131,20 +1188,29 @@
                 ]
             }
         },
-        "pre_wait_freezes": 200,
-        "pre_delay": 0,
+        // 保活重进会客室同样由 200ms 延长到 350ms，避免收取通知/结算动画未结束就点击入口
+        "pre_wait_freezes": {
+            "time": 350,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "action": {
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
                 0,
                 0,
-                300,
-                100
+                0,
+                0
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -1220,11 +1286,12 @@
         "pre_wait_freezes": {
             "time": 200,
             "target": [
-                -300,
                 0,
-                300,
-                150
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -1276,12 +1343,12 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 150,
+            "time": 200,
             "target": [
-                1073,
                 0,
-                117,
-                56
+                0,
+                0,
+                0
             ],
             "timeout": 2000
         },
@@ -1300,7 +1367,7 @@
         ],
         "box_index": 1,
         "pre_wait_freezes": {
-            "time": 150,
+            "time": 200,
             "target": [
                 1073,
                 0,
@@ -1321,7 +1388,7 @@
                 118,
                 303
             ],
-            "timeout": 1000
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -1366,17 +1433,50 @@
         "timeout": 5000,
         "rate_limit": 0
     },
-    "ReceptionRoomSendCluesSelectClues": {
-        "desc": "[会客室·线索] 在赠予界面选择自有库存数量 3–20 的线索并点击，以便发送",
+    "ReceptionRoomSendCluesSendMain": {
+        "desc": "[会客室·线索] 赠送主节点：1-7 任一有可送线索时命中，统一消耗最大赠送次数",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    11,
+                    6,
+                    360,
+                    51
+                ],
+                "expected": [
+                    "赠予自有线索",
+                    "贈予自有線索",
+                    "(?i)Send\\s*Local\\s*Clues",
+                    "譲り渡す"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendClueOne",
+            "ReceptionRoomSendClueTwo",
+            "ReceptionRoomSendClueThree",
+            "ReceptionRoomSendClueFour",
+            "ReceptionRoomSendClueFive",
+            "ReceptionRoomSendClueSix",
+            "ReceptionRoomSendClueSeven",
+            "[JumpBack]ReceptionRoomSendCluesSwipe",
+            "ReceptionRoomSendExit"
+        ]
+    },
+    "ReceptionRoomSendClueOne": {
+        "desc": "[会客室·线索] 自定义赠送：匹配一号线索",
         "recognition": {
             "type": "And",
             "param": {
                 "all_of": [
-                    "ClueItem",
-                    "ClueItemCountColor",
-                    "ClueItemCount"
+                    "ClueOne",
+                    "ClueOneCount"
                 ],
-                "box_index": 2
+                "box_index": 0
             }
         },
         "pre_delay": 0,
@@ -1386,14 +1486,199 @@
         "post_wait_freezes": {
             "time": 1000,
             "target": [
-                1128,
                 0,
-                83,
-                42
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
-        "post_delay": 0,
-        "timeout": 5000,
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueTwo": {
+        "desc": "[会客室·线索] 自定义赠送：匹配二号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueTwo",
+                    "ClueTwoCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueThree": {
+        "desc": "[会客室·线索] 自定义赠送：匹配三号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueThree",
+                    "ClueThreeCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueFour": {
+        "desc": "[会客室·线索] 自定义赠送：匹配四号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueFour",
+                    "ClueFourCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueFive": {
+        "desc": "[会客室·线索] 自定义赠送：匹配五号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueFive",
+                    "ClueFiveCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueSix": {
+        "desc": "[会客室·线索] 自定义赠送：匹配六号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueSix",
+                    "ClueSixCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "rate_limit": 0,
+        "next": [
+            "ReceptionRoomSendCluesClickSend"
+        ]
+    },
+    "ReceptionRoomSendClueSeven": {
+        "desc": "[会客室·线索] 自定义赠送：匹配七号线索",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "ClueSeven",
+                    "ClueSevenCount"
+                ],
+                "box_index": 0
+            }
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Click"
+        },
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "rate_limit": 0,
         "next": [
             "ReceptionRoomSendCluesClickSend"
@@ -1416,12 +1701,16 @@
         "post_wait_freezes": {
             "time": 500,
             "target": [
-                1065,
                 0,
-                179,
-                41
-            ]
-        }
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
+        "next": [
+            "SceneNoticeRewardsConfirm"
+        ]
     },
     "ReceptionRoomSendCluesSelectFriend": {
         "desc": "[会客室·线索] 先识别缺失线索的好友",
@@ -1514,7 +1803,16 @@
                 ]
             }
         },
-        "pre_wait_freezes": 200,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
@@ -1547,13 +1845,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
-                -300,
                 0,
-                300,
-                150
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -1585,13 +1884,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
+            "time": 200,
             "target": [
-                -300,
                 0,
-                300,
-                150
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -1625,20 +1925,21 @@
         "pre_wait_freezes": {
             "time": 1000,
             "target": [
-                -450,
-                -300,
-                450,
-                300
-            ]
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
             "[JumpBack]ReceptionRoomSendCluesQuickGiveDuplicates",
-            "[JumpBack]ReceptionRoomSendCluesSelectClues",
-            "[JumpBack]ReceptionRoomSendCluesSwipe",
-            "ReceptionRoomSendExit"
+            "[JumpBack]ReceptionRoomSendCluesSendMain",
+            "ReceptionRoomSendExit",
+            "InReceptionRoom"
         ]
     },
     "ReceptionRoomSendCluesQuickGiveDuplicates": {
@@ -1674,7 +1975,7 @@
                     0,
                     532,
                     468,
-                    236
+                    188
                 ],
                 "method": 40,
                 "lower": [
@@ -1690,10 +1991,7 @@
                 "connected": true,
                 "count": 3000
             }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        }
     },
     "ReceptionRoomSendCluesQuickGiveDuplicatesText": {
         "desc": "[会客室·赠予] 快速赠予重复线索按钮文字",
@@ -1709,10 +2007,7 @@
                     "중복 단서 빠른 증정"
                 ]
             }
-        },
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
+        }
     },
     "ReceptionRoomSendCluesQuickGiveClose": {
         "desc": "[会客室·赠予] 快速赠予完成后 IMS A3 累加奖励",
@@ -1728,14 +2023,14 @@
         },
         "pre_wait_freezes": {
             "time": 300,
-            "threshold": 0.97,
-            "timeout": 1500,
             "target": [
-                528,
-                299,
-                222,
-                131
-            ]
+                0,
+                0,
+                0,
+                0
+            ],
+            "threshold": 0.97,
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -1769,13 +2064,13 @@
         },
         "post_wait_freezes": {
             "time": 400,
-            "timeout": 2000,
             "target": [
-                500,
                 0,
-                280,
-                200
-            ]
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -1796,7 +2091,16 @@
         "action": {
             "type": "Click"
         },
-        "post_wait_freezes": 200,
+        "post_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -1810,12 +2114,12 @@
             "CloseButtonType1"
         ],
         "pre_wait_freezes": {
-            "time": 150,
+            "time": 200,
             "target": [
-                1073,
                 0,
-                117,
-                56
+                0,
+                0,
+                0
             ],
             "timeout": 2000
         },
@@ -1871,7 +2175,16 @@
                 ]
             }
         },
-        "pre_wait_freezes": 100,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -1988,14 +2301,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 80,
-            "timeout": 1000,
+            "time": 200,
             "target": [
                 0,
                 0,
                 0,
                 0
-            ]
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -2005,14 +2318,14 @@
             }
         },
         "post_wait_freezes": {
-            "time": 100,
-            "timeout": 1000,
+            "time": 200,
             "target": [
-                859,
-                189,
-                388,
-                119
-            ]
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -2028,7 +2341,16 @@
             "CloseButtonType1"
         ],
         "box_index": 1,
-        "pre_wait_freezes": 100,
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
+        },
         "pre_delay": 0,
         "action": {
             "type": "Click"
@@ -2069,7 +2391,18 @@
         "box_index": 1,
         "pre_delay": 0,
         "action": {
-            "type": "Click"
+            "type": "Click",
+            // 关闭按钮左侧紧贴另一个按钮，点击区收到识别框右半部分：
+            // target_offset 为 [dx, dy, dw, dh]，最窄的关闭按钮模板 23x23 取半为 11.5，向上取整 12，
+            // dx 右移 12、dw 收 12 后目标框落在右侧，落点保持在右半区，远离左侧按钮
+            "param": {
+                "target_offset": [
+                    12,
+                    0,
+                    -12,
+                    0
+                ]
+            }
         },
         "post_delay": 0,
         "rate_limit": 0,

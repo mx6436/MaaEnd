@@ -5,13 +5,14 @@
             "label": "$task.GearAssembly.label",
             "entry": "GearAssemblyStart",
             "description": "$task.GearAssembly.description",
-            "option": [
-                "GearAssemblyType",
-                "GearAssemblySortOrder"
+            "group": [
+                "valuables_vault"
             ],
             "controller": [
                 "ADB",
                 "CloudADB",
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -20,8 +21,9 @@
                 "PlayCover",
                 "Win32-Front"
             ],
-            "group": [
-                "valuables_vault"
+            "option": [
+                "GearAssemblyType",
+                "GearAssemblySortOrder"
             ]
         }
     ],
@@ -29,7 +31,6 @@
         "GearAssemblySortOrder": {
             "type": "select",
             "label": "$task.GearAssembly.option.GearAssemblySortOrder.label",
-            "default_case": "Lower",
             "cases": [
                 {
                     "name": "Lower",
@@ -49,12 +50,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Lower"
         },
         "GearAssemblyType": {
             "type": "select",
             "label": "$task.GearAssembly.option.GearAssemblyType.label",
-            "default_case": "SetGear",
             "cases": [
                 {
                     "name": "BasicGear",
@@ -101,7 +102,8 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "SetGear"
         }
     }
 }

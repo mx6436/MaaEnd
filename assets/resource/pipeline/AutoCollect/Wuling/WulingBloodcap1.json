@@ -1,0 +1,140 @@
+{
+    "AutoCollectWulingBloodcap1Start": {
+        "enabled": false,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldWulingMarkerStoneCloudrestGrotto"
+            ]
+        },
+        "next": [
+            "AutoCollectWulingBloodcap1AssertLocation"
+        ],
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.AutoCollect.route.WulingBloodcap1.label"
+        }
+    },
+    "AutoCollectWulingBloodcap1End": {
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "AutoCollectWulingBloodcap1AssertLocation": {
+        "desc": "传送到采集点",
+        "recognition": "Custom",
+        "custom_recognition": "MapLocateAssertLocation",
+        "custom_recognition_param": {
+            "zone_id": "Wuling_Base",
+            "target": [
+                590.28,
+                2572.47,
+                40.0,
+                40.0
+            ]
+        },
+        "action": "DoNothing",
+        "next": [
+            "AutoCollectWulingBloodcap1Goto"
+        ]
+    },
+    "AutoCollectWulingBloodcap1Goto": {
+        "desc": "前往采集点",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "MapNavigateAction",
+                "custom_action_param": {
+                    "path": [
+                        {
+                            "action": "ZONE",
+                            "zone_id": "Wuling_Base"
+                        },
+                        {
+                            "action": "NAVMESH",
+                            "target": [
+                                595.84,
+                                2473.42
+                            ],
+                            "target_deck_y": 275.04
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                595.84,
+                                2473.42
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                594.03,
+                                2469.2
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                590.36,
+                                2467.84
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                588.69,
+                                2469.22
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                598.63,
+                                2466.09
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                599.66,
+                                2463.53
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                602.96,
+                                2471.46
+                            ],
+                            "strict": true
+                        },
+                        {
+                            "action": "COLLECT",
+                            "target": [
+                                602.79,
+                                2472.33
+                            ],
+                            "strict": true
+                        }
+                    ]
+                }
+            }
+        },
+        "next": [
+            "AutoCollectWulingBloodcap1End"
+        ],
+        "focus": {
+            "Node.Action.Succeeded": {
+                "trace": true
+            },
+            "Node.Action.Failed": {
+                "trace": true
+            }
+        }
+    }
+}

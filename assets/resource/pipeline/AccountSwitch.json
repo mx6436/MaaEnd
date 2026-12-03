@@ -23,6 +23,7 @@
             }
         },
         "next": [
+            "[JumpBack]__ScenePrivateCloseLoginAnnouncement",
             "__AccountSwitchClickLogout",
             "__AccountSwitchAtLoginScreenDialogShow",
             "__AccountSwitchAtLoginScreen"
@@ -144,7 +145,6 @@
                     495
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -179,7 +179,6 @@
                 ],
                 "expected": [
                     // 完整文本示例："上次登录：7分钟前"
-                    // @i18n-skip
                     "次登录"
                 ]
             }
@@ -199,7 +198,7 @@
         ]
     },
     "__AccountSwitchConfigureEmailPattern": {
-        "desc": "初始化国际服脱敏邮箱匹配规则",
+        "desc": "初始化脱敏邮箱 / 手机号完整匹配规则",
         "enabled": false,
         "recognition": "DirectHit",
         "action": "Custom",
@@ -229,7 +228,6 @@
                     300
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}"
@@ -288,7 +286,6 @@
                     40
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -316,7 +313,6 @@
                     40
                 ],
                 "expected": [
-                    // @i18n-skip
                     ".*[*\\d]\\s*\\d{4}\\s*(?:最近)?.*",
                     ".*\\d{4}\\s*(?:最近)?.*",
                     "\\d{4}",
@@ -340,7 +336,6 @@
                     400
                 ],
                 "expected": [
-                    // @i18n-skip
                     "^\\s*登录\\s*$",
                     "^\\s*登入\\s*$",
                     "(?i)^\\s*Log\\s*in\\s*$",
@@ -355,25 +350,26 @@
         ]
     },
     "__AccountSwitchLoginSuccess": {
-        "desc": "账号切换登录成功",
-        "recognition": "ColorMatch",
-        "roi": [
-            53,
-            315,
-            114,
-            61
-        ],
-        "method": 40,
-        "lower": [
-            18,
-            162,
-            242
-        ],
-        "upper": [
-            38,
-            245,
-            255
-        ],
+        "desc": "账号切换登录成功（登录按钮消失）",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    471,
+                    309,
+                    328,
+                    400
+                ],
+                "expected": [
+                    "^\\s*登录\\s*$",
+                    "^\\s*登入\\s*$",
+                    "(?i)^\\s*Log\\s*in\\s*$",
+                    "^\\s*ログイン\\s*$",
+                    "^\\s*로그인\\s*$"
+                ]
+            }
+        },
+        "inverse": true,
         "next": [
             "__AccountSwitchClearUidCache"
         ]

@@ -1,8 +1,7 @@
-from __future__ import annotations
-
 import json
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
@@ -16,19 +15,26 @@ from model import (
     coerce_action_type,
     coerce_strict_arrival,
     export_action_token,
+    find_fields_of,
     get_display_action,
     get_point_actions,
+    map_zone_of,
     normalize_path_points,
     normalize_zone_id,
+    trigger_node_of,
     try_parse_action_type,
 )
-
 
 ZONE_HINT_KEYS = ("map_name", "mapName", "zone", "zone_id", "zoneId")
 ACTION_KEYS = ("action", "action_type", "actionType", "type")
 STRICT_KEYS = ("strict", "strict_arrival", "strictArrival")
 TARGET_TIER_KEYS = ("target_tier", "targetTier")
 TARGET_DECK_Y_KEYS = ("target_deck_y", "targetDeckY")
+FIND_TARGET_KEYS = ("find_target", "findTarget")
+FIND_TEXT_KEYS = ("find_text", "findText")
+FIND_STOP_KEYS = ("find_stop", "findStop")
+FIND_ARRIVE_KEYS = ("find_arrive", "findArrive")
+TRIGGER_NODE_KEYS = ("trigger_node", "triggerNode")
 CONTROL_ACTION_NAMES = {"HEADING", "ZONE"}
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 ASSETS_DIR = PROJECT_ROOT / "assets"
@@ -123,7 +129,7 @@ def scan_project_import_nodes(
                             int(ActionType.NAVMESH) in get_point_actions(point) for point in route
                         ),
                         zone_ids=zone_ids,
-                        zip_enabled=node["custom_action_param"].get("zip") is True,
+                        zip_enabled=node["custom_action_param"].get("zip") is not False,
                     )
                 )
 
@@ -174,7 +180,7 @@ def load_project_import_node(
         return {
             "kind": "path",
             "path": param["path"],
-            "zip_enabled": param.get("zip") is True,
+            "zip_enabled": param.get("zip") is not False,
         }
 
     if kind == "assert":
@@ -223,7 +229,7 @@ def _project_map_navigate_route(node: Any) -> list[PathPoint] | None:
     return _parse_route(path, "")
 
 
-def load_points_from_json_file(file_path: str | Path) -> ImportedRoute:
+def load_points_from_json_file(file_path: str | Path, map_zones: Mapping[str, str] | None = None) -> ImportedRoute:
     data = load_jsonc(file_path)
     route_requests = _discover_route_requests(data)
     if not route_requests:
@@ -232,7 +238,7 @@ def load_points_from_json_file(file_path: str | Path) -> ImportedRoute:
     selected_route, zip_enabled = max(route_requests, key=lambda item: len(item[0]))
     source_has_zone_info = any(normalize_zone_id(point.get("zone", "")) for point in selected_route)
     return ImportedRoute(
-        points=normalize_path_points(selected_route),
+        points=normalize_path_points(selected_route, map_zones),
         route_count=len(route_requests),
         source_has_zone_info=source_has_zone_info,
         zip_enabled=zip_enabled,
@@ -247,20 +253,26 @@ def load_assert_location_from_json_file(file_path: str | Path) -> ImportedAssert
     return assert_locations[0]
 
 
-def export_path_nodes(points: list[PathPoint]) -> list[dict[str, Any] | list[int | float | str | bool]]:
+def export_path_nodes(
+    points: list[PathPoint], map_zones: Mapping[str, str] | None = None
+) -> list[dict[str, Any] | list[int | float | str | bool]]:
     exported_nodes: list[dict[str, Any] | list[int | float | str | bool]] = []
     current_zone = ""
 
-    for point in normalize_path_points(points):
+    for point in normalize_path_points(points, map_zones):
         zone_id = normalize_zone_id(point.get("zone", ""))
-        if zone_id and zone_id != current_zone:
-            exported_nodes.append({"action": "ZONE", "zone_id": zone_id})
-            current_zone = zone_id
+        map_zone = map_zone_of(zone_id, map_zones)
+        if map_zone and map_zone != current_zone:
+            exported_nodes.append({"action": "ZONE", "zone_id": map_zone})
+            current_zone = map_zone
 
         strict_arrival = coerce_strict_arrival(point.get("strict"), default=False)
         required = coerce_strict_arrival(point.get("required"), default=False)
-        target_tier = normalize_zone_id(point.get("target_tier", ""))
+        # 坐标在层上的点要带上层名, 否则运行时按底图坐标读
+        target_tier = normalize_zone_id(point.get("target_tier", "")) or (zone_id if map_zone != zone_id else "")
         target_deck_y = point.get("target_deck_y")
+        find_fields = find_fields_of(point)
+        trigger_node = trigger_node_of(point)
         for action in get_point_actions(point):
             target = [_compact_number(point["x"]), _compact_number(point["y"])]
             if action == int(ActionType.NAVMESH):
@@ -273,6 +285,30 @@ def export_path_nodes(points: list[PathPoint]) -> list[dict[str, Any] | list[int
                 if required:
                     navmesh_node["required"] = True
                 exported_nodes.append(navmesh_node)
+                continue
+
+            # FIND 的三个字段只有对象形装得下：数组形 [x, y, "FIND"] 只能表达坐标与动作，
+            # 而"找什么、怎么算找到"必须跟着点一起走，所以这里一律导出对象形。
+            if action == int(ActionType.FIND) and find_fields:
+                find_node: dict[str, Any] = {"action": "FIND", "target": target, **find_fields}
+                if target_tier:
+                    find_node["target_tier"] = target_tier
+                if strict_arrival:
+                    find_node["strict"] = True
+                if required:
+                    find_node["required"] = True
+                exported_nodes.append(find_node)
+                continue
+
+            if action == int(ActionType.TRIGGER) and trigger_node:
+                trigger_export: dict[str, Any] = {"action": "TRIGGER", "target": target, "trigger_node": trigger_node}
+                if target_tier:
+                    trigger_export["target_tier"] = target_tier
+                if strict_arrival:
+                    trigger_export["strict"] = True
+                if required:
+                    trigger_export["required"] = True
+                exported_nodes.append(trigger_export)
                 continue
 
             if target_tier or required:
@@ -416,7 +452,7 @@ def _walk_json_node(
         if path_value is not None:
             route = _parse_route(path_value, local_zone)
             if route:
-                routes.append((route, node.get("zip") is True))
+                routes.append((route, node.get("zip") is not False))
 
         for key, value in node.items():
             if key == "path" and path_value is not None:
@@ -427,7 +463,7 @@ def _walk_json_node(
     if isinstance(node, list):
         route = _parse_route(node, zone_hint)
         if route:
-            routes.append((route, False))
+            routes.append((route, True))
             return
 
         for item in node:
@@ -639,6 +675,14 @@ def _parse_point_dict(node: dict[str, Any], zone_hint: str) -> PathPoint | None:
     target_deck_y = _resolve_target_deck_y(node)
     if target_deck_y is not None:
         point["target_deck_y"] = target_deck_y
+    for key, value in _resolve_find_fields(node).items():
+        point[key] = value  # type: ignore[literal-required]
+    for trigger_key in TRIGGER_NODE_KEYS:
+        if trigger_key in node:
+            trigger_node = trigger_node_of({"trigger_node": node.get(trigger_key)})  # type: ignore[typeddict-item]
+            if trigger_node:
+                point["trigger_node"] = trigger_node
+            break
     return point
 
 
@@ -733,6 +777,28 @@ def _resolve_target_deck_y(node: dict[str, Any]) -> float | None:
         if target_deck_y is not None and math.isfinite(target_deck_y):
             return target_deck_y
     return None
+
+
+# FIND 的三个字段：先按驼峰/下划线两种写法收拢，再交给 model 那份统一清洗
+def _resolve_find_fields(node: dict[str, Any]) -> dict[str, object]:
+    raw: dict[str, object] = {}
+    for target_key in FIND_TARGET_KEYS:
+        if target_key in node:
+            raw["find_target"] = node.get(target_key)
+            break
+    for text_key in FIND_TEXT_KEYS:
+        if text_key in node:
+            raw["find_text"] = node.get(text_key)
+            break
+    for stop_key in FIND_STOP_KEYS:
+        if stop_key in node:
+            raw["find_stop"] = node.get(stop_key)
+            break
+    for arrive_key in FIND_ARRIVE_KEYS:
+        if arrive_key in node:
+            raw["find_arrive"] = node.get(arrive_key)
+            break
+    return find_fields_of(raw)  # type: ignore[arg-type]
 
 
 def _as_float(value: Any) -> float | None:

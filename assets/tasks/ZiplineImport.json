@@ -5,28 +5,67 @@
             "label": "$task.ZiplineImport.label",
             "entry": "ZiplineImportMain",
             "description": "$task.ZiplineImport.description",
-            "option": [
-                "ZiplineImportClearLogin"
+            "group": [
+                "open_world"
             ],
             "controller": [
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
-                "Win32-Front"
+                "Win32-Front",
+                "CloudWeb",
+                "ADB",
+                "PlayCover"
             ],
-            "group": [
-                "open_world"
+            "option": [
+                "ZiplineImportRegion",
+                "ZiplineImportClearLogin"
             ]
         }
     ],
     "option": {
+        "ZiplineImportRegion": {
+            "type": "select",
+            "label": "$option.ZiplineImportRegion.label",
+            "cases": [
+                {
+                    "name": "Auto",
+                    "label": "$option.ZiplineImportRegion.cases.Auto.label"
+                },
+                {
+                    "name": "CN",
+                    "label": "$option.ZiplineImportRegion.cases.CN.label",
+                    "pipeline_override": {
+                        "ZiplineImportMain": {
+                            "attach": {
+                                "region": "CN"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "Global",
+                    "label": "$option.ZiplineImportRegion.cases.Global.label",
+                    "pipeline_override": {
+                        "ZiplineImportMain": {
+                            "attach": {
+                                "region": "Global"
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "Auto"
+        },
         "ZiplineImportClearLogin": {
             "type": "switch",
             "controller": [
-                "Win32-Front"
+                "Win32-Front",
+                "CloudWeb",
+                "ADB",
+                "PlayCover"
             ],
             "label": "$option.ZiplineImportClearLogin.label",
-            "default_case": "No",
             "cases": [
                 {
                     "name": "Yes",
@@ -41,7 +80,8 @@
                 {
                     "name": "No"
                 }
-            ]
+            ],
+            "default_case": "No"
         }
     }
 }

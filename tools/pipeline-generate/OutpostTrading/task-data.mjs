@@ -1,5 +1,7 @@
 // OutpostTrading Task 模板数据
 
+import {existsSync} from "node:fs";
+
 import {readJsonc} from "../jsonc.mjs";
 import {outpostTradingLocations, toPascalCase} from "./model.mjs";
 import {
@@ -9,6 +11,14 @@ import {
 } from "./selection-data.mjs";
 
 const zhCNLocale = readJsonc(new URL("../../../assets/locales/interface/zh_cn.json", import.meta.url));
+const UI_ITEM_DIR = new URL("../../../assets/resource/image/UI/Item/", import.meta.url);
+
+function buildItemIcon(itemId) {
+    if (!itemId || !existsSync(new URL(`${itemId}.png`, UI_ITEM_DIR))) {
+        return undefined;
+    }
+    return `resource/image/UI/Item/${itemId}.png`;
+}
 
 // 建立中文物品名到 interface locale key 的反查表。
 function buildItemLocaleKeyByCNName() {
@@ -87,11 +97,13 @@ function compareItemsByUnitPrice(priceByItemID) {
 
 const LOCATIONS = outpostTradingLocations;
 const REGION_PREFIXES = Object.keys(SETTLEMENT_REGION_MAP);
-const STOCK_MINIMUM_UNIT_PRICE_DEFAULT = 10;
+// 最低售卖单价对所有选品策略生效，默认值过滤掉单价 1 这类不值钱的货品。
+const MINIMUM_UNIT_PRICE_DEFAULT = 10;
 const TASK_OPTIONS = [
     "SellProductSchedule",
     "SellProductOperatorAutoSwitch",
     "SellProductSelectionStrategy",
+    "SellProductStockMinimumUnitPrice",
     "SellProductPriorityRules",
     "SellProductItemReserveRules",
     ...REGION_PREFIXES.map((regionPrefix) => `${regionPrefix}Sell`),
@@ -110,18 +122,22 @@ function buildReserveItemCases(slot) {
         ...Object.values(ITEMS)
             .filter((item) => !outpostTradingActivityItemIDs.has(item.id))
             .sort(compareItemsByUnitPrice(ITEM_PRICE_BY_ID))
-            .map((item) => ({
-                name: item.name,
-                ...(item.label ? {label: item.label} : {}),
-                option: [`SellProductReserveItem${slot}Mode`],
-                pipeline_override: {
-                    [`OutpostTradingRegisterReserveRule${slot}`]: {
-                        attach: {
-                            item_id: item.id,
+            .map((item) => {
+                const icon = buildItemIcon(item.id);
+                return {
+                    name: item.name,
+                    ...(item.label ? {label: item.label} : {}),
+                    ...(icon ? {icon} : {}),
+                    option: [`SellProductReserveItem${slot}Mode`],
+                    pipeline_override: {
+                        [`OutpostTradingRegisterReserveRule${slot}`]: {
+                            attach: {
+                                item_id: item.id,
+                            },
                         },
                     },
-                },
-            })),
+                };
+            }),
     ];
 }
 
@@ -160,18 +176,22 @@ function buildPriorityItemCases(regionPrefix, slot) {
         ...Object.values(ITEMS)
             .filter((item) => priceByItemID.has(item.id))
             .sort(compareItemsByUnitPrice(priceByItemID))
-            .map((item) => ({
-                name: item.name,
-                ...(item.label ? {label: item.label} : {}),
-                pipeline_override: {
-                    [`OutpostTrading${regionPrefix}RegisterPriorityItem${slot}`]: {
-                        custom_action_param: {
-                            operation: "register",
-                            item_id: item.id,
+            .map((item) => {
+                const icon = buildItemIcon(item.id);
+                return {
+                    name: item.name,
+                    ...(item.label ? {label: item.label} : {}),
+                    ...(icon ? {icon} : {}),
+                    pipeline_override: {
+                        [`OutpostTrading${regionPrefix}RegisterPriorityItem${slot}`]: {
+                            custom_action_param: {
+                                operation: "register",
+                                item_id: item.id,
+                            },
                         },
                     },
-                },
-            })),
+                };
+            }),
     ];
 }
 
@@ -225,13 +245,11 @@ function buildSelectionStrategyCases() {
         {
             name: "Stock",
             label: "$task.OutpostTrading.SelectionStrategyStock",
-            option: ["SellProductStockMinimumUnitPrice"],
             pipeline_override: {
                 OutpostTradingConfigureSelectionStrategy: {
                     custom_action_param: {
                         operation: "configure_strategy",
                         strategy: "stock",
-                        minimum_unit_price: STOCK_MINIMUM_UNIT_PRICE_DEFAULT,
                     },
                 },
             },
@@ -391,7 +409,7 @@ export const outpostTradingTaskRows = LOCATIONS.map((loc, index) => {
         LocationId: loc.LocationId,
         OnlyPreferredSwitchCases: index === 0 ? ONLY_PREFERRED_SWITCH_CASES : [],
         OperatorRefreshModeCases: index === 0 ? OPERATOR_REFRESH_MODE_CASES : [],
-        StockMinimumUnitPriceDefault: String(STOCK_MINIMUM_UNIT_PRICE_DEFAULT),
+        MinimumUnitPriceDefault: String(MINIMUM_UNIT_PRICE_DEFAULT),
         SelectionStrategyCases: index === 0 ? SELECTION_STRATEGY_CASES : [],
         ...spreadSlotCases("PriorityItemCases", firstInRegion, (slot) =>
             buildPriorityItemCases(loc.RegionPrefix, slot),

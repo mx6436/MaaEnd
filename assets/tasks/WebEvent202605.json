@@ -5,14 +5,16 @@
             "label": "$task.WebEvent202605.label",
             "entry": "WebEvent202605_Entry",
             "description": "$task.WebEvent202605.description",
-            "option": [
-                "WebEvent202605MaxShot"
-            ],
-            "controller": [
-                "Win32-Front"
-            ],
             "group": [
                 "other_menu"
+            ],
+            "controller": [
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
+                "Win32-Front"
+            ],
+            "option": [
+                "WebEvent202605MaxShot"
             ]
         }
     ],
@@ -24,9 +26,9 @@
                 {
                     "name": "MaxShot",
                     "label": "$option.WebEvent202605MaxShot.inputs.MaxShot.label",
+                    "default": "25",
                     "pipeline_type": "int",
-                    "verify": "^(?:[1-9]\\d{0,3})$",
-                    "default": "25"
+                    "verify": "^(?:[1-9]\\d{0,3})$"
                 }
             ],
             "pipeline_override": {

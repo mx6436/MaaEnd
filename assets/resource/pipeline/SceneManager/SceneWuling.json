@@ -6,7 +6,7 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingJingyuValleySuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success",
             "__ScenePrivateMapOverviewEnterMapWulingJingyuValley",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
@@ -18,7 +18,7 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingWulingCitySuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success",
             "__ScenePrivateMapOverviewEnterMapWulingWulingCity",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
@@ -30,7 +30,7 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingQingboStockadeSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success",
             "__ScenePrivateMapOverviewEnterMapWulingQingboStockade",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
@@ -42,7 +42,7 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingMarkerStoneSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success",
             "__ScenePrivateMapOverviewEnterMapWulingMarkerStone",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
@@ -54,7 +54,7 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingTestAreaSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success",
             "__ScenePrivateMapOverviewEnterMapWulingTestArea",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
@@ -66,12 +66,12 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSwordVaultDaleSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success",
             "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMapWulingJingyuValleySuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success": {
         "desc": "在地图界面，成功进入武陵-景玉谷地图",
         "recognition": "And",
         "all_of": [
@@ -81,7 +81,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateMapAnyEnterMapWulingWulingCitySuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success": {
         "desc": "在地图界面，成功进入武陵-武陵城地图",
         "recognition": "And",
         "all_of": [
@@ -91,7 +91,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateMapAnyEnterMapWulingQingboStockadeSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success": {
         "desc": "在地图界面，成功进入武陵-清波寨地图",
         "recognition": "And",
         "all_of": [
@@ -101,7 +101,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateMapAnyEnterMapWulingMarkerStoneSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success": {
         "desc": "在地图界面，成功进入武陵-首墩地图",
         "recognition": "And",
         "all_of": [
@@ -111,7 +111,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateMapAnyEnterMapWulingTestAreaSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success": {
         "desc": "在地图界面，成功进入武陵-试验园区地图",
         "recognition": "And",
         "all_of": [
@@ -121,7 +121,7 @@
         "pre_delay": 0,
         "post_delay": 0
     },
-    "__ScenePrivateMapAnyEnterMapWulingSwordVaultDaleSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success": {
         "desc": "在地图界面，成功进入武陵-藏剑谷地图",
         "recognition": "And",
         "all_of": [
@@ -174,127 +174,7 @@
         "next": [
             "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
             "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingJingyuValley",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingJingyuValley"
-        ]
-    },
-    "__ScenePrivateMapOverviewEnterMapWulingWulingCity": {
-        "desc": "在地图总览界面，进入武陵-武陵城地图",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -450,
-                    -150,
-                    350,
-                    150
-                ],
-                "template": [
-                    "SceneManager/MapOverviewWulingChoose.png",
-                    "SceneManager/MapOverviewWulingNotChoose.png"
-                ],
-                "threshold": 0.9
-            }
-        },
-        "next": [
-            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingWulingCity",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingWulingCity"
-        ]
-    },
-    "__ScenePrivateMapOverviewEnterMapWulingQingboStockade": {
-        "desc": "在地图总览界面，进入武陵-清波寨地图",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -450,
-                    -150,
-                    350,
-                    150
-                ],
-                "template": [
-                    "SceneManager/MapOverviewWulingChoose.png",
-                    "SceneManager/MapOverviewWulingNotChoose.png"
-                ],
-                "threshold": 0.9
-            }
-        },
-        "next": [
-            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingQingboStockade",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingQingboStockade"
-        ]
-    },
-    "__ScenePrivateMapOverviewEnterMapWulingMarkerStone": {
-        "desc": "在地图总览界面，进入武陵-首墩地图",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -450,
-                    -150,
-                    350,
-                    150
-                ],
-                "template": [
-                    "SceneManager/MapOverviewWulingChoose.png",
-                    "SceneManager/MapOverviewWulingNotChoose.png"
-                ],
-                "threshold": 0.9
-            }
-        },
-        "next": [
-            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingMarkerStone",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingMarkerStone"
-        ]
-    },
-    "__ScenePrivateMapOverviewEnterMapWulingTestArea": {
-        "desc": "在地图总览界面，进入武陵-试验园区地图",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -450,
-                    -150,
-                    350,
-                    150
-                ],
-                "template": [
-                    "SceneManager/MapOverviewWulingChoose.png",
-                    "SceneManager/MapOverviewWulingNotChoose.png"
-                ],
-                "threshold": 0.9
-            }
-        },
-        "next": [
-            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingTestArea",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingTestArea"
-        ]
-    },
-    "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale": {
-        "desc": "在地图总览界面，进入武陵-藏剑谷地图",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    -450,
-                    -150,
-                    350,
-                    150
-                ],
-                "template": [
-                    "SceneManager/MapOverviewWulingChoose.png",
-                    "SceneManager/MapOverviewWulingNotChoose.png"
-                ],
-                "threshold": 0.9
-            }
-        },
-        "next": [
-            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSwordVaultDale",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingSwordVaultDale"
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv001"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingJingyuValley": {
@@ -317,19 +197,34 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingJingyuValleySuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingJingyuValley": {
-        "desc": "在武陵总览界面，直接点击进入武陵-景玉谷地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            475,
-            475
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv001_Success"
         ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingWulingCity": {
+        "desc": "在地图总览界面，进入武陵-武陵城地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingJingyuValleySuccess"
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingWulingCity",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv002"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingWulingCity": {
@@ -352,19 +247,34 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingWulingCitySuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingWulingCity": {
-        "desc": "在武陵总览界面，直接点击进入武陵-武陵城地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            536,
-            270
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv002_Success"
         ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingQingboStockade": {
+        "desc": "在地图总览界面，进入武陵-清波寨地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingWulingCitySuccess"
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingQingboStockade",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv003"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingQingboStockade": {
@@ -388,19 +298,34 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingQingboStockadeSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingQingboStockade": {
-        "desc": "在武陵总览界面，直接点击进入武陵-清波寨地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            613,
-            476
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv003_Success"
         ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingMarkerStone": {
+        "desc": "在地图总览界面，进入武陵-首墩地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingQingboStockadeSuccess"
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingMarkerStone",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv004"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingMarkerStone": {
@@ -424,19 +349,34 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingMarkerStoneSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingMarkerStone": {
-        "desc": "在武陵总览界面，直接点击进入武陵-首墩地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            410,
-            407
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv004_Success"
         ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingTestArea": {
+        "desc": "在地图总览界面，进入武陵-试验园区地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingMarkerStoneSuccess"
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            // "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingTestArea", // OCR识别位置点击是雪松林，且识别效果很差
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv005"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingTestArea": {
@@ -461,19 +401,34 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingTestAreaSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingTestArea": {
-        "desc": "在武陵总览界面，直接点击进入武陵-试验园区地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            672,
-            335
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv005_Success"
         ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSwordVaultDale": {
+        "desc": "在地图总览界面，进入武陵-藏剑谷地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingTestAreaSuccess"
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSwordVaultDale",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv006"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSwordVaultDale": {
@@ -498,40 +453,11 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSwordVaultDaleSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingSwordVaultDale": {
-        "desc": "在武陵总览界面，直接点击进入武陵-藏剑谷地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            630,
-            619
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv006_Success"
         ],
-        "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSwordVaultDaleSuccess"
-        ]
-    },
-    "__ScenePrivateMapWulingJingyuValleyEnterWorldAnchor": {
-        "desc": "在武陵-景玉谷地图界面，进入[锚点]大世界",
-        "recognition": "And",
-        "all_of": [
-            "InMapWulingJingyuValley"
-        ],
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
-            "[JumpBack]__ScenePrivateMapFilterClear",
-            "[JumpBack]__ScenePrivateMapZoomOut",
-            "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep0Anchor",
-            "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep1Anchor",
-            "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep2Anchor",
-            "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep3Anchor",
-            "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep4Anchor"
-        ]
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldAnchor": {
         "desc": "在武陵-武陵城地图界面，进入[锚点]大世界",
@@ -543,7 +469,7 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapFilterClear",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep0Anchor",
@@ -563,7 +489,7 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapFilterClear",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep0Anchor",
@@ -583,7 +509,7 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapFilterClear",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapSwipeToStep0Anchor",
@@ -603,10 +529,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingWulingCityEnterWorldAnchorWithPick": {
         "desc": "在武陵-武陵城地图界面，进入[锚点]大世界",
@@ -618,10 +547,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingQingboStockadeEnterWorldAnchorWithPick": {
         "desc": "在武陵-清波寨地图界面，进入[锚点]大世界",
@@ -633,10 +565,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingMarkerStoneEnterWorldAnchorWithPick": {
         "desc": "在武陵-首墩地图界面，进入[锚点]大世界",
@@ -648,10 +583,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingTestAreaEnterWorldAnchorWithPick": {
         "desc": "在武陵-试验园区地图界面，进入[锚点]大世界",
@@ -663,10 +601,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapWulingSwordVaultDaleEnterWorldAnchorWithPick": {
         "desc": "在武陵-藏剑谷地图界面，进入[锚点]大世界",
@@ -678,10 +619,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingYinglungPass": {
         "desc": "在任意地图界面，进入武陵-应龙关地图",
@@ -690,12 +634,12 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingYinglungPassSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success",
             "__ScenePrivateMapOverviewEnterMapWulingYinglungPass",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMapWulingYinglungPassSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success": {
         "desc": "在地图界面，成功进入武陵-应龙关地图",
         "recognition": "And",
         "all_of": [
@@ -725,8 +669,8 @@
         },
         "next": [
             "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
-            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingYinglungPass",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingYinglungPass"
+            // "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingYinglungPass", // OCR识别位置点击是雪松林，且识别效果很差
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv007"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingYinglungPass": {
@@ -751,20 +695,11 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingYinglungPassSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingYinglungPass": {
-        "desc": "在武陵总览界面，直接点击进入武陵-应龙关地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            730,
-            202
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv007_Success"
         ],
-        "next": [
-            "__ScenePrivateMapAnyEnterMapWulingYinglungPassSuccess"
-        ]
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingYinglungPassEnterWorldAnchorWithPick": {
         "desc": "在武陵-应龙关地图界面，进入[锚点]大世界",
@@ -776,10 +711,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZone": {
         "desc": "在任意地图界面，进入武陵-北部禁区地图",
@@ -788,12 +726,12 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZoneSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success",
             "__ScenePrivateMapOverviewEnterMapWulingNorthWulingExclusionZone",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZoneSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success": {
         "desc": "在地图界面，成功进入武陵-北部禁区地图",
         "recognition": "And",
         "all_of": [
@@ -824,7 +762,7 @@
         "next": [
             "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
             "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingNorthWulingExclusionZone",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingNorthWulingExclusionZone"
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv008"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingNorthWulingExclusionZone": {
@@ -848,21 +786,18 @@
             }
         },
         "action": "Click",
-        "next": [
-            "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZoneSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingNorthWulingExclusionZone": {
-        "desc": "在武陵总览界面，直接点击进入武陵-北部禁区地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            829,
-            107
+        "target_offset": [
+            60,
+            70,
+            0,
+            0
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingNorthWulingExclusionZoneSuccess"
-        ]
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv008_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingNorthWulingExclusionZoneEnterWorldAnchorWithPick": {
         "desc": "在武陵-北部禁区地图界面，进入[锚点]大世界",
@@ -874,10 +809,13 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
-        ]
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapAnyEnterMapWulingSnowyForest": {
         "desc": "在任意地图界面，进入武陵-雪松林地图",
@@ -886,12 +824,12 @@
             "InMapAny"
         ],
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSnowyForestSuccess",
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success",
             "__ScenePrivateMapOverviewEnterMapWulingSnowyForest",
             "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
     },
-    "__ScenePrivateMapAnyEnterMapWulingSnowyForestSuccess": {
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success": {
         "desc": "在地图界面，成功进入武陵-雪松林地图",
         "recognition": "And",
         "all_of": [
@@ -922,7 +860,7 @@
         "next": [
             "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
             "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSnowyForest",
-            "__ScenePrivateMapOverviewWulingEnterMapWulingSnowyForest"
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv009"
         ]
     },
     "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSnowyForest": {
@@ -945,20 +883,11 @@
         },
         "action": "Click",
         "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSnowyForestSuccess"
-        ]
-    },
-    "__ScenePrivateMapOverviewWulingEnterMapWulingSnowyForest": {
-        "desc": "在武陵总览界面，直接点击进入武陵-雪松林地图",
-        "recognition": "DirectHit",
-        "action": "Click",
-        "target": [
-            865,
-            276
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv009_Success"
         ],
-        "next": [
-            "__ScenePrivateMapAnyEnterMapWulingSnowyForestSuccess"
-        ]
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
     },
     "__ScenePrivateMapWulingSnowyForestEnterWorldAnchorWithPick": {
         "desc": "在武陵-雪松林地图界面，进入[锚点]大世界",
@@ -970,9 +899,216 @@
         "post_delay": 0,
         "next": [
             "__ScenePrivateMapTeleportSuccess",
-            "[JumpBack]__ScenePrivateMapLayerSwitchToMain",
+            "[JumpBack]SceneMapLayerSwitchToMain",
             "[JumpBack]__ScenePrivateMapZoomOut",
             "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
+    },
+    "__ScenePrivateMapAnyEnterMapWulingSisPainting": {
+        "desc": "在任意地图界面，进入武陵-祀的画地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingSisPainting",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
         ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success": {
+        "desc": "在地图界面，成功进入武陵-祀的画地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSisPainting"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingSisPainting": {
+        "desc": "在地图总览界面，进入武陵-祀的画地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
+        "next": [
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSisPainting",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv010"
+        ]
+    },
+    "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingSisPainting": {
+        "desc": "在武陵总览界面，识别并进入武陵-祀的画地图",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1280,
+                    720
+                ],
+                "expected": [
+                    "祀的画",
+                    "祀的畫",
+                    "Si's Painting",
+                    "スーの絵",
+                    "사의 그림"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -15,
+                    -20,
+                    -10
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv010_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapWulingSisPaintingEnterWorldAnchorWithPick": {
+        "desc": "在武陵-祀的画地图界面，进入[锚点]大世界",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingSisPainting"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack]__ScenePrivateMapZoomOut",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
+    },
+    "__ScenePrivateMapAnyEnterMapWulingOldDam": {
+        "desc": "在任意地图界面，进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny"
+        ],
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success",
+            "__ScenePrivateMapOverviewEnterMapWulingOldDam",
+            "[JumpBack]__ScenePrivateMapAnyEnterMapOverview"
+        ]
+    },
+    "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success": {
+        "desc": "在地图界面，成功进入武陵-旧水坝地图",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_wait_freezes": 100,
+        "pre_delay": 0,
+        "post_delay": 0
+    },
+    "__ScenePrivateMapOverviewEnterMapWulingOldDam": {
+        "desc": "在地图总览界面，进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    -450,
+                    -150,
+                    350,
+                    150
+                ],
+                "template": [
+                    "SceneManager/MapOverviewWulingChoose.png",
+                    "SceneManager/MapOverviewWulingNotChoose.png"
+                ],
+                "threshold": 0.9
+            }
+        },
+        "next": [
+            "[JumpBack]__ScenePrivateMapOverviewSwitchMapOverviewWuling",
+            "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam",
+            "__ScenePrivateMapOverview_region02_EnterMap_map02_lv011"
+        ]
+    },
+    "__ScenePrivateMapOverviewWulingRecognizeEnterMapWulingOldDam": {
+        "desc": "在武陵总览界面，识别并进入武陵-旧水坝地图",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    1280,
+                    720
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click",
+            "param": {
+                "target_offset": [
+                    0,
+                    -15,
+                    -20,
+                    -10
+                ]
+            }
+        },
+        "next": [
+            "__ScenePrivateMapAnyEnterMap_region02_map02_lv011_Success"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.enter_map_failed"
+        }
+    },
+    "__ScenePrivateMapWulingOldDamEnterWorldAnchorWithPick": {
+        "desc": "在武陵-旧水坝地图界面，进入[锚点]大世界",
+        "recognition": "And",
+        "all_of": [
+            "InMapWulingOldDam"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "__ScenePrivateMapTeleportSuccess",
+            "[JumpBack]SceneMapLayerSwitchToMain",
+            "[JumpBack]__ScenePrivateMapZoomOut",
+            "[JumpBack][Anchor]__ScenePrivateMapTeleportPickAnchor"
+        ],
+        "focus": {
+            "Node.PipelineNode.Failed": "$task.SceneManager.focus.teleport_failed"
+        }
     }
 }

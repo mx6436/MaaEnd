@@ -82,10 +82,10 @@
         "recognition": "TemplateMatch",
         "roi": "CheckRainbowText",
         "roi_offset": [
-            -18,
+            -20,
             0,
             0,
-            28
+            50
         ],
         "template": "EnvironmentMonitoring/PhotoIcon.png",
         "threshold": 0.8,
@@ -93,7 +93,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckRainbowJob": {
+    "CheckRainbowJobText": {
         "desc": "检查彩虹委托是否可以接取",
         "recognition": "OCR",
         "roi": "CheckRainbowIcon",
@@ -162,7 +162,7 @@
         "all_of": [
             "CheckRainbowText",
             "CheckRainbowIcon",
-            "CheckRainbowJob"
+            "CheckRainbowJobText"
         ],
         "box_index": 2,
         "pre_delay": 0,
@@ -196,6 +196,17 @@
         "all_of": [
             "InRainbowMission"
         ],
+        // 面板入场动画期间点击可能被吞掉，等按钮区域静止后再继续
+        // （wait_freezes 按 ROI 整体判定静止，区域越大越容易把按钮位移稀释掉）
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                904,
+                580,
+                368,
+                130
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -223,7 +234,7 @@
         "desc": "彩虹任务已经在追踪中",
         "recognition": "And",
         "all_of": [
-            "AlreadyTrackedMissionButton",
+            "CheckAlreadyTrackingText",
             "InRainbowMission"
         ],
         "pre_delay": 0,
@@ -378,31 +389,28 @@
             "path": [
                 {
                     "action": "ZONE",
-                    "zone_id": "Wuling_L4_328"
+                    "zone_id": "Wuling_Base"
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        243.65,
-                        182.44
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.65,
+                        2550.44
+                    ]
                 },
                 {
                     "action": "RUN",
                     "target": [
-                        243.5,
-                        178.04
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.5,
+                        2546.04
+                    ]
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        214.61,
-                        145.62
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        566.61,
+                        2513.62
+                    ]
                 },
                 {
                     "action": "HEADING",
@@ -433,31 +441,28 @@
             "path": [
                 {
                     "action": "ZONE",
-                    "zone_id": "Wuling_L4_328"
+                    "zone_id": "Wuling_Base"
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        243.65,
-                        182.44
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.65,
+                        2550.44
+                    ]
                 },
                 {
                     "action": "RUN",
                     "target": [
-                        243.5,
-                        178.04
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        595.5,
+                        2546.04
+                    ]
                 },
                 {
                     "action": "NAVMESH",
                     "target": [
-                        214.61,
-                        145.62
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        566.61,
+                        2513.62
+                    ]
                 },
                 {
                     "action": "HEADING",
@@ -483,12 +488,12 @@
         "desc": "在彩虹任务拍照点开始拍照",
         "pre_delay": 0,
         "anchor": {
-            "EnvironmentMonitoringBackToTerminal": "EnvironmentMonitoringGoToMarkerStoneMonitoringTerminal"
+            "TakePhotoDone": "EnvironmentMonitoringGoToMarkerStoneMonitoringTerminal"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "EnvironmentMonitoringTakePhoto"
+            "TakePhoto"
         ]
     }
 }

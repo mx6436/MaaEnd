@@ -12,38 +12,25 @@
         }
     },
     "GotoTriggerPointMaybeTeleport_WLQingboStockade": {
-        "desc": "判断是否需要传送到最近锚点",
-        "recognition": {
+        "desc": "强制传送到最近锚点后前往激发点",
+        "max_hit": 3, // 连续传送重走的上限，计数在 AutoEssenceDispatcher 清零
+        "action": {
             "type": "Custom",
             "param": {
-                "custom_recognition": "MapLocateAssertLocation",
-                "custom_recognition_param": {
-                    "zone_id": "Wuling_Base",
-                    "target": [
-                        1242.58,
-                        2357.97,
-                        27.57,
-                        39.41
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterWorldWulingQingboStockadeCausewayTrailEast"
                     ]
                 }
             }
         },
-        "inverse": true,
         "next": [
-            "[JumpBack]__GotoTriggerPointTeleportOnce_WLQingboStockade",
             "GotoTriggerPointMove_WLQingboStockade"
         ],
         "focus": {
             "Node.Action.Starting": "✈️准备传送到最近锚点"
         }
-    },
-    "__GotoTriggerPointTeleportOnce_WLQingboStockade": {
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "SceneEnterWorldWulingQingboStockade2"
-        ]
     },
     "GotoTriggerPointMove_WLQingboStockade": {
         "action": {
@@ -59,22 +46,33 @@
                         {
                             "action": "NAVMESH",
                             "target": [
-                                1248.49,
+                                1344.49,
                                 2376.68
                             ]
                         },
-                        [
-                            1250.36,
-                            2386.24,
-                            true
-                        ]
+                        {
+                            "action": "INTERACT",
+                            "target": [
+                                1346.36,
+                                2386.24
+                            ],
+                            "strict_arrival": true,
+                            "interact_text": {
+                                "node": "__AutoEssenceRecoApproachInteractText"
+                            },
+                            "interact_scan": "__AutoEssenceRecoApproachInteractScan",
+                            "interact_rec": true
+                        }
                     ]
                 }
             }
         },
         "post_delay": 1500,
         "next": [
-            "AutoEssenceInteract"
+            "AutoEssenceDispatcher"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点",

@@ -13,7 +13,8 @@ from .path_utils import remove_directory_or_link
 LOCALS_DIR = Path(__file__).parent / "locals" / "build_and_install"
 
 
-_local_t = lambda key, **kwargs: key.format(**kwargs) if kwargs else key
+def _local_t(key, **kwargs):
+    return key.format(**kwargs) if kwargs else key
 
 
 def init_local() -> None:
@@ -83,10 +84,12 @@ def create_directory_link(src: Path, dst: Path) -> bool:
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     if platform.system() == "Windows":
+        # cmd /u 固定以 UTF-16LE 输出，避免依赖控制台代码页或 Python 的默认编码。
         result = subprocess.run(
-            ["cmd", "/c", "mklink", "/J", str(dst), str(src)],
+            ["cmd", "/u", "/c", "mklink", "/J", str(dst), str(src)],
             capture_output=True,
             text=True,
+            encoding="utf-16-le",
         )
         if result.returncode != 0:
             print(
@@ -107,16 +110,19 @@ def create_file_link(src: Path, dst: Path) -> bool:
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     if platform.system() == "Windows":
+        # 硬链接与符号链接都使用 cmd /u，统一按 UTF-16LE 读取输出。
         result = subprocess.run(
-            ["cmd", "/c", "mklink", "/H", str(dst), str(src)],
+            ["cmd", "/u", "/c", "mklink", "/H", str(dst), str(src)],
             capture_output=True,
             text=True,
+            encoding="utf-16-le",
         )
         if result.returncode != 0:
             result = subprocess.run(
-                ["cmd", "/c", "mklink", str(dst), str(src)],
+                ["cmd", "/u", "/c", "mklink", str(dst), str(src)],
                 capture_output=True,
                 text=True,
+                encoding="utf-16-le",
             )
             if result.returncode != 0:
                 print(
@@ -346,7 +352,7 @@ def build_go_agent(
 
 def setup_windows_msvc_env(arch: str = "x86_64") -> bool:
     """初始化 MSVC 环境 (vswhere + vcvarsall), 供 Ninja + cl.exe 使用。失败返回 False。"""
-    sys_root = os.environ.get("ProgramFiles(x86)", r"C:\Program Files (x86)")
+    sys_root = os.environ.get("PROGRAMFILES(X86)", r"C:\Program Files (x86)")
     vswhere = Path(sys_root) / "Microsoft Visual Studio" / "Installer" / "vswhere.exe"
     if not vswhere.exists():
         # 兼容 VS 安装到非标准位置：尝试从 vswhere 注册表路径查找
@@ -450,7 +456,7 @@ def setup_windows_msvc_env(arch: str = "x86_64") -> bool:
 
     rc_exe_path = None
     for probe_root in [
-        Path(os.environ.get("WindowsSdkDir", "")) / "bin",
+        Path(os.environ.get("WINDOWSSDKDIR", "")) / "bin",
         Path(r"C:\Program Files (x86)\Windows Kits\10\bin"),
     ]:
         if not probe_root.exists():
@@ -605,17 +611,19 @@ def build_cpp_algo(
         configure_preset_candidates = ["NinjaMulti"]
 
     # Windows 走 Ninja 时，需要先初始化 MSVC 开发环境（cl.exe/INCLUDE/LIB）
-    if resolved_os == "win":
-        if configure_preset_candidates[0].startswith("NinjaMulti Win32"):
-            if not setup_windows_msvc_env(resolved_arch):
-                print(
-                    f"  {Console.warn(t('warning'))} {t('msvc_env_fail_fallback')}"
-                )
-                # 回退到 VS generator（CMake 可自动定位 VS，无需环境变量）
-                if resolved_arch == "aarch64":
-                    configure_preset_candidates = ["MSVC 2026 ARM", "MSVC 2022 ARM"]
-                else:
-                    configure_preset_candidates = ["MSVC 2026", "MSVC 2022"]
+    if (
+        resolved_os == "win"
+        and configure_preset_candidates[0].startswith("NinjaMulti Win32")
+        and not setup_windows_msvc_env(resolved_arch)
+    ):
+        print(
+            f"  {Console.warn(t('warning'))} {t('msvc_env_fail_fallback')}"
+        )
+        # 回退到 VS generator（CMake 可自动定位 VS，无需环境变量）
+        if resolved_arch == "aarch64":
+            configure_preset_candidates = ["MSVC 2026 ARM", "MSVC 2022 ARM"]
+        else:
+            configure_preset_candidates = ["MSVC 2026", "MSVC 2022"]
 
     # 构建 MAADEPS_TRIPLET: maa-{x64|arm64}-{windows|linux|osx}
     arch_part = "x64" if resolved_arch == "x86_64" else "arm64"
@@ -797,6 +805,73 @@ def build_cpp_algo(
     return True
 
 
+def build_cloud_shell(
+    root_dir: Path,
+    install_dir: Path,
+    target_os: str | None = None,
+    target_arch: str | None = None,
+) -> bool:
+    """构建云游戏外壳 CloudShell 并安装到 install/cloud-shell（仅 Windows）"""
+    system = platform.system().lower()
+    resolved_os = target_os or {"windows": "win", "darwin": "macos"}.get(system, "linux")
+    if resolved_os != "win":
+        print(f"  {Console.warn(t('warning'))} {t('cloud_shell_windows_only')}")
+        return True
+
+    machine = platform.machine().lower()
+    resolved_arch = target_arch or ("aarch64" if machine in ("aarch64", "arm64") else "x86_64")
+    arm64 = resolved_arch == "aarch64"
+
+    if not check_cmake_environment():
+        return False
+    if not setup_windows_msvc_env(resolved_arch):
+        print(f"  {Console.err(t('error'))} {t('cloud_shell_msvc_env_failed')}")
+        return False
+
+    cloud_shell_dir = root_dir / "CloudShell"
+    build_dir = cloud_shell_dir / ("build-arm64" if arm64 else "build")
+    configure_cmd = ["cmake", "--preset", "NinjaMulti Win32 ARM64" if arm64 else "NinjaMulti Win32"]
+    # 交叉编译时同 cpp-algo 一样显式使用宿主 x64 的 rc.exe
+    if os.environ.get("MAAEND_RC_COMPILER"):
+        rc_path = os.environ["MAAEND_RC_COMPILER"].replace("\\", "/")
+        configure_cmd.append(f"-DCMAKE_RC_COMPILER={rc_path}")
+
+    steps = [
+        (configure_cmd, "cmake_configure_failed"),
+        (["cmake", "--build", "--preset", "Release ARM64" if arm64 else "Release"], "cmake_build_failed"),
+        (
+            [
+                "cmake",
+                "--install",
+                str(build_dir),
+                "--prefix",
+                str(install_dir / "cloud-shell"),
+                "--config",
+                "RelWithDebInfo",
+            ],
+            "cmake_install_failed",
+        ),
+    ]
+    for cmd, failed_key in steps:
+        print(f"  {t('build_command')}: {' '.join(cmd)}")
+        result = subprocess.run(
+            cmd,
+            cwd=cloud_shell_dir,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+        if result.returncode != 0:
+            print(f"  {Console.err(t('error'))} {t(failed_key)}:")
+            print(result.stdout)
+            print(result.stderr)
+            return False
+
+    print(f"  {Console.ok('->')} {install_dir / 'cloud-shell'}")
+    return True
+
+
 def main() -> None:
     init_local()
 
@@ -806,6 +881,7 @@ def main() -> None:
     parser.add_argument("--arch", dest="target_arch", help=t("arg_arch"))
     parser.add_argument("--version", help=t("arg_version"))
     parser.add_argument("--cpp-algo", action="store_true", help=t("arg_cpp_algo"))
+    parser.add_argument("--cloud-shell", action="store_true", help=t("arg_cloud_shell"))
     args = parser.parse_args()
 
     use_copy = args.ci
@@ -834,9 +910,8 @@ def main() -> None:
         if item.is_dir():
             if link_or_copy_dir(item, dst):
                 print(f"  {Console.ok('->')} {dst}")
-        elif item.is_file():
-            if link_or_copy_file(item, dst):
-                print(f"  {Console.ok('->')} {dst}")
+        elif item.is_file() and link_or_copy_file(item, dst):
+            print(f"  {Console.ok('->')} {dst}")
 
     docs_img_dir = root_dir / "docs" / "img"
     if docs_img_dir.is_dir():
@@ -870,14 +945,24 @@ def main() -> None:
     else:
         print(Console.step(t("step_skip_cpp")))
 
-    # 4. 链接/复制项目根目录文件并创建 maafw 目录
+    # 4. 构建云游戏外壳 CloudShell（仅在指定 --cloud-shell 时，非 Windows 会跳过）
+    if args.cloud_shell:
+        print(Console.step(t("step_build_cloud_shell")))
+        t_step4_start = time.monotonic()
+        if not build_cloud_shell(root_dir, install_dir, args.target_os, args.target_arch):
+            print(f"  {Console.err(t('error'))} {t('build_cloud_shell_failed')}")
+            sys.exit(1)
+        _timing("step4 cloud shell", t_step4_start)
+    else:
+        print(Console.step(t("step_skip_cloud_shell")))
+
+    # 5. 链接/复制项目根目录文件并创建 maafw 目录
     print(Console.step(t("step_prepare_files")))
     for filename in ["README.md", "LICENSE"]:
         src = root_dir / filename
         dst = install_dir / filename
-        if src.exists():
-            if link_or_copy_file(src, dst):
-                print(f"  {Console.ok('->')} {dst}")
+        if src.exists() and link_or_copy_file(src, dst):
+            print(f"  {Console.ok('->')} {dst}")
 
     maafw_dir = install_dir / "maafw"
     maafw_dir.mkdir(parents=True, exist_ok=True)

@@ -4,20 +4,24 @@
             "name": "AutoSell",
             "label": "$task.AutoSell.label",
             "entry": "AutoSellMain",
+            "group": [
+                "regional_development"
+            ],
             "controller": [
                 "ADB",
+                "CloudADB",
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
+                "PlayCover",
                 "Win32-Front"
             ],
             "option": [
                 "AutoSellValleyIV",
                 "AutoSellWuling",
                 "AutoSellPriceType"
-            ],
-            "group": [
-                "regional_development"
             ]
         }
     ],
@@ -25,7 +29,6 @@
         "AutoSellValleyIV": {
             "type": "switch",
             "label": "$global.region.ValleyIV",
-            "default_case": "Yes",
             "cases": [
                 {
                     "name": "Yes",
@@ -36,10 +39,7 @@
                         "AutoSellExecuteValleyIVMain": {
                             "enabled": true
                         }
-                    },
-                    "option": [
-                        "AutoSellTicketOverflowValleyIV"
-                    ]
+                    }
                 },
                 {
                     "name": "No",
@@ -52,12 +52,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Yes"
         },
         "AutoSellWuling": {
             "type": "switch",
             "label": "$global.region.Wuling",
-            "default_case": "Yes",
             "cases": [
                 {
                     "name": "Yes",
@@ -68,10 +68,7 @@
                         "AutoSellExecuteWulingMain": {
                             "enabled": true
                         }
-                    },
-                    "option": [
-                        "AutoSellTicketOverflowWuling"
-                    ]
+                    }
                 },
                 {
                     "name": "No",
@@ -84,12 +81,12 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Yes"
         },
         "AutoSellPriceType": {
             "type": "select",
             "label": "$option.AutoSellPriceType.label",
-            "default_case": "AutoSellPriceTypePerCategory",
             "cases": [
                 {
                     "name": "AutoSellPriceTypeGlobal",
@@ -105,49 +102,8 @@
                         "AutoSellPricePerCategory"
                     ]
                 }
-            ]
-        },
-        "AutoSellTicketOverflowValleyIV": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowValleyIVValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "30000000"
-                }
             ],
-            "pipeline_override": {
-                "AutoSellTicketValleyIVOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowValleyIVValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
-        },
-        "AutoSellTicketOverflowWuling": {
-            "type": "input",
-            "label": "$option.AutoSellTicketOverflow.label",
-            "inputs": [
-                {
-                    "name": "AutoSellTicketOverflowWulingValue",
-                    "label": "$option.inputs.AutoSellTicketOverflowValue.label",
-                    "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "30000000"
-                }
-            ],
-            "pipeline_override": {
-                "AutoSellTicketWulingOverflow": {
-                    "custom_recognition_param": {
-                        "expression": "{AutoSellTicketOverflowWulingValue} < {AutoSellOwnTicketCountRecognition}",
-                        "focus_matched_resolved_expression": true
-                    }
-                }
-            }
+            "default_case": "AutoSellPriceTypePerCategory"
         },
         "AutoSellPriceGlobal": {
             "type": "input",
@@ -156,9 +112,9 @@
                 {
                     "name": "AutoSellPriceGlobalValue",
                     "label": "$option.AutoSellPriceGlobal.inputs.AutoSellPriceGlobalValue.label",
+                    "default": "4600",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "4600"
+                    "verify": "^\\d+$"
                 }
             ],
             "pipeline_override": {
@@ -187,23 +143,23 @@
                 {
                     "name": "AutoSellPricePerCategoryModeratePriceVolatilityValue",
                     "label": "$option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryModeratePriceVolatilityValue.label",
+                    "default": "4600",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "4600"
+                    "verify": "^\\d+$"
                 },
                 {
                     "name": "AutoSellPricePerCategoryLargePriceVolatilityValue",
                     "label": "$option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryLargePriceVolatilityValue.label",
+                    "default": "5000",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "5000"
+                    "verify": "^\\d+$"
                 },
                 {
                     "name": "AutoSellPricePerCategoryMassivePriceVolatilityValue",
                     "label": "$option.AutoSellPricePerCategory.inputs.AutoSellPricePerCategoryMassivePriceVolatilityValue.label",
+                    "default": "5300",
                     "pipeline_type": "int",
-                    "verify": "^\\d+$",
-                    "default": "5300"
+                    "verify": "^\\d+$"
                 }
             ],
             "pipeline_override": {

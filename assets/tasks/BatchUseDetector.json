@@ -5,21 +5,25 @@
             "label": "$task.BatchUseDetector.label",
             "entry": "BatchUseDetectorMain",
             "description": "$task.BatchUseDetector.description",
-            "option": [
-                "BatchUseDetectorRegion",
-                "BatchUseDetectorCategory",
-                "BatchUseDetectorTimes"
+            "group": [
+                "valuables_vault"
             ],
             "controller": [
+                "ADB",
+                "CloudADB",
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
                 "MacOS-Background",
                 "MacOS-Front",
+                "PlayCover",
                 "Win32-Front"
             ],
-            "group": [
-                "valuables_vault"
+            "option": [
+                "BatchUseDetectorRegion",
+                "BatchUseDetectorTimes"
             ]
         }
     ],
@@ -27,11 +31,13 @@
         "BatchUseDetectorRegion": {
             "type": "select",
             "label": "$task.BatchUseDetector.option.Region.label",
-            "default_case": "Wuling",
             "cases": [
                 {
                     "name": "Wuling",
                     "label": "$global.region.Wuling",
+                    "option": [
+                        "BatchUseDetectorWulingCategory"
+                    ],
                     "pipeline_override": {
                         "BatchUseDetectorFindWulingItem": {
                             "enabled": true
@@ -41,27 +47,27 @@
                 {
                     "name": "ValleyIV",
                     "label": "$global.region.ValleyIV",
+                    "option": [
+                        "BatchUseDetectorCategory"
+                    ],
                     "pipeline_override": {
                         "BatchUseDetectorFindValleyIVItem": {
                             "enabled": true
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Wuling"
         },
         "BatchUseDetectorCategory": {
             "type": "select",
             "label": "$task.BatchUseDetector.option.Category.label",
-            "default_case": "Detector",
             "cases": [
                 {
                     "name": "Detector",
                     "label": "$task.BatchUseDetector.option.Category.Detector",
                     "pipeline_override": {
                         "BatchUseDetectorFindValleyIVDetector": {
-                            "enabled": true
-                        },
-                        "BatchUseDetectorFindWulingDetector": {
                             "enabled": true
                         }
                     }
@@ -72,13 +78,45 @@
                     "pipeline_override": {
                         "BatchUseDetectorFindValleyIVCompass": {
                             "enabled": true
-                        },
+                        }
+                    }
+                }
+            ],
+            "default_case": "Detector"
+        },
+        "BatchUseDetectorWulingCategory": {
+            "type": "select",
+            "label": "$task.BatchUseDetector.option.Category.label",
+            "cases": [
+                {
+                    "name": "Detector",
+                    "label": "$task.BatchUseDetector.option.Category.Detector",
+                    "pipeline_override": {
+                        "BatchUseDetectorFindWulingDetector": {
+                            "enabled": true
+                        }
+                    }
+                },
+                {
+                    "name": "Compass",
+                    "label": "$task.BatchUseDetector.option.Category.Compass",
+                    "pipeline_override": {
                         "BatchUseDetectorFindWulingCompass": {
                             "enabled": true
                         }
                     }
+                },
+                {
+                    "name": "WulingTalositeProbe",
+                    "label": "$task.BatchUseDetector.option.Category.WulingTalositeProbe",
+                    "pipeline_override": {
+                        "BatchUseDetectorFindWulingTalositeProbe": {
+                            "enabled": true
+                        }
+                    }
                 }
-            ]
+            ],
+            "default_case": "Detector"
         },
         "BatchUseDetectorTimes": {
             "type": "input",

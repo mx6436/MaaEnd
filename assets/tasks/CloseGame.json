@@ -6,15 +6,15 @@
             "entry": "CloseGame",
             "description": "$task.CloseGame.description",
             "group": [
-                "other_menu"
-            ],
-            "option": [
-                "ClientVersion",
-                "ClientVersionCloudLocked"
+                "game_launch"
             ],
             "controller": [
                 "ADB",
                 "CloudADB"
+            ],
+            "option": [
+                "ClientVersion",
+                "ClientVersionCloudLocked"
             ]
         }
     ]

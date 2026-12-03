@@ -1,11 +1,12 @@
 import argparse
+import contextlib
 import http.client
 import json
 import os
+import platform
 import shutil
 import subprocess
 import sys
-import platform
 import tempfile
 import time
 import traceback
@@ -18,7 +19,6 @@ from urllib.parse import quote, urlencode, urlparse
 from . import dep_3rdparty
 from .cli_support import Console, init_localization
 from .path_utils import is_directory_link, remove_directory_or_link
-
 
 PROJECT_BASE: Path = Path(__file__).resolve().parents[2]
 MFW_REPO: str = "MaaXYZ/MaaFramework"
@@ -39,10 +39,12 @@ def create_directory_link(src: Path, dst: Path) -> bool:
     dst.parent.mkdir(parents=True, exist_ok=True)
 
     if platform.system() == "Windows":
+        # cmd /u 固定以 UTF-16LE 输出，避免依赖控制台代码页或 Python 的默认编码。
         result = subprocess.run(
-            ["cmd", "/c", "mklink", "/J", str(dst), str(src)],
+            ["cmd", "/u", "/c", "mklink", "/J", str(dst), str(src)],
             capture_output=True,
             text=True,
+            encoding="utf-16-le",
         )
         if result.returncode != 0:
             print(Console.err(t("err_create_junction_failed", stderr=result.stderr)))
@@ -52,10 +54,56 @@ def create_directory_link(src: Path, dst: Path) -> bool:
 
     return True
 
+def ensure_directory_link(
+    src: Path,
+    dst: Path,
+    *,
+    skip_if_src_missing: bool = False,
+    skip_if_dst_not_link: bool = False,
+) -> bool:
+    """确保 dst 是指向 src 的目录链接，已正确指向时不重复创建。
+
+    参数：
+        src: 链接指向的源目录。
+        dst: 要创建或检查的链接路径。
+        skip_if_src_missing: src 不存在或不是目录时，是否提示并跳过。
+            默认 False,此时返回失败。
+        skip_if_dst_not_link: dst 已存在且不是目录链接时，是否保留原路径并跳过。
+            默认 False,此时删除原路径后创建链接；普通目录会连同内容一起删除。
+            dst 不存在时仍会创建链接。此跳过判断优先于源目录检查。
+    """
+    try:
+        if skip_if_dst_not_link and dst.exists() and not is_directory_link(dst):
+            print(Console.warn(t("wrn_directory_link_skip_existing_path", path=dst)))
+            return True
+        if not src.is_dir():
+            print(Console.warn(t("wrn_directory_link_source_missing", link=dst, target=src)))
+            return skip_if_src_missing
+        if is_directory_link(dst) and dst.resolve() == src.resolve():
+            print(Console.ok(t("inf_directory_link_exists", link=dst, target=src)))
+            return True
+        if dst.exists() or is_directory_link(dst):
+            def _delete_dst():
+                print(Console.info(t("inf_delete_old_dir", path=dst)))
+                remove_directory_or_link(dst)
+
+            if not _retry_on_permission(_delete_dst, error_key="err_directory_link_delete_failed", path=dst):
+                return False
+        print(Console.info(t("inf_creating_link", link=dst, target=src)))
+        if create_directory_link(src, dst):
+            print(Console.ok(t("inf_directory_link_created", link=dst, target=src)))
+            return True
+    except OSError as e:
+        print(Console.err(t("err_directory_link_os_error", link=dst, target=src, error=e)))
+    print(Console.err(t("err_directory_link_failed", link=dst, target=src)))
+    return False
+
+
 LOCALS_DIR = Path(__file__).parent / "locals" / "setup_workspace"
 
 
-_local_t = lambda key, **kwargs: key.format(**kwargs) if kwargs else key
+def _local_t(key, **kwargs):
+    return key.format(**kwargs) if kwargs else key
 
 
 def init_local() -> None:
@@ -107,6 +155,9 @@ CPP_ALGO_DIST_NAME: str = "cpp-algo.exe" if OS_KEYWORD == "win" else "cpp-algo"
 CPP_ALGO_COMPANION_FILES: tuple[str, ...] = (
     ("WebView2Loader.dll",) if OS_KEYWORD == "win" else ()
 )
+# 云游戏外壳只支持 Windows，产物是 install/cloud-shell/ 下的单个 exe
+CLOUD_SHELL_DIR_NAME: str = "cloud-shell"
+CLOUD_SHELL_DIST_NAME: str = "maaend-cloud.exe"
 ARCH_VARIANT_HINTS: dict[str, tuple[str, ...]] = {
     "x86_64": ("x86_64", "amd64", "x64"),
     "aarch64": ("aarch64", "arm64"),
@@ -148,6 +199,7 @@ def configure_token() -> None:
     """配置 GitHub Token，输出检测结果"""
     token = get_github_token()
     if token:
+        os.environ["GH_TOKEN"] = token
         print(Console.ok(t("inf_github_token_configured")))
     else:
         print(Console.warn(t("wrn_github_token_not_configured")))
@@ -272,8 +324,8 @@ def get_latest_release_url(
         for tag in tags:
             assert isinstance(tag, dict)
             if (
-                not prerelease
-                and tag.get("prerelease", False)
+                (not prerelease
+                and tag.get("prerelease", False))
                 or tag.get("draft", False)
             ):
                 continue
@@ -299,7 +351,7 @@ def read_versions_file(path: Path) -> dict[str, str]:
     if not path.exists():
         return {}
     try:
-        with open(path, "r", encoding="utf-8") as f:
+        with open(path, encoding="utf-8") as f:
             data = json.load(f)
         versions = data.get("versions", {})
         if isinstance(versions, dict):
@@ -389,7 +441,7 @@ def parse_semver(version: str) -> tuple[list[int], list[str]]:
         v = v.split("+", 1)[0]
 
     # Split core and prerelease.
-    core_part, pre_part = (v.split("-", 1) + [""])[:2] if "-" in v else (v, "")
+    core_part, pre_part = ([*v.split("-", 1), ""])[:2] if "-" in v else (v, "")
 
     def parse_core_number(part: str) -> int:
         num = ""
@@ -420,10 +472,10 @@ def compare_semver(a: str | None, b: str | None) -> int:
     max_len = max(len(left_core), len(right_core))
     left_core += [0] * (max_len - len(left_core))
     right_core += [0] * (max_len - len(right_core))
-    for l, r in zip(left_core, right_core):
-        if l > r:
+    for left_item, right_item in zip(left_core, right_core, strict=False):
+        if left_item > right_item:
             return 1
-        if l < r:
+        if left_item < right_item:
             return -1
 
     # Core equal: version without prerelease has higher precedence.
@@ -438,12 +490,12 @@ def compare_semver(a: str | None, b: str | None) -> int:
     def is_numeric_identifier(s: str) -> bool:
         return s.isdigit()
 
-    for l, r in zip(left_pre, right_pre):
-        l_num = is_numeric_identifier(l)
-        r_num = is_numeric_identifier(r)
+    for left_item, right_item in zip(left_pre, right_pre, strict=False):
+        l_num = is_numeric_identifier(left_item)
+        r_num = is_numeric_identifier(right_item)
 
         if l_num and r_num:
-            li, ri = int(l), int(r)
+            li, ri = int(left_item), int(right_item)
             if li > ri:
                 return 1
             if li < ri:
@@ -456,9 +508,9 @@ def compare_semver(a: str | None, b: str | None) -> int:
             return 1
 
         # both non-numeric: ASCII lexical compare
-        if l > r:
+        if left_item > right_item:
             return 1
-        if l < r:
+        if left_item < right_item:
             return -1
 
     # All shared identifiers equal: shorter prerelease has lower precedence.
@@ -553,17 +605,21 @@ def download_file(
 
         url_meta = Path(str(dest_path) + ".url")
 
-        if resume and dest_path.exists() and dest_path.stat().st_size > 0:
-            if url_meta.exists():
-                try:
-                    cached_url = url_meta.read_text(encoding="utf-8").strip()
-                except OSError:
-                    cached_url = ""
-                if cached_url and cached_url != url:
-                    print(Console.warn(t("wrn_cache_url_mismatch")))
-                    cleanup_cache_file(dest_path)
-                    if dest_path.exists():
-                        resume = False
+        if (
+            resume
+            and dest_path.exists()
+            and dest_path.stat().st_size > 0
+            and url_meta.exists()
+        ):
+            try:
+                cached_url = url_meta.read_text(encoding="utf-8").strip()
+            except OSError:
+                cached_url = ""
+            if cached_url and cached_url != url:
+                print(Console.warn(t("wrn_cache_url_mismatch")))
+                cleanup_cache_file(dest_path)
+                if dest_path.exists():
+                    resume = False
 
         existing_size = 0
         if resume and dest_path.exists():
@@ -650,10 +706,8 @@ def download_file(
                         cached_progress_str = progress_str
         print()
         print(Console.ok(t("inf_download_complete", path=dest_path)))
-        try:
+        with contextlib.suppress(OSError):
             url_meta.write_text(url, encoding="utf-8")
-        except OSError:
-            pass
         return True
     except urllib.error.HTTPError as e:
         print(Console.err(t("err_network_error_with_code", reason=e.reason, code=e.code)))
@@ -674,6 +728,8 @@ def install_maafw(
     real_install_root = install_root.resolve()
     maafw_dest = real_install_root / "maafw"
     maafw_deps = PROJECT_BASE / "deps"
+    maafw_agentbinary_src = maafw_deps / "share" / "MaaAgentBinary"
+    maafw_agentbinary_dest = maafw_deps / "bin" / "MaaAgentBinary"
     maafw_installed = maafw_deps.exists() and any(maafw_deps.iterdir())
 
     if skip_if_exist and maafw_installed:
@@ -694,6 +750,9 @@ def install_maafw(
         and remote_version
         and compare_semver(local_version, remote_version) >= 0
     ):
+        # 将 share/MaaAgentBinary 链接到 deps/bin；为避免MaaFramework 未来可能补上该目录，先保守处理，不是软链接时跳过。
+        if not ensure_directory_link(maafw_agentbinary_src, maafw_agentbinary_dest, skip_if_src_missing=True, skip_if_dst_not_link=True):
+            return False, local_version, False
         print(Console.ok(t("inf_maafw_latest_version", version=local_version)))
         return True, local_version, False
 
@@ -751,6 +810,10 @@ def install_maafw(
             if not _retry_on_permission(_copy_sdk, error_key="err_cannot_access_deps", path=maafw_deps):
                 return False, local_version, False
             print(Console.ok(t("inf_sdk_copied", dest=maafw_deps)))
+
+            # 将 share/MaaAgentBinary 链接到 deps/bin；为避免MaaFramework 未来可能补上该目录，先保守处理，不是软链接时跳过。
+            if not ensure_directory_link(maafw_agentbinary_src, maafw_agentbinary_dest, skip_if_src_missing=True, skip_if_dst_not_link=True):
+                return False, local_version, False
 
             if not maafw_dest_is_link:
                 # 创建 install/maafw -> deps/bin 的目录链接
@@ -811,7 +874,7 @@ def install_mxu(
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
 
-        if mxu_path.exists():
+        if mxu_path.exists() or mxu_path.is_symlink():
             def _delete_mxu():
                 print(Console.info(t("inf_delete_old_file", path=mxu_path)))
                 mxu_path.unlink()
@@ -837,7 +900,14 @@ def install_mxu(
 
             copied = False
             for item in extract_root.iterdir():
-                if item.name.lower() in [f.lower() for f in target_files]:
+                if OS_KEYWORD == "macos" and item.name.lower() == "mxu.app":
+                    dest = real_install_root / item.name
+                    remove_directory_or_link(dest)
+                    shutil.copytree(item, dest, symlinks=True)
+                    mxu_path.symlink_to(Path(item.name) / "Contents" / "MacOS" / MXU_DIST_NAME)
+                    copied = mxu_path.is_file()
+                    print(Console.ok(t("inf_updated_file", name=item.name)))
+                elif item.name.lower() in [f.lower() for f in target_files]:
                     dest = real_install_root / item.name
                     shutil.copy2(item, dest)
                     print(Console.ok(t("inf_updated_file", name=item.name)))
@@ -1017,20 +1087,64 @@ def parse_artifact_digest(value: object) -> str | None:
     return text
 
 
-def _find_cpp_algo_artifact_in_runs(
+def _sort_runs_by_recency(runs: list[dict]) -> list[dict]:
+    """Return *runs* ordered from newest to oldest.
+
+    GitHub does not document an ordering for ``workflow_runs``; treating the
+    first element as newest is what let a stale build be installed as latest.
+    ``run_number`` is monotonic, so it leads; the other two only break ties,
+    which keeps a missing field from distorting the order.
+    """
+
+    def _key(run: dict) -> tuple[int, str, int]:
+        run_number = run.get("run_number")
+        created_at = run.get("created_at")
+        run_id = run.get("id")
+        return (
+            run_number if isinstance(run_number, int) else 0,
+            created_at if isinstance(created_at, str) else "",
+            run_id if isinstance(run_id, int) else 0,
+        )
+
+    return sorted(runs, key=_key, reverse=True)
+
+
+def cpp_algo_artifact_name() -> str:
+    """返回 install.yml 为 cpp-algo 上传的 artifact 名。"""
+    return f"cpp-algo-{OS_KEYWORD}-{ARCH_KEYWORD}"
+
+
+def cloud_shell_artifact_name() -> str:
+    """返回 install.yml 为云游戏外壳上传的 artifact 名（仅 Windows 构建）。"""
+    return f"cloud-shell-{OS_KEYWORD}-{ARCH_KEYWORD}"
+
+
+def _find_ci_artifact_in_runs(
     auth_headers: dict[str, str],
     runs: list[dict],
     artifact_name: str,
+    max_probe: int = 20,
 ) -> tuple[str | None, str | None, str | None]:
-    """Iterate *runs* (most-recent-first), fetch their artifacts, and return
-    (download_url, head_sha, digest) for the first run that has a matching
-    non-expired artifact. Returns (None, None, None) when no match is found.
+    """Return the newest matching (download_url, head_sha, digest) from *runs*.
+
+    Runs are sorted here rather than trusted, and a run whose artifacts were
+    pruned or expired is skipped instead of aborting the search, so one bad run
+    cannot hide a good older one.
+
+    Only the newest candidate is returned; whether it is worth installing is the
+    caller's call, since that depends on the digest already recorded on disk.
     """
-    for run in runs:
-        run_id = run["id"]
+    probed = 0
+
+    for run in _sort_runs_by_recency(runs):
+        if probed >= max_probe:
+            break
+
+        run_id = run.get("id")
         head_sha = run.get("head_sha", "")
-        if not head_sha:
+        if not run_id or not head_sha:
             continue
+        probed += 1
 
         artifacts_url = (
             f"https://api.github.com/repos/{MAAEND_REPO}/actions/"
@@ -1042,9 +1156,8 @@ def _find_cpp_algo_artifact_in_runs(
             if e.code in (403, 429):
                 print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
                 break
-            else:
-                print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
-                continue
+            print(Console.warn(t("wrn_ci_artifact_list_artifacts_failed", error=e)))
+            continue
         except urllib.error.URLError as e:
             print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
             continue
@@ -1053,33 +1166,188 @@ def _find_cpp_algo_artifact_in_runs(
             continue
 
         for artifact in artifacts_data.get("artifacts", []):
-            if artifact.get("name") == artifact_name and not artifact.get("expired", False):
-                artifact_id = artifact["id"]
-                download_url = (
-                    f"https://api.github.com/repos/{MAAEND_REPO}/actions/"
-                    f"artifacts/{artifact_id}/zip"
-                )
-                print(Console.ok(t("inf_ci_artifact_found", sha=head_sha[:7])))
-                return download_url, head_sha, parse_artifact_digest(artifact.get("digest"))
+            if artifact.get("name") != artifact_name or artifact.get("expired", False):
+                continue
+            artifact_id = artifact["id"]
+            download_url = (
+                f"https://api.github.com/repos/{MAAEND_REPO}/actions/"
+                f"artifacts/{artifact_id}/zip"
+            )
+            digest = parse_artifact_digest(artifact.get("digest"))
+            print(Console.ok(t("inf_ci_artifact_found", sha=head_sha[:7])))
+            return download_url, head_sha, digest
 
     return None, None, None
 
 
-def _find_cpp_algo_in_ci(
+def _fetch_workflow_runs(
+    auth_headers: dict[str, str],
+    runs_url: str,
+) -> list[dict] | None:
+    """Fetch ``workflow_runs`` from *runs_url*, or None if the request failed."""
+    try:
+        data = _github_api_get(runs_url, auth_headers)
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 429):
+            print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
+        else:
+            print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
+        return None
+    except urllib.error.URLError as e:
+        print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
+        return None
+    except Exception as e:
+        print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
+        return None
+    return data.get("workflow_runs", [])
+
+
+def _install_yml_runs_url(**query: str) -> str:
+    """Build an install.yml workflow-runs URL from *query* parameters."""
+    return (
+        f"https://api.github.com/repos/{MAAEND_REPO}/actions/workflows/"
+        f"install.yml/runs?{urlencode(query, quote_via=quote)}"
+    )
+
+
+def _remote_branch_tip(branch: str) -> str | None:
+    """Return the commit a remote currently points *branch* at, or None.
+
+    Listing runs by branch can return a stale page (observed alternating
+    between a months-old and the current one), so the tip commit is queried
+    instead and an old page cannot be mistaken for the latest build.
+    """
+    # A contributor's ``origin`` is usually their own fork, so only a remote
+    # that really points at the canonical repo may answer.
+    def _canonical_remote() -> str | None:
+        remotes = _git_output("remote")
+        for remote in (remotes.split() if remotes else []):
+            url = (_git_output("remote", "get-url", remote) or "").removesuffix(".git").lower()
+            if url.endswith(MAAEND_REPO.lower()) or f"/{MAAEND_REPO.lower()}" in url:
+                return remote
+        return None
+
+    # The API is authoritative; a remote-tracking ref only reflects the last fetch.
+    try:
+        data = _github_api_get(
+            f"https://api.github.com/repos/{MAAEND_REPO}/git/ref/heads/{branch}",
+            {},
+        )
+    except Exception:
+        data = None
+    obj = (data or {}).get("object") or {}
+    sha = obj.get("sha")
+    if isinstance(sha, str) and sha:
+        return sha
+
+    remote = _canonical_remote()
+    if remote:
+        return _git_output("rev-parse", f"refs/remotes/{remote}/{branch}")
+    return None
+
+
+def _commit_pull_requests(
+    auth_headers: dict[str, str],
+    head_sha: str,
+) -> list[dict]:
+    """Return pull requests whose head is *head_sha* (possibly empty)."""
+    try:
+        return _github_api_get(
+            f"https://api.github.com/repos/{MAAEND_REPO}/commits/{head_sha}/pulls",
+            auth_headers,
+        )
+    except Exception:
+        # Best-effort: a miss just means this route cannot help.
+        return []
+
+
+def _search_ci_artifact_runs(
+    auth_headers: dict[str, str],
+    runs_url: str,
+    artifact_name: str,
+) -> tuple[str | None, str | None, str | None]:
+    """Query *runs_url* and return its newest matching artifact."""
+    runs = _fetch_workflow_runs(auth_headers, runs_url)
+    if not runs:
+        return None, None, None
+    return _find_ci_artifact_in_runs(auth_headers, runs, artifact_name)
+
+
+def _branch_commit_shas(
+    auth_headers: dict[str, str],
+    branch: str,
+    limit: int,
+) -> list[str]:
+    """Return commit hashes on *branch* newest first, or [] if unavailable."""
+    try:
+        data = _github_api_get(
+            f"https://api.github.com/repos/{MAAEND_REPO}/commits?"
+            f"{urlencode({'sha': branch, 'per_page': str(limit)})}",
+            auth_headers,
+        )
+    except Exception:
+        # Best-effort: falling back to a branch listing is the caller's choice.
+        return []
+    if not isinstance(data, list):
+        return []
+    return [c["sha"] for c in data if isinstance(c, dict) and c.get("sha")]
+
+
+def _search_ci_artifact_by_commit(
+    auth_headers: dict[str, str],
+    branch: str,
+    tip: str,
+    artifact_name: str,
+    max_commits: int = 30,
+) -> tuple[str | None, str | None, str | None] | None:
+    """Return the newest matching build on *branch*, walking back from *tip*.
+
+    Listing runs by branch can return a wholly stale page whose newest entry is
+    months old, and sorting cannot repair that, so commits are asked about one
+    by one. Most commits have no run: a change that leaves the build inputs
+    alone does not trigger CI.
+
+    Returns None when the search could not be carried out (commit list
+    unreadable, or a request failed), so the caller can tell "no build this
+    far back" apart from "could not look".
+    """
+    commits = _branch_commit_shas(auth_headers, branch, max_commits)
+    if not commits:
+        return None
+
+    for sha in [tip] + [c for c in commits if c != tip]:
+        runs = _fetch_workflow_runs(
+            auth_headers,
+            _install_yml_runs_url(
+                head_sha=sha, event="push", status="success", per_page="5",
+            ),
+        )
+        # A failed request means we cannot tell whether this commit has a
+        # build; probing on would report that failure as "not found".
+        if runs is None:
+            return None
+        result = _find_ci_artifact_in_runs(auth_headers, runs, artifact_name)
+        if result[0] is not None:
+            return result
+    return None, None, None
+
+
+def _find_ci_artifact(
     auth_headers: dict[str, str] | None,
     pr_number: int | None = None,
     run_id: int | None = None,
     branch: str | None = None,
+    artifact_name: str | None = None,
 ) -> tuple[str | None, str | None, str | None]:
-    """Find a cpp-algo CI artifact from a successful install.yml workflow run.
+    """Find a CI artifact from a successful install.yml workflow run.
 
-    - When *run_id* is specified, fetches that exact workflow run's artifacts.
-    - When *pr_number* is specified, searches for the latest successful
-      install.yml run for that pull request.
-    - Otherwise, searches the current checkout's branch. The protected ``v2``
-      branch is restricted to successful push runs; other branches first try
-      the current HEAD (PR/workflow-dispatch builds), then the latest run for
-      that branch.
+    *artifact_name* defaults to the cpp-algo artifact; passing another name
+    looks for that artifact instead (e.g. the CloudShell one).
+
+    *run_id* and *pr_number* are explicit requests. Otherwise the current
+    checkout is used: ``v2`` takes its newest push build, while any other
+    branch resolves its own build by HEAD commit, then branch name, then the
+    commit's PR, and only then falls back to ``v2`` with a warning.
 
     Returns (download_url, version_sha, digest) or (None, None, None).
     """
@@ -1087,7 +1355,7 @@ def _find_cpp_algo_in_ci(
         print(Console.info(t("inf_ci_artifact_no_token")))
         return None, None, None
 
-    artifact_name = f"cpp-algo-{OS_KEYWORD}-{ARCH_KEYWORD}"
+    artifact_name = artifact_name or cpp_algo_artifact_name()
 
     # --- run_id branch: fetch a specific workflow run directly ---
     if run_id is not None:
@@ -1206,43 +1474,27 @@ def _find_cpp_algo_in_ci(
 
             sha_runs = data.get("workflow_runs", [])
             if sha_runs:
-                result = _find_cpp_algo_artifact_in_runs(
+                result = _find_ci_artifact_in_runs(
                     auth_headers, sha_runs, artifact_name,
                 )
                 if result[0] is not None:
                     return result
 
-        # Phase 2: broader query + client-side PR number filter (fallback for
-        # force-pushed PRs where the CI ran on an older head SHA)
-        runs_url = (
-            f"https://api.github.com/repos/{MAAEND_REPO}/actions/workflows/"
-            f"install.yml/runs?event=pull_request&status=success&per_page=30"
-        )
-        try:
-            data = _github_api_get(runs_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
-                return None, None, None
-            else:
-                print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
-                return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
-            return None, None, None
-        except Exception as e:
-            print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
-            return None, None, None
-
-        all_runs = data.get("workflow_runs", [])
-        pr_runs = [
-            r for r in all_runs
-            if any(p.get("number") == pr_number
-                   for p in r.get("pull_requests", []))
-        ]
-        if pr_runs:
-            result = _find_cpp_algo_artifact_in_runs(
-                auth_headers, pr_runs, artifact_name,
+        # Covers force-pushed PRs, where CI ran against an older head SHA.
+        # Not filtering on ``run["pull_requests"]``: it stays empty when the PR
+        # head lives in a fork, and a push run may list an unrelated fork PR.
+        head_ref = pr_data.get("head", {}).get("ref", "")
+        if head_ref:
+            ref_query = urlencode({
+                "branch": head_ref,
+                "status": "success",
+                "per_page": "30",
+            }, quote_via=quote)
+            result = _search_ci_artifact_runs(
+                auth_headers,
+                f"https://api.github.com/repos/{MAAEND_REPO}/actions/workflows/"
+                f"install.yml/runs?{ref_query}",
+                artifact_name,
             )
             if result[0] is not None:
                 return result
@@ -1250,72 +1502,142 @@ def _find_cpp_algo_in_ci(
         print(Console.info(t("inf_ci_artifact_pr_no_runs", pr=pr_number)))
         return None, None, None
 
-    # --- default branch: use the checkout's branch, with v2 kept as the
-    # protected default when a detached checkout has no branch name. ---
+    # Detached checkouts normalize to v2.
     checkout_branch = branch if branch is not None else _current_git_branch()
     branch = checkout_branch or MAIN_BRANCH
     print(Console.info(t("inf_ci_artifact_search_branch", name=artifact_name, branch=branch)))
 
     def _search_runs(runs_url: str) -> tuple[str | None, str | None, str | None]:
-        try:
-            data = _github_api_get(runs_url, auth_headers)
-        except urllib.error.HTTPError as e:
-            if e.code in (403, 429):
-                print(Console.warn(t("wrn_ci_artifact_rate_limited", code=e.code)))
-            else:
-                print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
-            return None, None, None
-        except urllib.error.URLError as e:
-            print(Console.warn(t("wrn_ci_artifact_network_error", error=e.reason)))
-            return None, None, None
-        except Exception as e:
-            print(Console.warn(t("wrn_ci_artifact_list_runs_failed", error=e)))
-            return None, None, None
+        return _search_ci_artifact_runs(auth_headers, runs_url, artifact_name)
 
-        runs = data.get("workflow_runs", [])
-        if not runs:
-            return None, None, None
-        result = _find_cpp_algo_artifact_in_runs(auth_headers, runs, artifact_name)
+    # v2 is only push-triggered, and without the event filter forks that also
+    # happen to have a branch named ``v2`` would leak their PR runs in here.
+    if branch == MAIN_BRANCH:
+        tip = _remote_branch_tip(branch)
+        if tip:
+            walked = _search_ci_artifact_by_commit(
+                auth_headers, branch, tip, artifact_name,
+            )
+            if walked is not None:
+                if walked[0] is not None:
+                    return walked
+                print(Console.info(t("inf_ci_artifact_no_runs", branch=branch)))
+                print(Console.info(t("inf_ci_artifact_not_found")))
+                return None, None, None
+
+        # Only reached when the walk could not run (commit list unreadable, or
+        # a request failed): a stale listing is still better than giving up.
+        result = _search_runs(_install_yml_runs_url(
+            branch=branch, event="push", status="success", per_page="20",
+        ))
+        if result[0] is not None:
+            return result
+        print(Console.info(t("inf_ci_artifact_no_runs", branch=branch)))
+        print(Console.info(t("inf_ci_artifact_not_found")))
+        return None, None, None
+
+    # Any other branch: the local name is unreliable (``pr-4945`` for a branch
+    # that is really ``feat/android-agent-ci``), so the commit is tried first as
+    # the only rename-proof key, then the branch name, then the commit's PR.
+    head_sha = _current_git_head_sha()
+    if head_sha:
+        result = _search_runs(_install_yml_runs_url(
+            head_sha=head_sha, status="success", per_page="20",
+        ))
+        if result[0] is not None:
+            return result
+
+    result = _search_runs(_install_yml_runs_url(
+        branch=branch, status="success", per_page="20",
+    ))
+    if result[0] is not None:
         return result
 
-    # Only a normalized non-main branch may use the current HEAD as a precise
-    # match. Detached checkouts normalize to v2 and must stay on its push-only
-    # artifact path.
-    if branch != MAIN_BRANCH:
-        head_sha = _current_git_head_sha()
-        if head_sha:
-            head_query = urlencode({
-                "head_sha": head_sha,
-                "status": "success",
-                "per_page": "20",
-            })
-            result = _search_runs(
-                f"https://api.github.com/repos/{MAAEND_REPO}/actions/workflows/"
-                f"install.yml/runs?{head_query}"
-            )
+    # Force-pushed branches: CI only ever built a commit that is no longer the tip.
+    if head_sha:
+        for pull in _commit_pull_requests(auth_headers, head_sha):
+            pull_sha = (pull.get("head") or {}).get("sha", "")
+            if not pull_sha or pull_sha == head_sha:
+                continue
+            print(Console.info(t("inf_ci_artifact_search_pull",
+                                 pr=pull.get("number", "?"))))
+            result = _search_runs(_install_yml_runs_url(
+                event="pull_request", head_sha=pull_sha,
+                status="success", per_page="20",
+            ))
             if result[0] is not None:
                 return result
 
-    branch_query = {
-        "branch": branch,
-        "status": "success",
-        "per_page": "20",
-    }
-    # install.yml is only push-triggered on v2. Keep that invariant explicit;
-    # non-main branches are searched across PR/dispatch runs instead.
-    if branch == MAIN_BRANCH:
-        branch_query["event"] = "push"
-    runs_url = (
-        f"https://api.github.com/repos/{MAAEND_REPO}/actions/workflows/"
-        f"install.yml/runs?{urlencode(branch_query, quote_via=quote)}"
-    )
-    result = _search_runs(runs_url)
+    # Announce the downgrade: silently using v2's agent is how users get misled.
+    print(Console.warn(t("wrn_ci_artifact_branch_fallback", branch=branch, name=artifact_name)))
+    if artifact_name == cpp_algo_artifact_name():
+        print(Console.info(t("inf_ci_artifact_branch_fallback_hint")))
+    main_tip = _remote_branch_tip(MAIN_BRANCH)
+    if main_tip:
+        walked = _search_ci_artifact_by_commit(
+            auth_headers, MAIN_BRANCH, main_tip, artifact_name,
+        )
+        # Same rule as the v2 path above: once the commit list was read, a
+        # miss is final — the branch listing can be a wholly stale page.
+        if walked is not None:
+            if walked[0] is not None:
+                return walked
+            print(Console.info(t("inf_ci_artifact_no_runs", branch=branch)))
+            print(Console.info(t("inf_ci_artifact_not_found")))
+            return None, None, None
+    result = _search_runs(_install_yml_runs_url(
+        branch=MAIN_BRANCH, event="push", status="success", per_page="20",
+    ))
     if result[0] is not None:
         return result
 
     print(Console.info(t("inf_ci_artifact_no_runs", branch=branch)))
     print(Console.info(t("inf_ci_artifact_not_found")))
     return None, None, None
+
+
+def _download_ci_artifact(
+    download_url: str,
+    auth_headers: dict[str, str],
+    dest_path: Path,
+) -> bool:
+    """把 GitHub artifact 下载到 *dest_path*，返回是否下载成功。
+
+    GitHub 的 artifact 接口会 302 跳到 Azure Blob 存储，而 urllib 的默认处理器
+    在跨域重定向时会丢掉 Authorization 头（导致 401）。这里先用 http.client
+    （不自动跟随重定向）取到跳转地址，再从自带 SAS 签名、无需鉴权的存储地址下载。
+    """
+    storage_url: str | None = None
+    try:
+        parsed = urlparse(download_url)
+        conn = http.client.HTTPSConnection(parsed.hostname, timeout=TIMEOUT)
+        try:
+            path = parsed.path
+            if parsed.query:
+                path += "?" + parsed.query
+            request_headers = {"User-Agent": "MaaEnd-setup"}
+            request_headers.update(auth_headers)
+            conn.request("GET", path, headers=request_headers)
+            with conn.getresponse() as api_resp:
+                if 300 <= api_resp.status < 400:
+                    storage_url = api_resp.getheader("Location")
+                else:
+                    body = api_resp.read(512).decode("utf-8", errors="replace")
+                    print(Console.warn(
+                        t("wrn_ci_artifact_unexpected_status",
+                          status=api_resp.status,
+                          reason=api_resp.reason,
+                          body=body)
+                    ))
+        finally:
+            conn.close()
+    except Exception:
+        # 具体原因由调用方按“下载失败”统一提示，这里不重复打印。
+        return False
+
+    if storage_url is None:
+        return False
+    return download_file(storage_url, dest_path, resume=False)
 
 
 def install_cpp_algo(
@@ -1340,21 +1662,23 @@ def install_cpp_algo(
     # Try to grab just the cpp-algo binary from a recent successful workflow run.
     # Default: latest v2 push. Optionally: from a specific PR or run ID.
     auth_headers = _github_auth_headers()
-    ci_url, ci_version, ci_digest = _find_cpp_algo_in_ci(
+    local_versions = read_versions_file(install_root / VERSION_FILE_NAME)
+    local_digest = local_versions.get("cpp_algo_sha256")
+
+    explicit_selection = pr_number is not None or run_id is not None
+    ci_url, ci_version, ci_digest = _find_ci_artifact(
         auth_headers, pr_number=pr_number, run_id=run_id,
     )
 
     # When a specific PR/run was requested but no artifact was found, fall
     # back to the current checkout's branch before trying a release.
-    if ci_url is None and (pr_number is not None or run_id is not None):
+    if ci_url is None and explicit_selection:
         print(Console.warn(t("wrn_ci_artifact_pr_run_not_found_fallback")))
-        ci_url, ci_version, ci_digest = _find_cpp_algo_in_ci(auth_headers)
+        ci_url, ci_version, ci_digest = _find_ci_artifact(auth_headers)
 
     if ci_url:
         # Fast path: the remote artifact is byte-identical (same GitHub digest)
         # to the one we last downloaded — no need to re-download.
-        local_versions = read_versions_file(install_root / VERSION_FILE_NAME)
-        local_digest = local_versions.get("cpp_algo_sha256")
         if (
             update_mode
             and cpp_algo_installed
@@ -1380,51 +1704,12 @@ def install_cpp_algo(
             return True, local_version, False
 
         cache_dir = ensure_cache_dir()
-        ci_download_path = (
-            cache_dir / f"cpp-algo-{OS_KEYWORD}-{ARCH_KEYWORD}.zip"
+        ci_download_path = cache_dir / f"{cpp_algo_artifact_name()}.zip"
+        ci_downloaded = (
+            _download_ci_artifact(ci_url, auth_headers, ci_download_path)
+            if auth_headers is not None
+            else False
         )
-        ci_downloaded = False
-
-        if auth_headers is not None:
-            # GitHub artifact API returns a 302 redirect to Azure blob storage.
-            # urllib's default redirect handler strips Authorization on cross-origin
-            # redirects, causing a 401.  Resolve the redirect with http.client
-            # (which does not auto-follow redirects) and then download from the
-            # storage URL with auth headers intact.
-            storage_url: str | None = None
-            try:
-                parsed = urlparse(ci_url)
-                conn = http.client.HTTPSConnection(
-                    parsed.hostname, timeout=TIMEOUT,
-                )
-                try:
-                    path = parsed.path
-                    if parsed.query:
-                        path += "?" + parsed.query
-                    request_headers = {"User-Agent": "MaaEnd-setup"}
-                    request_headers.update(auth_headers)
-                    conn.request("GET", path, headers=request_headers)
-                    with conn.getresponse() as api_resp:
-                        if 300 <= api_resp.status < 400:
-                            storage_url = api_resp.getheader("Location")
-                        else:
-                            body = api_resp.read(512).decode("utf-8", errors="replace")
-                            print(Console.warn(
-                                t("wrn_ci_artifact_unexpected_status",
-                                  status=api_resp.status,
-                                  reason=api_resp.reason,
-                                  body=body)
-                            ))
-                finally:
-                    conn.close()
-
-                if storage_url is not None:
-                    # The storage URL is SAS-signed — no extra auth needed.
-                    ci_downloaded = download_file(
-                        storage_url, ci_download_path, resume=False,
-                    )
-            except Exception:
-                pass  # warning is printed by the elif below
 
         if ci_downloaded:
             with tempfile.TemporaryDirectory() as tmp_dir:
@@ -1570,6 +1855,125 @@ def install_cpp_algo(
             return False, local_version, False
 
 
+def find_cloud_shell_binary(search_root: Path) -> Path | None:
+    """在解压后的 artifact 里找 maaend-cloud.exe，优先本机架构目录下的那个。"""
+    candidates = [path for path in search_root.rglob(CLOUD_SHELL_DIST_NAME) if path.is_file()]
+    if not candidates:
+        return None
+
+    def _arch_rank(path: Path) -> int:
+        joined_path = "/".join(part.lower() for part in path.parts)
+        preferred_hints = set(ARCH_VARIANT_HINTS.get(ARCH_KEYWORD, ()))
+        all_hints = {hint for hints in ARCH_VARIANT_HINTS.values() for hint in hints}
+        if any(hint in joined_path for hint in preferred_hints):
+            return 0
+        if any(hint in joined_path for hint in (all_hints - preferred_hints)):
+            return 2
+        return 1
+
+    candidates.sort(key=lambda path: (_arch_rank(path), len(path.parts)))
+    return candidates[0]
+
+
+def copy_cloud_shell(src_binary: Path, install_root: Path) -> None:
+    """把 maaend-cloud.exe 及其同目录下的文件装进 install/cloud-shell/。
+
+    整个目录一起复制而不是只拷 exe：以后外壳若带出依赖 DLL 或数据文件，
+    这里不用跟着改。
+    """
+    target_dir = install_root / CLOUD_SHELL_DIR_NAME
+    target_dir.mkdir(parents=True, exist_ok=True)
+    for item in sorted(src_binary.parent.iterdir()):
+        if not item.is_file():
+            continue
+        target_path = target_dir / item.name
+        _replace_file_with_retry(item, target_path)
+        print(Console.ok(t("inf_updated_file", name=f"{CLOUD_SHELL_DIR_NAME}/{target_path.name}")))
+
+
+def install_cloud_shell(
+    install_root: Path,
+    skip_if_exist: bool = True,
+    update_mode: bool = False,
+    local_version: str | None = None,
+) -> tuple[bool, str | None, bool]:
+    """从 CI artifact 安装云游戏外壳 CloudShell（仅 Windows）。
+
+    外壳只在 install.yml 的 Windows 矩阵构建，并单独上传为 cloud-shell-win-<arch>，
+    这里只取那一个小 artifact，不从 Release 回退——外壳随整包发布，为了一个 exe
+    去下整个安装包不划算。取不到时只告警跳过：外壳只服务「云·终末地网页版」控制器，
+    缺它不影响其它任务，不该让整个 setup-workspace 失败。
+    """
+    if OS_KEYWORD != "win":
+        print(Console.info(t("inf_cloud_shell_windows_only")))
+        return True, local_version, False
+
+    real_install_root = install_root.resolve()
+    shell_path = real_install_root / CLOUD_SHELL_DIR_NAME / CLOUD_SHELL_DIST_NAME
+
+    if skip_if_exist and shell_path.exists():
+        print(Console.ok(t("inf_cloud_shell_installed_skip")))
+        return True, local_version, False
+
+    auth_headers = _github_auth_headers()
+    local_versions = read_versions_file(install_root / VERSION_FILE_NAME)
+    local_digest = local_versions.get("cloud_shell_sha256")
+
+    ci_url, ci_version, ci_digest = _find_ci_artifact(
+        auth_headers, artifact_name=cloud_shell_artifact_name(),
+    )
+    if not ci_url:
+        print(Console.warn(t("wrn_cloud_shell_no_artifact")))
+        return True, local_version, False
+
+    if (
+        update_mode
+        and shell_path.exists()
+        and ci_digest is not None
+        and local_digest
+        and ci_digest == local_digest
+    ):
+        print(Console.ok(t("inf_cloud_shell_digest_match", sha=ci_digest[:16])))
+        return True, local_version, False
+
+    ci_download_path = ensure_cache_dir() / f"{cloud_shell_artifact_name()}.zip"
+    if auth_headers is None or not _download_ci_artifact(
+        ci_url, auth_headers, ci_download_path,
+    ):
+        print(Console.warn(t("wrn_cloud_shell_download_failed")))
+        cleanup_cache_file(ci_download_path)
+        return True, local_version, False
+
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        extract_root = Path(tmp_dir) / "extracted"
+        extract_root.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.unpack_archive(str(ci_download_path), extract_root)
+            shell_src = find_cloud_shell_binary(extract_root)
+            if not shell_src:
+                print(Console.warn(t("wrn_cloud_shell_no_binary")))
+                cleanup_cache_file(ci_download_path)
+                return True, local_version, False
+            copy_cloud_shell(shell_src, real_install_root)
+        except PermissionError:
+            # 用户选择不重试，本轮就当没装；外壳是可选项，不中断 setup。
+            cleanup_cache_file(ci_download_path)
+            return True, local_version, False
+        except Exception as e:
+            print(Console.warn(t("wrn_ci_artifact_extract_failed", error=e)))
+            cleanup_cache_file(ci_download_path)
+            return True, local_version, False
+
+    cleanup_cache_file(ci_download_path)
+    version_to_write = ci_version or local_version
+    print(Console.ok(t("inf_cloud_shell_install_complete")))
+    _update_versions(install_root, {
+        "cloud_shell": version_to_write,
+        "cloud_shell_sha256": ci_digest,
+    })
+    return True, version_to_write, True
+
+
 def _is_cn_locale() -> bool:
     """检测当前系统语言是否为简体中文"""
     import locale as _locale
@@ -1662,6 +2066,14 @@ def main() -> None:
     if not cpp_algo_ok:
         print(Console.err(t("fatal_cpp_algo_failed")))
         sys.exit(1)
+
+    # 云游戏外壳可选：取不到 CI 产物只告警，不中断 setup
+    install_cloud_shell(
+        install_dir,
+        skip_if_exist=not args.update,
+        update_mode=args.update,
+        local_version=local_versions.get("cloud_shell"),
+    )
 
     print(Console.ok(t("header_setup_complete")))
     print(Console.info(t("inf_workspace_ready", mxu_path=install_dir / MXU_DIST_NAME)))

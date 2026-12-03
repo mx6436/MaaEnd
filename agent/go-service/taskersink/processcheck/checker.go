@@ -5,26 +5,31 @@ import (
 
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/i18n"
 	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/maafocus"
+	"github.com/MaaXYZ/MaaEnd/agent/go-service/pkg/pienv"
 	"github.com/MaaXYZ/maa-framework-go/v4"
 	"github.com/rs/zerolog/log"
 	"github.com/shirou/gopsutil/v4/process"
 )
 
 type blacklistEntry struct {
-	keyword     string
-	displayName string
+	keyword      string
+	displayName  string
+	recommendKey string // i18n suffix under tasker.process_warning
 }
 
 // Keywords matched against process names via exact (case-sensitive) equality.
+// Matches only warn (do not PostStop); session warns at most once.
 var blacklist = []blacklistEntry{
-	{"DNFAutoFire.exe", "DNFAutoFire.exe"}, // 会让alt按键事件失效
-	{"DAF连发工具.exe", "DAF连发工具.exe"},         // 会让alt按键事件失效
-	{"AltSnap.exe", "AltSnap.exe"},         // 会让alt按键事件失效
+	{"DNFAutoFire.exe", "DNFAutoFire.exe", "recommend_1"}, // 会让alt按键事件失效
+	{"DAF连发工具.exe", "DAF连发工具.exe", "recommend_1"},         // 会让alt按键事件失效
+	{"AltSnap.exe", "AltSnap.exe", "recommend_1"},         // 会让alt按键事件失效
+	{"AutoGLM.exe", "AutoGLM.exe", "recommend_autoglm"},   // 免按模式快捷键默认 Alt+Space，会让游戏内 Alt 无法释放鼠标
+	{"RTSS.exe", "RTSS.exe", "recommend_rtss"},            // MSI Afterburner / RivaTuner OSD 可能遮挡识别
 }
 
-// ProcessChecker detects blacklisted processes before task execution
+// ProcessChecker warns once per session about blacklisted processes.
 type ProcessChecker struct {
-	warned bool
+	blacklistWarned bool
 }
 
 // OnTaskerTask handles tasker task events
@@ -33,35 +38,68 @@ func (c *ProcessChecker) OnTaskerTask(tasker *maa.Tasker, event maa.EventStatus,
 		return
 	}
 
-	if c.warned {
+	if c.blacklistWarned {
+		return
+	}
+
+	// 控制器类别优先取 PI_CONTROLLER；缺失时用 tasker 的 controller 兜底，否则 PI 变量
+	// 被客户端省略时，Win32 上这项进程检查会被静默跳过。仅兜底时才取句柄。
+	var ctrl *maa.Controller
+	if pienv.ControllerKind() == pienv.ControllerKindUnknown && tasker != nil {
+		ctrl = tasker.GetController()
+	}
+	if pienv.ResolveControllerKind(ctrl) != pienv.ControllerKindWin32 {
 		return
 	}
 
 	log.Debug().
 		Uint64("task_id", detail.TaskID).
 		Str("entry", detail.Entry).
-		Msg("Checking for blacklisted processes before task execution")
+		Msg("Checking processes before task execution")
 
-	found := checkBlacklistedProcesses()
+	c.warnBlacklist(scanProcesses())
+}
+
+func (c *ProcessChecker) warnBlacklist(found []blacklistEntry) {
+	if c.blacklistWarned {
+		return
+	}
 	if len(found) == 0 {
 		log.Debug().Msg("Process check passed: no blacklisted processes found")
 		return
 	}
 
+	names := make([]string, 0, len(found))
+	recommendSeen := make(map[string]bool)
+	var recommendLines []string
+	for _, entry := range found {
+		names = append(names, entry.displayName)
+		key := entry.recommendKey
+		if key == "" {
+			key = "recommend_1"
+		}
+		if recommendSeen[key] {
+			continue
+		}
+		recommendSeen[key] = true
+		recommendLines = append(recommendLines, i18n.T("tasker.process_warning."+key))
+	}
+
 	log.Warn().
-		Strs("processes", found).
+		Strs("processes", names).
 		Msg("Blacklisted processes detected!")
 
-	names := strings.Join(found, ", ")
-
 	maafocus.PrintLargeContentTrimNewline(
-		i18n.RenderHTML("tasker.process_warning", map[string]any{"ProcessNames": names}),
+		i18n.RenderHTML("tasker.process_warning", map[string]any{
+			"ProcessNames":   strings.Join(names, ", "),
+			"RecommendLines": recommendLines,
+		}),
 	)
 
-	c.warned = true
+	c.blacklistWarned = true
 }
 
-func checkBlacklistedProcesses() []string {
+func scanProcesses() (found []blacklistEntry) {
 	procs, err := process.Processes()
 	if err != nil {
 		log.Warn().Err(err).Msg("Failed to enumerate processes")
@@ -69,8 +107,6 @@ func checkBlacklistedProcesses() []string {
 	}
 
 	seen := make(map[string]bool)
-	var found []string
-
 	for _, p := range procs {
 		name, err := p.Name()
 		if err != nil {
@@ -79,7 +115,7 @@ func checkBlacklistedProcesses() []string {
 		for _, entry := range blacklist {
 			if name == entry.keyword && !seen[entry.displayName] {
 				seen[entry.displayName] = true
-				found = append(found, entry.displayName)
+				found = append(found, entry)
 			}
 		}
 	}

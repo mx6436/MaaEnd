@@ -5,22 +5,20 @@
 相同。连上游戏即跑首轮, 会话随后常驻, 改完按 F3 就能重跑, 不必重连。
 """
 
-from __future__ import annotations
-
 import json
 import re
 import threading
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
-from agent_session import AgentSession, GO_SERVICE_EXE
+import key_listener
+from agent_session import GO_SERVICE_EXE, AgentSession
 from connection_models import RecordingSessionConfig
 from connectors import build_recording_connector
 from json_import import export_assert_location_node, export_path_nodes
-import key_listener
-from runtime import MaaRuntime
-
+from runtime import INSTALL_DIR, MaaRuntime
 
 StatusCallback = Callable[[str, str], None]
 PhaseCallback = Callable[[str, str], None]
@@ -90,6 +88,7 @@ class NavTestService:
         self._armed_path: list[Any] = []
         self._armed_kind = "route"
         self._armed_zip = False
+        self._armed_heading_source = "character"
         self._armed_account = ""
         self._tasker: Any = None
         self._resource: Any = None
@@ -99,7 +98,7 @@ class NavTestService:
         self._navigation_phase_reported = False
 
     _POSITION_RE = re.compile(
-        r"MapLocator \[status=0\].*?\[position\.zoneId=(.*?)\] "
+        r"MapLocator \[status=0\].*?\[position\.(?:zone_id|zoneId)=(.*?)\] "
         r"\[position\.x=([-+0-9.eE]+)\] \[position\.y=([-+0-9.eE]+)\].*?"
         r"\[position\.angle=([-+0-9.eE]+)\]"
     )
@@ -110,15 +109,7 @@ class NavTestService:
 
     @staticmethod
     def _position_log_path() -> Path:
-        return (
-            Path(__file__).resolve().parents[2]
-            / "install"
-            / "agent"
-            / "debug"
-            / "cpp-algo"
-            / "debug"
-            / "maafw.log"
-        )
+        return INSTALL_DIR / "debug" / "cpp-algo" / "debug" / "maafw.log"
 
     @staticmethod
     def _latest_zipline_account() -> str:
@@ -238,8 +229,10 @@ class NavTestService:
         *,
         exported: bool = False,
         zip_enabled: bool = False,
+        heading_source: str = "character",
         assert_target: dict | None = None,
         zipline_account_id: str = "",
+        map_zones: dict[str, str] | None = None,
     ) -> None:
         """装载待跑的东西: 有断言框就装框, 否则装线。F3 跑的就是这一份。
 
@@ -249,6 +242,8 @@ class NavTestService:
         滑索记录按游戏账号隔离, 勾了滑索就把页面选中的账号一并装上, 缺了它
         cpp 端认不出身份, 整条线退化成步行。
         """
+        if assert_target is None and heading_source not in ("character", "camera"):
+            raise ValueError("试跑朝向必须为 character 或 camera")
         if assert_target is not None:
             nodes = self._export_assert(assert_target)
             if nodes is None:
@@ -258,8 +253,8 @@ class NavTestService:
             nodes, kind = list(points), "route"
         else:
             try:
-                nodes = export_path_nodes(points)
-            except Exception as exc:  # noqa: BLE001
+                nodes = export_path_nodes(points, map_zones)
+            except Exception as exc:
                 self._on_status(f"路线导出失败, 未装载: {exc}", "#ef4444")
                 return
             kind = "route"
@@ -267,6 +262,7 @@ class NavTestService:
             self._armed_path = nodes
             self._armed_kind = kind
             self._armed_zip = bool(zip_enabled and kind == "route")
+            self._armed_heading_source = heading_source if kind == "route" else "character"
             self._armed_account = str(zipline_account_id or "")
         self._on_armed(len(nodes), kind)
 
@@ -275,7 +271,7 @@ class NavTestService:
         try:
             target = tuple(float(v) for v in (assert_target.get("target") or ()))
             node = export_assert_location_node(str(assert_target.get("zone_id") or ""), target)
-        except Exception as exc:  # noqa: BLE001
+        except Exception as exc:
             self._on_status(f"断言导出失败, 未装载: {exc}", "#ef4444")
             return None
         # 导出的是 {节点名: 节点体}, 跑的时候只要节点体。
@@ -297,7 +293,9 @@ class NavTestService:
                     points,
                     exported=bool(msg.get("exported")),
                     zip_enabled=bool(msg.get("zip")),
+                    heading_source=msg.get("heading_source", "character"),
                     zipline_account_id=str(msg.get("zipline_account_id") or ""),
+                    map_zones=msg.get("map_zones") or {},
                 )
             if kind == "run":
                 self.trigger_run()
@@ -432,6 +430,7 @@ class NavTestService:
             path = list(self._armed_path)
             kind = self._armed_kind
             zip_enabled = self._armed_zip
+            heading_source = self._armed_heading_source
             account_id = self._armed_account
         if not path:
             return
@@ -454,9 +453,7 @@ class NavTestService:
             self._on_phase("preparing", "正在准备路线试跑…")
             self._on_status("● 试跑中 —— 按 F4 立即终止", "#ef4444")
             node_name = NODE_NAME
-            custom_action_param: dict[str, Any] = {"path": path}
-            if zip_enabled:
-                custom_action_param["zip"] = True
+            custom_action_param: dict[str, Any] = {"path": path, "heading_source": heading_source, "zip": zip_enabled}
             override = {
                 node_name: {
                     "recognition": "DirectHit",

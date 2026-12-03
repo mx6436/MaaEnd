@@ -1,11 +1,10 @@
-from __future__ import annotations
-
+import ctypes
 import os
+import sys
 import uuid
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
-
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 INSTALL_DIR = PROJECT_ROOT / "install"
@@ -15,6 +14,20 @@ RESOURCE_DIR = PROJECT_ROOT / "assets" / "resource"
 MAP_IMAGE_DIR = RESOURCE_DIR / "image"
 RESOURCE_ADB_DIR = PROJECT_ROOT / "assets" / "resource_adb"
 RESOURCE_LINUX_DIR = PROJECT_ROOT / "assets" / "resource_linux"
+
+
+def map_image_file(relative: str) -> Path:
+    """assets/resource/image 下的一个文件。
+
+    越出该目录 (.. 穿越 / 符号链接逃逸) 抛 PermissionError, 文件不存在抛 FileNotFoundError。
+    """
+    root = MAP_IMAGE_DIR.resolve()
+    target = (root / relative).resolve()
+    if target != root and not target.is_relative_to(root):
+        raise PermissionError(relative)
+    if not target.is_file():
+        raise FileNotFoundError(relative)
+    return target
 
 
 def _resolve_cpp_agent_executable() -> Path:
@@ -104,6 +117,11 @@ def load_maa_runtime() -> MaaRuntime | None:
         from maa.toolkit import Toolkit
     except ImportError:
         Toolkit = None
+
+    # Linux 的控制单元通过 dlopen 加载。全局导出 Framework 的 RTTI, 避免
+    # libc++ 跨动态库 dynamic_cast 将支持相对移动的控制器误判为不支持。
+    if sys.platform == "linux" and (MAAFW_BIN_DIR / "libMaaFramework.so").exists():
+        ctypes.CDLL(str(MAAFW_BIN_DIR / "libMaaFramework.so"), mode=ctypes.RTLD_GLOBAL)
 
     return MaaRuntime(
         Library=Library,

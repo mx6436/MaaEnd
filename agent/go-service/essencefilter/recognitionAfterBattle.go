@@ -2,6 +2,7 @@ package essencefilter
 
 import (
 	"encoding/json"
+	"fmt"
 	"strings"
 
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
@@ -12,9 +13,9 @@ type essenceAfterBattleNthParams struct {
 	RecognitionNodeName string `json:"recognitionNodeName"`
 }
 
-// EssenceFilterAfterBattleNthRecognition 在战斗结算后按行序依次返回精英识别结果中的第 N 个框。
-// 该识别器会在运行状态中缓存全屏识别节点的结果（RowBoxes），通过递增 RowIndex 逐个吐出框；
-// 若缓存已消费完，则重新调用指定的 RecognitionNodeName 进行识别并刷新缓存。
+// EssenceFilterAfterBattleNthRecognition 在战斗结算后按行序依次返回全屏识别结果中的第 N 个框。
+// C++ 返回逐格分类结果，保留奖励网格的行列顺序。
+// 框缓存在 RowBoxes 中，通过递增 RowIndex 逐个吐出；每批只在首格采样，按卡片中心点击。
 type EssenceFilterAfterBattleNthRecognition struct{}
 
 var _ maa.CustomRecognitionRunner = &EssenceFilterAfterBattleNthRecognition{}
@@ -42,28 +43,24 @@ func (r *EssenceFilterAfterBattleNthRecognition) Run(ctx *maa.Context, arg *maa.
 		return nil, false
 	}
 
-	if st.RowIndex < len(st.RowBoxes) {
-		box := st.RowBoxes[st.RowIndex]
-		st.RowIndex++
-		return &maa.CustomRecognitionResult{
-			Box:    maa.Rect{box[0], box[1], box[2], box[3]},
-			Detail: "",
-		}, true
-	}
-
-	detail, err := ctx.RunRecognition(params.RecognitionNodeName, arg.Img, nil)
-	if err != nil || detail == nil || !detail.Hit || detail.Results == nil || detail.Results.Filtered == nil {
-		return nil, false
-	}
-
-	st.RowBoxes = nil
-	for _, res := range detail.Results.Filtered {
-		tm, ok := res.AsTemplateMatch()
-		if !ok {
-			continue
+	if st.RowBoxes == nil {
+		detail, err := ctx.RunRecognition(params.RecognitionNodeName, arg.Img, nil)
+		if err != nil || detail == nil || !detail.Hit || detail.Results == nil || detail.Results.Best == nil {
+			return nil, false
 		}
-		b := tm.Box
-		st.RowBoxes = append(st.RowBoxes, [4]int{b.X(), b.Y(), b.Width(), b.Height()})
+
+		custom, ok := detail.Results.Best.AsCustom()
+		if !ok || custom == nil || st.Loot == nil {
+			return nil, false
+		}
+		boxes, qualities, err := parseRewardGrid(custom.Detail)
+		if err != nil {
+			log.Warn().Err(err).Msg("reward grid is incomplete")
+			return nil, false
+		}
+		st.RowBoxes = boxes
+		st.Loot.qualities = qualities
+		st.Loot.gridVerified = true
 	}
 
 	if st.RowIndex >= len(st.RowBoxes) {
@@ -73,7 +70,47 @@ func (r *EssenceFilterAfterBattleNthRecognition) Run(ctx *maa.Context, arg *maa.
 	box := st.RowBoxes[st.RowIndex]
 	st.RowIndex++
 	return &maa.CustomRecognitionResult{
-		Box:    maa.Rect{box[0], box[1], box[2], box[3]},
+		Box:    maa.Rect{box[0] + box[2]/2, box[1] + box[3]/2, 1, 1},
 		Detail: "",
 	}, true
+}
+
+// Every occupied cell needs positive evidence, including ordinary rewards.
+func parseRewardGrid(raw string) ([][4]int, []string, error) {
+	var grid struct {
+		Complete bool `json:"complete"`
+		Cells    []struct {
+			Box     [4]int `json:"box"`
+			Quality string `json:"quality"`
+		} `json:"cells"`
+	}
+	if err := json.Unmarshal([]byte(raw), &grid); err != nil {
+		return nil, nil, err
+	}
+	if !grid.Complete || len(grid.Cells) == 0 {
+		return nil, nil, fmt.Errorf("unresolved reward grid")
+	}
+	var boxes [][4]int
+	var qualities []string
+	seen := make(map[[4]int]bool)
+	for _, cell := range grid.Cells {
+		if cell.Box[0] < 0 || cell.Box[1] < 0 || cell.Box[2] <= 0 || cell.Box[3] <= 0 || seen[cell.Box] {
+			return nil, nil, fmt.Errorf("invalid or duplicate reward cell")
+		}
+		for box := range seen {
+			if cell.Box[0] < box[0]+box[2] && box[0] < cell.Box[0]+cell.Box[2] && cell.Box[1] < box[1]+box[3] && box[1] < cell.Box[1]+cell.Box[3] {
+				return nil, nil, fmt.Errorf("overlapping reward cells")
+			}
+		}
+		seen[cell.Box] = true
+		switch cell.Quality {
+		case gold, purple:
+			boxes = append(boxes, cell.Box)
+			qualities = append(qualities, cell.Quality)
+		case "other":
+		default:
+			return nil, nil, fmt.Errorf("unknown reward cell")
+		}
+	}
+	return boxes, qualities, nil
 }

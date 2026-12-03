@@ -61,7 +61,7 @@ async function errorMessage(res) {
  * @param {string} url
  * @returns {Promise<any>}
  */
-async function getJson(url) {
+export async function getJson(url) {
   let res;
   try {
     res = await fetch(url, {headers: {Accept: "application/json"}});
@@ -79,7 +79,7 @@ async function getJson(url) {
  * @param {string} [method='POST']
  * @returns {Promise<any>}
  */
-async function sendJson(url, body, method = "POST") {
+export async function sendJson(url, body, method = "POST") {
   let res;
   try {
     res = await fetch(url, {
@@ -300,10 +300,11 @@ export function loadProjectNode(kind, resourcePath, nodeName) {
  *   - `{ok:true, kind:'assert', zone_id, target, condition_count}`
  *   - `{ok:false, error}` (verbatim Chinese message)
  * @param {string} text raw file contents
+ * @param {?Object<string, string>} mapZones zone name → base zone name of its map
  * @returns {Promise<Object>}
  */
-export function importAnalyze(text) {
-  return sendJson("/api/import/analyze", {text});
+export function importAnalyze(text, mapZones) {
+  return sendJson("/api/import/analyze", {text, map_zones: mapZones || {}});
 }
 
 /**
@@ -311,20 +312,26 @@ export function importAnalyze(text) {
  * tk `confirm()` + the post-dialog normalize tail).
  * @param {Array<Object>} rawPoints the `raw_points` from {@link importAnalyze}
  * @param {Array<{start:number, end:number, zone:string}>} zoneAssignments per-segment zone
+ * @param {?Object<string, string>} mapZones zone name → base zone name of its map
  * @returns {Promise<{ok:boolean, points?:Array<Object>, error?:string}>}
  */
-export function importFinalize(rawPoints, zoneAssignments) {
-  return sendJson("/api/import/finalize", {raw_points: rawPoints, zone_assignments: zoneAssignments});
+export function importFinalize(rawPoints, zoneAssignments, mapZones) {
+  return sendJson("/api/import/finalize", {
+    raw_points: rawPoints,
+    zone_assignments: zoneAssignments,
+    map_zones: mapZones || {},
+  });
 }
 
 /**
  * Export points to `path` nodes + a byte-parity JSON string (backend uses the same
  * `json.dumps(..., indent=4, ensure_ascii=False)` as the tk tool).
  * @param {Array<Object>} points
+ * @param {?Object<string, string>} mapZones zone name → base zone name of its map
  * @returns {Promise<{nodes:Array<any>, text:string}>}
  */
-export function exportPath(points) {
-  return sendJson("/api/export/path", {points});
+export function exportPath(points, mapZones) {
+  return sendJson("/api/export/path", {points, map_zones: mapZones || {}});
 }
 
 /**
@@ -517,7 +524,7 @@ export class NavTestSocket extends SessionSocket {
   /**
    * Open the session and walk `route` as soon as the game is connected.
    * @param {Object} sessionConfig `{kind:'win32'|'adb'|..., win32?, adb?}`
-   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, assert_target: ?Object}} route see {@link NavTestSocket#arm}
+   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, heading_source?: string, assert_target: ?Object}} route see {@link NavTestSocket#arm}
    * @returns {void}
    */
   start(sessionConfig, route) {
@@ -530,7 +537,7 @@ export class NavTestSocket extends SessionSocket {
    * `{zone_id, target:[x,y,w,h]}` runs the assert rect instead and wins over `path`.
    * `zipline_account_id` travels with `zip` so the runtime can match account-scoped
    * zipline records; without it the whole route degrades to walking.
-   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, assert_target: ?Object}} route
+   * @param {{path: Array, exported: boolean, zip?: boolean, zipline_account_id?: string, heading_source?: string, map_zones?: Object<string, string>, assert_target: ?Object}} route
    * @returns {void}
    */
   arm(route) {
@@ -542,13 +549,15 @@ export class NavTestSocket extends SessionSocket {
     this._send({type: "run", ...this._route(route)});
   }
 
-  /** @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, assert_target: ?Object}} */
+  /** @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source: string, map_zones: Object<string, string>, assert_target: ?Object}} */
   _route(route) {
     return {
       path: (route && route.path) || [],
       exported: !!(route && route.exported),
       zip: !!(route && route.zip),
       zipline_account_id: (route && route.zipline_account_id) || "",
+      heading_source: (route && route.heading_source) || "character",
+      map_zones: (route && route.map_zones) || {},
       assert_target: (route && route.assert_target) || null,
     };
   }

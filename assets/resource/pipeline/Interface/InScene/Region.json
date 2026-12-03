@@ -108,7 +108,6 @@
                 ],
                 //避免将“首墩内部”视为首墩地图
                 "expected": [
-                    // @i18n-skip
                     "^.*首墩\\s*$",
                     "(?i)^.*Marker\\s*Stone\\s*$",
                     "^.*首礎\\s*$"
@@ -225,6 +224,52 @@
             }
         ]
     },
+    "InMapWulingSisPainting": {
+        "desc": "在武陵-祀的画地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "祀的画",
+                    "祀的畫",
+                    "Si's Painting",
+                    "スーの絵",
+                    "사의 그림"
+                ]
+            }
+        ]
+    },
+    "InMapWulingOldDam": {
+        "desc": "在武陵-旧水坝地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "旧水坝",
+                    "舊水壩",
+                    "Old Dam",
+                    "廃ダム",
+                    "옛 댐"
+                ]
+            }
+        ]
+    },
     "InMapDijiang": {
         "desc": "在帝江号地图界面",
         "recognition": "And",
@@ -239,7 +284,7 @@
                     220
                 ],
                 "expected": [
-                    "[Oo].?[Mm].?[Vv]"
+                    "[Oo0].?[Mm].?[Vv]"
                 ]
             }
         ]
@@ -263,6 +308,51 @@
                     "中枢エリア",
                     "The Hub",
                     "거점 지역"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVValleyPass": {
+        "desc": "在四号谷地-谷地通道地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "谷地通道",
+                    "(?i)Valley\\s*Pass",
+                    "谷地通路",
+                    "협곡길"
+                ]
+            }
+        ]
+    },
+    "InMapValleyIVAburreyQuarry": {
+        "desc": "在四号谷地-阿伯莉采石场地图界面",
+        "recognition": "And",
+        "all_of": [
+            "InMapAny",
+            {
+                "recognition": "OCR",
+                "roi": [
+                    0,
+                    0,
+                    250,
+                    60
+                ],
+                "expected": [
+                    "阿伯莉采石场",
+                    "阿伯莉採石場",
+                    "(?i)Aburrey\\s*Quarry",
+                    "アブリー採石場",
+                    "아부레이 채석장"
                 ]
             }
         ]
@@ -395,10 +485,10 @@
         "desc": "检查菜单列表界面 权限等阶 探索等级 文字",
         "recognition": "OCR",
         "roi": [
-            0,
-            -300,
-            500,
-            300
+            220,
+            460,
+            280,
+            220
         ],
         "expected": [
             "权限等阶",
@@ -416,8 +506,33 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckMenuListColor": {
-        "desc": "检查菜单列表界面左上角颜色",
+    "CheckMenuListIndustryText": {
+        "desc": "检查菜单列表界面 工业计划 工业简报 文字",
+        "recognition": "OCR",
+        "roi": [
+            480,
+            480,
+            420,
+            200
+        ],
+        "expected": [
+            "工业计划",
+            "工業計劃",
+            "AIC Plan",
+            "工業計画",
+            "공업 계획",
+            "工业简报",
+            "工業簡報",
+            "AIC Report",
+            "レポート",
+            "공업 보고서"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "CheckMenuListExitButtonColor": {
+        "desc": "检查菜单列表界面左下角退出登陆按钮",
         "recognition": "ColorMatch",
         "roi": [
             0,
@@ -444,9 +559,15 @@
         "desc": "在菜单列表界面",
         "recognition": "And",
         "all_of": [
-            "CheckMenuListText",
-            "CheckMenuListText2",
-            "CheckMenuListColor"
+            {
+                "recognition": "Or",
+                "any_of": [
+                    "CheckMenuListText",
+                    "CheckMenuListText2",
+                    "CheckMenuListIndustryText"
+                ]
+            },
+            "CheckMenuListExitButtonColor"
         ]
     },
     "InNoticeRewards": {
@@ -632,11 +753,31 @@
         "post_delay": 0,
         "rate_limit": 0
     },
+    "InRegionalDevelopmentWulingExclusionZoneRebuilding": {
+        "desc": "在武陵重建禁区界面",
+        "recognition": "OCR",
+        "roi": [
+            0,
+            0,
+            420,
+            60
+        ],
+        "expected": [
+            "重建禁区",
+            "重建禁區",
+            "(?i)Exclusion\\s*Zone\\s*Rebuilding",
+            "封鎖区域再建"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
     "InLocalDepotNode": {
         "desc": "在本地仓储节点界面",
         "recognition": "And",
         "all_of": [
-            "CheckLocalDepotNodeText"
+            "CheckLocalDepotNodeText",
+            "CheckNodeOverviewText"
         ],
         "pre_wait_freezes": {
             "time": 80,

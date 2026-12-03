@@ -15,7 +15,7 @@
                 "AutoDeliveryRecognizeDepot",
                 "InMenuMission",
                 "AutoDeliverySelectDeliveryMission",
-                "AutoDeliveryCheckDeliveryMissionSelected"
+                "AutoDeliveryCheckDeliveryMissionSelectedText"
             ]
         },
         {
@@ -26,7 +26,7 @@
                 "AutoDeliveryRecognizeDepot",
                 "InMenuMission",
                 "AutoDeliverySelectDeliveryMission",
-                "AutoDeliveryCheckDeliveryMissionSelected"
+                "AutoDeliveryCheckDeliveryMissionSelectedText"
             ]
         },
         {
@@ -45,14 +45,19 @@
             "name": "资源回收站可交货",
             "image": "送货任务_大世界_资源回收站_可交货.png",
             "hits": [
-                "AutoDeliveryCheckSubmitGoodsButton"
+                "AutoDeliveryCheckSubmitGoodsButton",
+                "AutoDeliveryCheckSubmitGoodsTarget",
+                "AutoDeliverySubmitGoodsInteractScan",
+                "AutoDeliverySubmitGoodsInteractText"
             ]
         },
         {
             "name": "NPC可交货",
             "image": "送货任务_大世界_NPC可交货.png",
             "hits": [
-                "AutoDeliveryCheckSubmitGoodsButton"
+                "AutoDeliveryCheckSubmitGoodsButton",
+                "AutoDeliveryCheckSubmitGoodsTarget",
+                "AutoDeliverySubmitGoodsInteractScan"
             ]
         }
     ]

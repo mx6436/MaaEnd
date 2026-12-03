@@ -4,7 +4,7 @@
         "enabled": true,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -53,6 +53,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -76,7 +82,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -125,6 +131,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -147,7 +159,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -196,6 +208,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -217,7 +235,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -266,6 +284,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -286,7 +310,7 @@
         "enabled": true,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -335,6 +359,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -358,7 +388,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -407,6 +437,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -429,7 +465,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -478,6 +514,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -499,7 +541,7 @@
         "enabled": false,
         "pre_delay": 0,
         "action": "Custom",
-        "custom_action": "PipelineOverrideAction",
+        "custom_action": "PipelineOverride",
         "custom_action_param": {
             "patch": {
                 "DeliveryJobsItemListAtTop": {
@@ -548,6 +590,12 @@
         "pre_wait_freezes": 80,
         "pre_delay": 0,
         "action": "Click",
+        "target_offset": [
+            16,
+            16,
+            -32,
+            -32
+        ],
         "post_delay": 0,
         "rate_limit": 0,
         "next": [

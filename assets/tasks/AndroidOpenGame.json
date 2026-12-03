@@ -5,17 +5,18 @@
             "label": "$task.AndroidOpenGame.label",
             "entry": "OpenGame",
             "description": "$task.AndroidOpenGame.description",
+            "group": [
+                "game_launch"
+            ],
             "controller": [
                 "ADB",
-                "CloudADB",
-                "PlayCover"
-            ],
-            "group": [
-                "other_menu"
+                "CloudADB"
             ],
             "option": [
                 "ClientVersion",
-                "ClientVersionCloudLocked"
+                "ClientVersionCloudLocked",
+                "CloudEndfieldAllowMobileData",
+                "EnterGameRecognitionMaxHit"
             ]
         }
     ],
@@ -27,7 +28,6 @@
                 "PlayCover"
             ],
             "label": "$option.ClientVersion.label",
-            "default_case": "CN",
             "cases": [
                 {
                     "name": "CN",
@@ -103,7 +103,7 @@
                             "action": {
                                 "type": "StartApp",
                                 "param": {
-                                    "package": "com.hypergryph.endfield.vn/com.u8.sdk.U8UnityContext"
+                                    "package": "com.gryphline.endfield.gp.vn/com.u8.sdk.U8UnityContext"
                                 }
                             }
                         },
@@ -111,13 +111,14 @@
                             "action": {
                                 "type": "StopApp",
                                 "param": {
-                                    "package": "com.hypergryph.endfield.vn"
+                                    "package": "com.gryphline.endfield.gp.vn"
                                 }
                             }
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "CN"
         },
         "ClientVersionCloudLocked": {
             "type": "select",
@@ -126,7 +127,6 @@
             ],
             "label": "$option.ClientVersionCloudLocked.label",
             "description": "$option.ClientVersionCloudLocked.description",
-            "default_case": "Cloud",
             "cases": [
                 {
                     "name": "Cloud",
@@ -150,7 +150,63 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Cloud"
+        },
+        "CloudEndfieldAllowMobileData": {
+            // 默认关闭：移动网络下识别到「流量消耗提示」直接判失败，避免误耗流量；开启后才点「继续游戏」
+            "type": "switch",
+            "controller": [
+                "CloudADB"
+            ],
+            "label": "$option.CloudEndfieldAllowMobileData.label",
+            "description": "$option.CloudEndfieldAllowMobileData.description",
+            "cases": [
+                {
+                    "name": "Yes",
+                    "pipeline_override": {
+                        "CloudEndfieldTrafficTip": {
+                            "action": {
+                                "type": "Click"
+                            }
+                        }
+                    }
+                },
+                {
+                    "name": "No",
+                    "pipeline_override": {
+                        "CloudEndfieldTrafficTip": {
+                            // 利用FalseAction结束任务并抛出任务失败
+                            "action": {
+                                "type": "Custom",
+                                "param": {
+                                    "custom_action": "FalseAction"
+                                }
+                            }
+                        }
+                    }
+                }
+            ],
+            "default_case": "No"
+        },
+        "EnterGameRecognitionMaxHit": {
+            "type": "input",
+            "label": "$option.EnterGameRecognitionMaxHit.label",
+            "inputs": [
+                {
+                    "name": "HitLimit",
+                    "label": "$option.EnterGameRecognitionMaxHit.input.label",
+                    "default": "60",
+                    "pipeline_type": "int",
+                    "verify": "^[1-9]\\d*$",
+                    "pattern_msg": "$option.EnterGameRecognitionMaxHit.input.error"
+                }
+            ],
+            "pipeline_override": {
+                "EnterGameRecognition": {
+                    "max_hit": "{HitLimit}"
+                }
+            }
         }
     }
 }

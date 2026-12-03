@@ -8,8 +8,8 @@ const INTERFACE_LOCALES = [
     "ko_kr",
 ];
 
-const deliveryJobsData = readJsonc(new URL("../data/delivery_jobs.json", import.meta.url));
-const deliveryDestinationsData = readJsonc(new URL("../data/delivery_destinations.json", import.meta.url));
+const deliveryJobsData = readJsonc(new URL("../../zmdmap/data/delivery_jobs.json", import.meta.url));
+const deliveryDestinationsData = readJsonc(new URL("../../zmdmap/data/delivery_destinations.json", import.meta.url));
 const iconRecognitionItems = readJsonc(
     new URL("../../../assets/data/IconRecognition/recognition_items.json", import.meta.url),
 );
@@ -34,6 +34,7 @@ function escapeRegex(text) {
     return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
 
+// 英文展开成忽略大小写的宽松正则，词间空白用 \s* 匹配，容忍 OCR 的空格差异。
 function toFlexibleEnglishRegex(text) {
     return `(?i)${escapeRegex(text.trim()).replace(/\s+/g, "\\s*")}`;
 }
@@ -58,6 +59,21 @@ function buildLocalizedExpected(names, label) {
 function validateData() {
     assertRecord(deliveryJobsData.regions, "delivery_jobs.json regions");
     assertRecord(deliveryJobsData.depots, "delivery_jobs.json depots");
+    if (Object.keys(deliveryJobsData.depots).length === 0) {
+        throw new Error("[DeliveryJobs] delivery_jobs.json 没有仓储节点");
+    }
+    for (const [
+        gameId,
+        value,
+    ] of Object.entries(deliveryJobsData.depots)) {
+        const depot = assertRecord(value, `仓储节点 ${gameId}`);
+        if (!Number.isSafeInteger(depot.max_base_quote) || depot.max_base_quote <= 0) {
+            throw new Error(
+                `[DeliveryJobs] 仓储节点 ${gameId} 缺少有效的 max_base_quote（需要正整数）；` +
+                    "请更新 zmdmap 数据，或运行 uv run zmdmap generate --only delivery_jobs。",
+            );
+        }
+    }
     assertRecord(deliveryJobsData.items, "delivery_jobs.json items");
     assertRecord(deliveryDestinationsData, "delivery_destinations.json");
     if (!Array.isArray(deliveryDestinationsData.destinations)) {
@@ -176,6 +192,7 @@ function buildDepot(regionGameId, regionId, depotGameId) {
     return {
         Id: id,
         GameId: depotGameId,
+        MaxBaseQuote: depot.max_base_quote,
         Name: depot.names.zh_cn,
         Names: depot.names,
         Expected: buildLocalizedExpected(depot.names, `仓储节点 ${depotGameId}`),

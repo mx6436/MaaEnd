@@ -12,32 +12,25 @@
         }
     },
     "GotoTriggerPointMaybeTeleport_WLTestArea": {
-        "desc": "判断是否需要传送到最近锚点",
-        "recognition": {
-            "type": "Or",
+        "desc": "强制传送到最近锚点后前往激发点",
+        "max_hit": 3, // 连续传送重走的上限，计数在 AutoEssenceDispatcher 清零
+        "action": {
+            "type": "Custom",
             "param": {
-                "any_of": [
-                    "__GotoTriggerPointNearAnchor_WLTestArea",
-                    "__GotoTriggerPointNearTrigger_WLTestArea"
-                ]
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterWorldWulingTestAreaTestingZone"
+                    ]
+                }
             }
         },
-        "inverse": true,
         "next": [
-            "[JumpBack]__GotoTriggerPointTeleportOnce_WLTestArea",
             "GotoTriggerPointMove_WLTestArea"
         ],
         "focus": {
             "Node.Action.Starting": "✈️准备传送到最近锚点"
         }
-    },
-    "__GotoTriggerPointTeleportOnce_WLTestArea": {
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "SceneEnterWorldWulingTestArea2"
-        ]
     },
     "GotoTriggerPointMove_WLTestArea": {
         "action": {
@@ -48,33 +41,12 @@
                     "enable_bootstrap_navmesh": false,
                     "path": [
                         {
-                            "action": "ZONE",
-                            "zone_id": "Wuling_L5_322"
-                        },
-                        {
-                            "action": "RUN",
-                            "target": [
-                                225.66,
-                                94.04
-                            ],
-                            "target_tier": "Wuling_L5_322"
-                        },
-                        {
-                            "action": "RUN",
-                            "target": [
-                                119.26,
-                                95.21
-                            ],
-                            "target_tier": "Wuling_L5_321"
-                        },
-                        {
-                            "action": "RUN",
+                            "action": "NAVMESH",
                             "target": [
                                 86.12,
                                 95.53
                             ],
-                            "target_tier": "Wuling_L5_321",
-                            "strict_arrival": true
+                            "target_tier": "Wuling_L5_321"
                         }
                     ]
                 }
@@ -82,6 +54,9 @@
         },
         "next": [
             "GotoTriggerPointMoveExact_WLTestArea"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点附近",
@@ -102,16 +77,21 @@
                     "path": [
                         {
                             "action": "ZONE",
-                            "zone_id": "Wuling_L5_321"
+                            "zone_id": "Wuling_Base"
                         },
                         {
-                            "action": "RUN",
+                            "action": "INTERACT",
                             "target": [
                                 78.86,
                                 95.64
                             ],
                             "target_tier": "Wuling_L5_321",
-                            "strict_arrival": true
+                            "strict_arrival": true,
+                            "interact_text": {
+                                "node": "__AutoEssenceRecoApproachInteractText"
+                            },
+                            "interact_scan": "__AutoEssenceRecoApproachInteractScan",
+                            "interact_rec": true
                         }
                     ]
                 }
@@ -119,7 +99,10 @@
         },
         "post_delay": 1500,
         "next": [
-            "AutoEssenceInteract"
+            "AutoEssenceDispatcher"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点",

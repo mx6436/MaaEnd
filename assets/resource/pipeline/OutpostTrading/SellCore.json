@@ -17,7 +17,7 @@
             "[Anchor]OutpostTradingBeforeSellOperatorTarget"
         ]
     },
-    "OutpostTradingOutpostProsperityAvailable": {
+    "OutpostTradingCheckOutpostProsperityIcon": {
         "desc": "识别交易可获得的据点发展值图标",
         "recognition": "TemplateMatch",
         "roi": [
@@ -49,7 +49,7 @@
         ]
     },
     "OutpostTradingAtSell": {
-        "desc": "货品已换好，检查货物库存并尝试售卖",
+        "desc": "货品已换好或沿用，先查调度券再尝试售卖；不判剩余库存，库存本来就少的货品也先成交一次",
         "recognition": "And",
         "all_of": [
             "OutpostTradingInOutpost"
@@ -59,93 +59,52 @@
         "rate_limit": 0,
         "next": [
             "[Anchor]OutpostTradingZeroMoneyHandler",
-            "OutpostTradingZeroProductAfterChangeStillEmpty",
             "OutpostTradingNeedSelectGoodsTryChangeGoods",
             "[Anchor]OutpostTradingBetterSliding"
         ]
     },
-    "OutpostTradingZeroProductColorMatch": {
-        "desc": "识别红色文字判断是否有货",
-        "recognition": "ColorMatch",
-        "roi": [
-            1083,
-            327,
-            109,
-            24
-        ],
-        "method": 40,
-        "lower": [
-            0,
-            30,
-            80
-        ],
-        "upper": [
-            5,
-            150,
-            200
-        ],
-        "count": 10,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
-    "OutpostTradingWhiteTextPosition": {
-        "desc": "识别白色文字位置，判断是否有货",
-        "recognition": "ColorMatch",
-        "roi": [
-            1083,
-            327,
-            109,
-            24
-        ],
-        "method": 4,
-        "lower": [
-            190,
-            190,
-            190
-        ],
-        "upper": [
-            255,
-            255,
-            255
-        ],
-        "count": 10,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
-    "OutpostTradingZeroProduct": {
-        "desc": "货物数量不足",
-        "recognition": "Or",
-        "any_of": [
-            "OutpostTradingZeroProductColorMatch",
-            {
-                "recognition": "And",
-                "all_of": [
-                    "OutpostTradingWhiteTextPosition",
-                    {
-                        "recognition": "OCR",
-                        "roi": "OutpostTradingWhiteTextPosition",
-                        // 售卖后据点可能立即生产少量同类货品，1～3 位白色库存故意作为本轮停止信号，
-                        // 避免刚生产的货品被售卖循环重复处理；这也意味着切换后仅剩 1～999 件时会跳过本轮。
-                        "expected": [
-                            // @i18n-skip
-                            "^[0-9]{1,3}$"
-                        ],
-                        "only_rec": true
-                    }
-                ]
-            }
-        ],
-        "pre_delay": 0,
-        "post_delay": 0,
-        "rate_limit": 0
-    },
-    "OutpostTradingZeroProductAfterChangeStillEmpty": {
-        "desc": "换货后货物仍不足，继续选择下一个优先物品",
+    "OutpostTradingAtSellAfterTrade": {
+        // 只在本据点该货品刚成交过（SellCheck 之后）进入：此时剩的库存是交易后的残留，0～999 才视为不足。
+        "desc": "刚成交过的货品，回到售卖界面复查剩余库存：0～999 判为不足，否则按保留规则继续售卖",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingZeroProduct"
+            "OutpostTradingInOutpost"
+        ],
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "[Anchor]OutpostTradingZeroMoneyHandler",
+            "OutpostTradingLowStockAfterTrade",
+            "OutpostTradingNeedSelectGoodsTryChangeGoods",
+            "[Anchor]OutpostTradingBetterSliding"
+        ]
+    },
+    "OutpostTradingCheckLowStockText": {
+        "desc": "刚成交货品的剩余库存不足（库存 0～999 视为不足）",
+        "recognition": "OCR",
+        "roi": [
+            1083,
+            327,
+            109,
+            24
+        ],
+        // 只在 OutpostTradingAtSellAfterTrade（成交后复查）里生效：售卖后据点可能立即生产少量同类货品，
+        // 少量库存故意作为停止信号，避免同一货品被售卖循环反复处理。
+        // 首次选中或沿用的货品走 OutpostTradingAtSell，不查这里，库存再少也先成交一次。
+        "expected": [
+            "^[0-9]{1,3}$"
+        ],
+        "only_rec": true,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
+    },
+    "OutpostTradingLowStockAfterTrade": {
+        "desc": "成交后剩余库存仍不足，标记当前货品缺货并继续选择下一个优先物品",
+        "recognition": "And",
+        "all_of": [
+            "OutpostTradingCheckLowStockText"
         ],
         "pre_delay": 0,
         "post_delay": 0,
@@ -191,7 +150,6 @@
         ],
         // 完整文案：当前据点调度券储量不足 / 目前據點調度券存量不足 / Insufficient stock bills in current outpost / 拠点取引券が不足しています / 거점 관리권 보유량 부족
         "expected": [
-            // @i18n-skip
             "当前据点调度券储量不足",
             "目前據點調度券存量不足",
             "Insufficient stock bills in current outpost",
@@ -239,7 +197,13 @@
             "거래"
         ],
         "pre_delay": 0,
-        "action": "Click",
+        "action": "Custom",
+        "custom_action": "RepeatUntilNotFoundAction",
+        "custom_action_param": {
+            "action": "Click",
+            "wait_node": "OutpostTradingSell",
+            "repeat_count": 3
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -297,7 +261,7 @@
             "Node.Recognition.Succeeded": "$task.OutpostTrading.aid_quota_exceeded"
         }
     },
-    "OutpostTradingCheckHeader": {
+    "OutpostTradingCheckResultHeader": {
         "desc": "交易完成后的获得物品界面页头",
         "recognition": "TemplateMatch",
         "roi": [
@@ -307,7 +271,7 @@
             479
         ],
         "template": [
-            "OutpostTrading/OutpostTradingCheckHeader.png"
+            "OutpostTrading/ResultHeader.png"
         ],
         "pre_delay": 0,
         "action": "DoNothing",
@@ -318,14 +282,14 @@
         "desc": "交易后确认",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckHeader"
+            "OutpostTradingCheckResultHeader"
         ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "action": "Click",
-            "wait_node": "OutpostTradingCheckHeader",
+            "wait_node": "OutpostTradingCheckResultHeader",
             "repeat_count": 10,
             "interval_ms": 200
         },
@@ -341,7 +305,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "OutpostTradingAtSell"
+            "OutpostTradingAtSellAfterTrade"
         ],
         "focus": {
             "Node.Action.Succeeded": "$task.OutpostTrading.trade_completed"
@@ -376,14 +340,14 @@
         "desc": "交易后确认，继续应用当前物品的保留规则",
         "recognition": "And",
         "all_of": [
-            "OutpostTradingCheckHeader"
+            "OutpostTradingCheckResultHeader"
         ],
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "RepeatUntilNotFoundAction",
         "custom_action_param": {
             "action": "Click",
-            "wait_node": "OutpostTradingCheckHeader",
+            "wait_node": "OutpostTradingCheckResultHeader",
             "repeat_count": 10,
             "interval_ms": 200
         },
@@ -408,7 +372,10 @@
         }
     },
     "OutpostTradingReserveQuantityReached": {
-        "desc": "本次交易已达到保留数量，将当前物品标记为本次任务无需再次处理",
+        "desc": "[运行时覆盖] 本次交易已达到保留数量，将当前物品标记为本次任务无需再次处理",
+        // enabled 运行时由 BetterSliding 覆写：本节点名写在 <地点>BetterSliding 的 TargetReachableOverrideEnable
+        // 参数里，每次滑动结束都由它统一写回「解析后的目标可达」这一判定。
+        // 静态 false 只是默认值（判定发生前不启用），不要当成固定值。
         "enabled": false,
         "recognition": "DirectHit",
         "pre_delay": 0,
@@ -424,7 +391,10 @@
         ]
     },
     "OutpostTradingReserveAlreadySatisfied": {
-        "desc": "保留数量大于等于当前库存，继续选择下一个优先物品",
+        "desc": "[运行时覆盖] 保留数量大于等于当前库存，继续选择下一个优先物品",
+        // enabled 运行时由 BetterSliding 覆写：本节点名写在 <地点>BetterSliding 的 OutOfRangeOverrideEnable
+        // 参数里，每次滑动结束都由它统一写回「目标超出可滑动范围」这一判定。
+        // 静态 false 只是默认值（判定发生前不启用）。
         "enabled": false,
         "recognition": "DirectHit",
         "pre_delay": 0,

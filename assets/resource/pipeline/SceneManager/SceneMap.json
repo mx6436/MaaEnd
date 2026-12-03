@@ -11,7 +11,7 @@
                     160
                 ],
                 "expected": [
-                    "[Oo].?[Mm].?[Vv]"
+                    "[Oo0].?[Mm].?[Vv]"
                 ]
             }
         },
@@ -129,7 +129,7 @@
             "time": 100,
             "target": [
                 -100,
-                300,
+                -300,
                 100,
                 300
             ]
@@ -139,8 +139,32 @@
         },
         "next": [
             "[JumpBack]SceneWaitLoadingExit",
+            "[JumpBack]__ScenePrivateMapTeleportTutorialConfirm",
+            "[JumpBack]__ScenePrivateMapTeleportTutorialNext",
             "__ScenePrivateMapTeleportSuccess"
         ]
+    },
+    "__ScenePrivateMapTeleportAnchorLocked": {
+        "desc": "传送点未解锁，直接失败",
+        "recognition": "OCR",
+        "roi": [
+            -320,
+            -120,
+            320,
+            120
+        ],
+        "expected": [
+            "追踪",
+            "追蹤",
+            "Track",
+            "追跡",
+            "추적하기"
+        ],
+        "action": "Custom",
+        "custom_action": "FalseAction",
+        "focus": {
+            "Node.Recognition.Succeeded": "$task.SceneManager.focus.teleport_failed"
+        }
     },
     "__ScenePrivateMapTeleportConfirmWithSwipeAnchorClear": {
         "desc": "点击确认传送，并且清除锚点",
@@ -164,8 +188,46 @@
         },
         "next": [
             "[JumpBack]SceneWaitLoadingExit",
+            "[JumpBack]__ScenePrivateMapTeleportTutorialConfirm",
+            "[JumpBack]__ScenePrivateMapTeleportTutorialNext",
             "__ScenePrivateMapTeleportSuccess"
         ]
+    },
+    // 传送到帝江号后可能弹出新功能说明（如 1.6「班组轮换」），需翻到最后一页点击确认才能继续。
+    // 最后一页翻页箭头仍在，因此确认需排在翻页之前。
+    "__ScenePrivateMapTeleportTutorialConfirm": {
+        "desc": "传送后的功能说明：最后一页点击底部确认",
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "YellowConfirmButtonType1"
+                ]
+            }
+        },
+        "action": {
+            "type": "Click"
+        }
+    },
+    "__ScenePrivateMapTeleportTutorialNext": {
+        "desc": "传送后的功能说明：点击右侧箭头翻页",
+        "max_hit": 10,
+        "recognition": {
+            "type": "TemplateMatch",
+            "param": {
+                "roi": [
+                    880,
+                    220,
+                    400,
+                    260
+                ],
+                "template": "SceneManager/NewTipsNext.png",
+                "green_mask": true
+            }
+        },
+        "action": {
+            "type": "Click"
+        }
     },
     "__ScenePrivateMapTeleportSuccess": {
         "desc": "进入大世界，传送成功",
@@ -185,13 +247,13 @@
             }
         },
         "pre_wait_freezes": {
+            "time": 800,
             "target": [
                 70,
                 80,
                 70,
                 60
             ],
-            "time": 800,
             "timeout": 2000
         },
         "pre_delay": 0,
@@ -279,6 +341,7 @@
                 "threshold": 0.9
             }
         },
+        "pre_wait_freezes": 300,
         "pre_delay": 0,
         "post_delay": 0
     },
@@ -335,13 +398,13 @@
         "action": "LongPress",
         "duration": 2000,
         "post_wait_freezes": {
+            "time": 400,
             "target": [
                 -100,
                 0,
                 100,
                 100
-            ],
-            "time": 400
+            ]
         }
     },
     "__ScenePrivateMapFilterClear": {
@@ -354,67 +417,12 @@
             120
         ],
         "template": "SceneManager/MapFilterNotChoose.png",
+        "threshold": 0.8,
         "action": "Click",
         "post_wait_freezes": 200,
         "next": [
             "__ScenePrivateMapFilterClearAll"
         ]
-    },
-    "__ScenePrivateMapLayerSwitchToMain": {
-        "desc": "在分层地图，切换到主地图",
-        "recognition": "And",
-        "all_of": [
-            {
-                "sub_name": "layers_other",
-                "recognition": "TemplateMatch",
-                "roi": [
-                    0,
-                    -200,
-                    250,
-                    200
-                ],
-                "template": [
-                    "SceneManager/MapLayersOther.png"
-                ]
-            },
-            {
-                "recognition": "ColorMatch",
-                "roi": "layers_other",
-                "lower": [
-                    245,
-                    229,
-                    0
-                ],
-                "upper": [
-                    255,
-                    249,
-                    10
-                ],
-                "connected": true,
-                "count": 10
-            },
-            {
-                "recognition": "TemplateMatch",
-                "roi": [
-                    0,
-                    -400,
-                    250,
-                    400
-                ],
-                "template": [
-                    "SceneManager/MapLayersMain.png"
-                ]
-            }
-        ],
-        "box_index": 2,
-        "action": "Click",
-        "target_offset": [
-            7,
-            7,
-            -14,
-            -14
-        ],
-        "post_wait_freezes": 200
     },
     "__ScenePrivateMapFilterClearAll": {
         "desc": "在标记显示管理界面，点击清空选中",

@@ -12,33 +12,25 @@
         }
     },
     "GotoTriggerPointMaybeTeleport_WLSnowyForest": {
-        "desc": "判断是否需要传送到最近锚点",
-        "recognition": {
-            "type": "Or",
+        "desc": "强制传送到最近锚点后前往激发点",
+        "max_hit": 3, // 连续传送重走的上限，计数在 AutoEssenceDispatcher 清零
+        "action": {
+            "type": "Custom",
             "param": {
-                "any_of": [
-                    "__GotoTriggerPointNearAnchor_WLSnowyForest",
-                    "__GotoTriggerPointNearTrigger_WLSnowyForest"
-                ]
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterWorldWulingSnowyForestSnowpriestessCabinWest"
+                    ]
+                }
             }
         },
-        "inverse": true,
         "next": [
-            "[JumpBack]__GotoTriggerPointTeleportOnce_WLSnowyForest",
             "GotoTriggerPointMove_WLSnowyForest"
         ],
         "focus": {
             "Node.Action.Starting": "✈️准备传送到最近锚点"
         }
-    },
-    "__GotoTriggerPointTeleportOnce_WLSnowyForest": {
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            // 距离淤积点最近的锚点：雪祀木屋
-            "SceneEnterWorldWulingSnowyForest2"
-        ]
     },
     "__GotoTriggerPointNearAnchor_WLSnowyForest": {
         "desc": "锚点附近",
@@ -49,7 +41,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1505.45,
+                        1601.45,
                         982.74,
                         15.43,
                         16.63
@@ -67,7 +59,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1458.88,
+                        1554.88,
                         1097.57,
                         25.01,
                         25.01
@@ -90,7 +82,7 @@
                         {
                             "action": "NAVMESH",
                             "target": [
-                                1455.0,
+                                1551.0,
                                 1092.0
                             ]
                         }
@@ -100,6 +92,9 @@
         },
         "next": [
             "GotoTriggerPointMoveExact_WLSnowyForest"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点附近",
@@ -122,18 +117,29 @@
                             "action": "ZONE",
                             "zone_id": "Wuling_Base"
                         },
-                        [
-                            1458.88,
-                            1097.57,
-                            true
-                        ]
+                        {
+                            "action": "INTERACT",
+                            "target": [
+                                1554.88,
+                                1097.57
+                            ],
+                            "strict_arrival": true,
+                            "interact_text": {
+                                "node": "__AutoEssenceRecoApproachInteractText"
+                            },
+                            "interact_scan": "__AutoEssenceRecoApproachInteractScan",
+                            "interact_rec": true
+                        }
                     ]
                 }
             }
         },
         "post_delay": 1500,
         "next": [
-            "AutoEssenceInteract"
+            "AutoEssenceDispatcher"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点",

@@ -1,0 +1,171 @@
+{
+    "configs": {
+        "name": "自动采集定位断言（正例）",
+        "resource": "官服",
+        "controller": "Win32"
+    },
+    "cases": [
+        {
+            "image": "自动采集_普通路线1_定位点1.png",
+            "hits": [
+                "AutoCollectValleyIVFirebuckle1AssertLocation1",
+                "AutoCollectValleyIVUmbraline1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线3_定位点1.png",
+            "hits": [
+                "AutoCollectWulingScorchbug1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线4_定位点1.png",
+            "hits": [
+                "AutoCollectWulingGlowbug1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线5_定位点1.png",
+            "hits": [
+                "AutoCollectWulingFluffedJincao1AssertLocation1",
+                "AutoCollectWulingThornyYazhen1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线6_定位点1.png",
+            "hits": [
+                "AutoCollectWulingRedjadeGinseng1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线6_定位点2.png",
+            "hits": [
+                "AutoCollectWulingRedjadeGinseng1AssertLocation2"
+            ]
+        },
+        {
+            "image": "自动采集_普通路线8_定位点1.png",
+            "hits": [
+                "AutoCollectWulingAmberRice1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线1_定位点.png",
+            "hits": [
+                "AutoCollectWulingBlightedJadeleaf1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线10_定位点1.png",
+            "hits": [
+                "AutoCollectWulingRubyBolete1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线10_定位点2.png",
+            "hits": [
+                "AutoCollectWulingRubyBolete1AssertLocation2"
+            ]
+        },
+        {
+            "image": "自动采集_路线10_定位点3.png",
+            "hits": [
+                "AutoCollectWulingRubyBolete1AssertLocation3"
+            ]
+        },
+        {
+            "image": "自动采集_路线11_定位点1.png",
+            "hits": [
+                "AutoCollectWulingUmbronyx1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线12_定位点1.png",
+            "hits": [
+                "AutoCollectWulingRedBolete1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线12_定位点2.png",
+            "hits": [
+                "AutoCollectWulingRedBolete1AssertLocation2"
+            ]
+        },
+        {
+            "image": "自动采集_路线13_定位点1.png",
+            "hits": [
+                "AutoCollectValleyIVAuronyx1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线14_定位点1.png",
+            "hits": [
+                "AutoCollectValleyIVKalkodendra1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线14_定位点2.png",
+            "hits": [
+                "AutoCollectValleyIVKalkodendra1AssertLocation2"
+            ]
+        },
+        {
+            "image": "自动采集_路线15_定位点.png",
+            "hits": [
+                "AutoCollectWulingCrimsonSpearleaf1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线16_定位点.png",
+            "hits": [
+                "AutoCollectWulingProtocolith1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线2_定位点.png",
+            "hits": [
+                "AutoCollectWulingFalseAggela1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线3_定位点.png",
+            "hits": [
+                "AutoCollectWulingVitrodendra1AssertLocation",
+                "AutoCollectWulingCosmagaric1AssertLocation1",
+                "AutoCollectWulingIgneosite1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线4_定位点.png",
+            "hits": [
+                "AutoCollectValleyIVChrysodendra1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线5_定位点.png",
+            "hits": [
+                "AutoCollectValleyIVKalkonyx1AssertLocation",
+                "AutoCollectValleyIVPinkBolete1AssertLocation"
+            ]
+        },
+        {
+            "image": "自动采集_路线7_定位点1.png",
+            "hits": [
+                "AutoCollectWulingBloodcapWulingstone1AssertLocation1"
+            ]
+        },
+        {
+            "image": "自动采集_路线7_定位点2.png",
+            "hits": [
+                "AutoCollectWulingBloodcapWulingstone1AssertLocation2",
+                "AutoCollectWulingBloodcapWulingstone1AssertLocation4"
+            ]
+        },
+        {
+            "image": "自动采集_路线8_定位点2.png",
+            "hits": [
+                "AutoCollectWulingCosmagaric1AssertLocation2"
+            ]
+        }
+    ]
+}

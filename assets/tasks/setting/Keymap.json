@@ -1,24 +1,8 @@
 {
-    "setting": [
-        {
-            "name": "Keymap",
-            "label": "$option.Keymap.label",
-            "description": "$option.Keymap.description",
-            "default_expand": false,
-            "option": [
-                "KeymapGeneral",
-                "KeymapFight"
-            ]
-        }
-    ],
-    "global_option": [
-        "KeymapGeneral",
-        "KeymapFight"
-    ],
     "option": {
         "KeymapGeneral": {
-            "label": "$option.KeymapGeneral.label",
             "type": "hotkey",
+            "label": "$option.KeymapGeneral.label",
             "hotkeys": [
                 {
                     "name": "KeymapUseCurrentQuickTool",
@@ -29,28 +13,42 @@
                     "name": "KeymapInteract",
                     "label": "$option.KeymapGeneral.inputs.KeymapInteract.label",
                     "default": "F"
+                },
+                {
+                    "name": "KeymapTrackCurrentMission",
+                    "label": "$option.KeymapGeneral.inputs.KeymapTrackCurrentMission.label",
+                    "default": "V"
                 }
             ],
             "pipeline_override": {
-                "EnterCameraModeLongPress": {
+                "__TakePhotoHoldR": {
                     "key": "{KeymapUseCurrentQuickTool.primary}"
                 },
-                "EnterCameraModeKeyUp": {
+                "__TakePhotoKeyUp": {
                     "key": "{KeymapUseCurrentQuickTool.primary}"
                 },
-                "_AutoEcoFarmEnterCameraModeFallback": {
+                "__WorldToolSprayHoldR": {
                     "key": "{KeymapUseCurrentQuickTool.primary}"
                 },
-                "_AutoEcoFarmEnterCameraModeFallbackRelease": {
+                "__WorldToolSprayKeyUp": {
                     "key": "{KeymapUseCurrentQuickTool.primary}"
                 },
-                "_AutoEcoFarmEnterCameraModeFallbackReleaseOnError": {
+                "__WorldToolFillWaterHoldR": {
                     "key": "{KeymapUseCurrentQuickTool.primary}"
                 },
-                "AutoCollectClick": {
+                "__WorldToolFillWaterKeyUp": {
+                    "key": "{KeymapUseCurrentQuickTool.primary}"
+                },
+                "AutoCollectClickKey": {
                     "key": "{KeymapInteract.primary}"
                 },
                 "MapNavigatorInteract": {
+                    "key": "{KeymapInteract.primary}"
+                },
+                "AutoSellPressStockRedistribution": {
+                    "key": "{KeymapInteract.primary}"
+                },
+                "VisitFriendsPressStockRedistribution": {
                     "key": "{KeymapInteract.primary}"
                 },
                 "AutoPickFalls": {
@@ -62,14 +60,14 @@
                 "ProtocolSpaceTouchExitTouch": {
                     "key": "{KeymapInteract.primary}"
                 },
-                "ProtocolSpaceTouchExitTouchRetry": {
-                    "key": "{KeymapInteract.primary}"
+                "AutoMissionNpcProxyTrackCurrentMission": {
+                    "key": "{KeymapTrackCurrentMission.primary}"
                 }
             }
         },
         "KeymapFight": {
-            "label": "$option.KeymapFight.label",
             "type": "hotkey",
+            "label": "$option.KeymapFight.label",
             "hotkeys": [
                 {
                     "name": "KeymapFightCombo",
@@ -156,8 +154,36 @@
                 },
                 "__AutoFightActionSwitchCharacterOperators4": {
                     "key": "{KeymapFightSwitchOperator4.primary}"
+                },
+                "SwitchTeamOperatorPos1Press": {
+                    "key": "{KeymapFightSwitchOperator1.primary}"
+                },
+                "SwitchTeamOperatorPos2Press": {
+                    "key": "{KeymapFightSwitchOperator2.primary}"
+                },
+                "SwitchTeamOperatorPos3Press": {
+                    "key": "{KeymapFightSwitchOperator3.primary}"
+                },
+                "SwitchTeamOperatorPos4Press": {
+                    "key": "{KeymapFightSwitchOperator4.primary}"
                 }
             }
         }
-    }
+    },
+    "global_option": [
+        "KeymapGeneral",
+        "KeymapFight"
+    ],
+    "setting": [
+        {
+            "name": "Keymap",
+            "label": "$option.Keymap.label",
+            "description": "$option.Keymap.description",
+            "option": [
+                "KeymapGeneral",
+                "KeymapFight"
+            ],
+            "default_expand": false
+        }
+    ]
 }

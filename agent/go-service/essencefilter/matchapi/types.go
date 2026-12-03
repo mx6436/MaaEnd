@@ -12,6 +12,7 @@ type WeaponData struct {
 
 // SkillPool is a canonical skill pool entry for a slot.
 type SkillPool struct {
+	TermID  string `json:"term_id,omitempty"`
 	ID      int    `json:"id"`
 	English string `json:"english"`
 	Chinese string `json:"chinese"`
@@ -20,6 +21,7 @@ type SkillPool struct {
 // Location records optional extra pools for a stage location.
 type Location struct {
 	Name     string `json:"name"`
+	LevelID  string `json:"level_id"`
 	Slot2IDs []int  `json:"slot2_ids"`
 	Slot3IDs []int  `json:"slot3_ids"`
 }
@@ -115,6 +117,10 @@ type MatchResult struct {
 	SkillIDs      []int
 	SkillsChinese []string
 	Weapons       []WeaponData
+
+	// Levels are the OCR levels in slot1..slot3 order, i.e. reordered together with the
+	// skills when the engine infers slot pools from the OCR text.
+	Levels [3]int
 
 	// Extension rule detail — only populated for the corresponding Kind.
 	ExtLevelSum int // MatchFuturePromising: sum of three slot levels

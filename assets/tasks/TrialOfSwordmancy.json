@@ -5,17 +5,21 @@
             "label": "$task.TrialOfSwordmancy.label",
             "entry": "TrialOfSwordmancyMain",
             "description": "$task.TrialOfSwordmancy.description",
-            "option": [
-                "TrialOfSwordmancyMode"
+            "group": [
+                "regional_development"
             ],
             "controller": [
+                "ADB",
+                "CloudADB",
+                "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
+                "PlayCover",
                 "Win32-Front"
             ],
-            "group": [
-                "regional_development"
+            "option": [
+                "TrialOfSwordmancyMode"
             ]
         }
     ],
@@ -24,7 +28,6 @@
             "type": "select",
             "label": "$option.TrialOfSwordmancyMode.label",
             "description": "$option.TrialOfSwordmancyMode.description",
-            "default_case": "Daily",
             "cases": [
                 {
                     "name": "Daily",
@@ -36,65 +39,47 @@
                     "pipeline_override": {
                         "TrialOfSwordmancyDaily": {
                             "enabled": true
-                        }
-                    }
-                },
-                {
-                    "name": "Coating",
-                    "label": "$option.TrialOfSwordmancyMode.cases.Coating.label",
-                    "pipeline_override": {
-                        "TrialOfSwordmancyCoating": {
+                        },
+                        "TrialOfSwordmancyDecide": {
                             "enabled": true
                         }
                     }
                 },
                 {
-                    "name": "Farm25",
-                    "label": "$option.TrialOfSwordmancyMode.cases.Farm25.label",
+                    "name": "FreeCalc",
+                    "label": "$option.TrialOfSwordmancyMode.cases.FreeCalc.label",
+                    "option": [
+                        "TrialOfSwordmancyAutoFight",
+                        "TrialOfSwordmancyFreeCalcBounds"
+                    ],
                     "pipeline_override": {
-                        "TrialOfSwordmancyCoating": {
+                        "TrialOfSwordmancyFreeCalc": {
                             "enabled": true
                         },
-                        "TrialOfSwordmancyCoatingCheck1": {
-                            "any_of": [
-                                "TrialOfSwordmancyBattlePts5"
-                            ]
+                        "TrialOfSwordmancyFreeCalcDecide": {
+                            "enabled": true
                         },
-                        "TrialOfSwordmancyCoatingCheck2": {
-                            "any_of": [
-                                "TrialOfSwordmancyBattlePts10"
-                            ]
+                        "TrialOfSwordmancyRecognizeFullDeck": {
+                            "action": "DoNothing"
                         },
-                        "TrialOfSwordmancyCoatingCheck3": {
-                            "any_of": [
-                                "TrialOfSwordmancyBattlePts4"
-                            ]
-                        },
-                        "TrialOfSwordmancyCoatingCheck4": {
-                            "any_of": [
-                                "TrialOfSwordmancyBattlePts9"
-                            ]
-                        },
-                        "TrialOfSwordmancyCoatingCheck5": {
-                            "any_of": [
-                                "TrialOfSwordmancyBattlePts3"
-                            ]
+                        "TrialOfSwordmancyProbeAbandon": {
+                            "enabled": false
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "Daily"
         },
         "TrialOfSwordmancyOverflow": {
             "type": "select",
             "label": "$option.TrialOfSwordmancyOverflow.label",
             "description": "$option.TrialOfSwordmancyOverflow.description",
-            "default_case": "None",
             "cases": [
                 {
                     "name": "None",
                     "label": "$option.TrialOfSwordmancyOverflow.cases.None.label",
                     "pipeline_override": {
-                        "TrialOfSwordmancyDecide": {
+                        "TrialOfSwordmancyRecognizeFullDeck": {
                             "custom_action_param": {
                                 "overflowMode": "OverflowNone"
                             }
@@ -108,7 +93,7 @@
                         "TrialOfSwordmancyStopOnOverflow"
                     ],
                     "pipeline_override": {
-                        "TrialOfSwordmancyDecide": {
+                        "TrialOfSwordmancyRecognizeFullDeck": {
                             "custom_action_param": {
                                 "overflowMode": "OverflowOnce"
                             }
@@ -122,13 +107,13 @@
                         "TrialOfSwordmancyStopOnOverflow"
                     ]
                 }
-            ]
+            ],
+            "default_case": "None"
         },
         "TrialOfSwordmancyStopOnOverflow": {
             "type": "switch",
             "label": "$option.TrialOfSwordmancyStopOnOverflow.label",
             "description": "$option.TrialOfSwordmancyStopOnOverflow.description",
-            "default_case": "No",
             "cases": [
                 {
                     "name": "No"
@@ -141,68 +126,71 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "No"
         },
         "TrialOfSwordmancyAutoFight": {
             "type": "switch",
             "label": "$option.TrialOfSwordmancyAutoFight.label",
             "description": "$option.TrialOfSwordmancyAutoFight.description",
-            "default_case": "Yes",
             "cases": [
                 {
                     "name": "No",
+                    "option": [
+                        "TrialOfSwordmancyReturnToWorld"
+                    ],
                     "pipeline_override": {
                         "TrialOfSwordmancyStartTrial": {
                             "action": "DoNothing",
                             "next": []
                         }
-                    },
-                    "option": [
-                        "TrialOfSwordmancyReturnToWorld"
-                    ]
+                    }
                 },
                 {
                     "name": "Yes",
+                    "option": [
+                        "AutoFightSetting",
+                        "TrialOfSwordmancyRecoverAfterBattle"
+                    ],
                     "pipeline_override": {
                         "AutoFight": {
                             "attach": {
                                 "pause_exit_nodes": [
-                                    "TrialOfSwordmancyFightSuccess"
+                                    "TrialOfSwordmancyFightFinish"
                                 ]
                             }
                         }
-                    },
-                    "option": [
-                        "AutoFightSetting",
-                        "TrialOfSwordmancyRecoverBeforeBattle"
-                    ]
+                    }
                 }
-            ]
+            ],
+            "default_case": "Yes"
         },
-        "TrialOfSwordmancyRecoverBeforeBattle": {
+        "TrialOfSwordmancyRecoverAfterBattle": {
             "type": "switch",
-            "label": "$option.TrialOfSwordmancyRecoverBeforeBattle.label",
-            "default_case": "No",
+            "label": "$option.TrialOfSwordmancyRecoverAfterBattle.label",
             "cases": [
                 {
-                    "name": "No"
+                    "name": "No",
+                    "pipeline_override": {
+                        "TrialOfSwordmancyFightSuccessContinue": {
+                            "enabled": true
+                        }
+                    }
                 },
                 {
                     "name": "Yes",
                     "pipeline_override": {
-                        "TrialOfSwordmancyFightSuccess": {
-                            "next": [
-                                "TrialOfSwordmancyFightSuccessLeave"
-                            ]
+                        "TrialOfSwordmancyFightSuccessLeave": {
+                            "enabled": true
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "No"
         },
         "TrialOfSwordmancyReturnToWorld": {
             "type": "switch",
             "label": "$option.TrialOfSwordmancyReturnToWorld.label",
-            "default_case": "No",
             "cases": [
                 {
                     "name": "No"
@@ -217,7 +205,49 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "No"
+        },
+        "TrialOfSwordmancyFreeCalcBounds": {
+            "type": "input",
+            "label": "$option.TrialOfSwordmancyFreeCalcBounds.label",
+            "inputs": [
+                {
+                    "name": "TrialOfSwordmancyFreeCalcLowerBound",
+                    "label": "$option.TrialOfSwordmancyFreeCalcBounds.TrialOfSwordmancyFreeCalcLowerBound.label",
+                    "default": "21",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[1-9]|1\\d|2[0-5])$"
+                },
+                {
+                    "name": "TrialOfSwordmancyFreeCalcUpperBound",
+                    "label": "$option.TrialOfSwordmancyFreeCalcBounds.TrialOfSwordmancyFreeCalcUpperBound.label",
+                    "default": "21",
+                    "pipeline_type": "int",
+                    "verify": "^(?:[1-9]|1\\d|2[0-5])$"
+                },
+                {
+                    "name": "TrialOfSwordmancyFreeCalcRepeatCount",
+                    "label": "$option.TrialOfSwordmancyFreeCalcBounds.TrialOfSwordmancyFreeCalcRepeatCount.label",
+                    "default": "0",
+                    "pipeline_type": "int",
+                    "verify": "^(?:0|[1-9]\\d*)$"
+                }
+            ],
+            "pipeline_override": {
+                "TrialOfSwordmancyFreeCalcDecide": {
+                    "custom_action_param": {
+                        "lower_bound": "{TrialOfSwordmancyFreeCalcLowerBound}",
+                        "upper_bound": "{TrialOfSwordmancyFreeCalcUpperBound}"
+                    }
+                },
+                "TrialOfSwordmancyFightSuccessContinue": {
+                    "max_hit": "{TrialOfSwordmancyFreeCalcRepeatCount}"
+                },
+                "TrialOfSwordmancyFightSuccessLeave": {
+                    "max_hit": "{TrialOfSwordmancyFreeCalcRepeatCount}"
+                }
+            }
         }
     }
 }

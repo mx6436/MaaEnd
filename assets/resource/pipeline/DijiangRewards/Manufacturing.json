@@ -12,22 +12,27 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
-        "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_wait_freezes": {
             "time": 200,
-            "timeout": 1000,
             "target": [
                 0,
                 0,
-                375,
-                578
-            ]
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -48,8 +53,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "post_delay": 0,
@@ -89,8 +100,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 150,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -111,22 +128,28 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 80,
-            "timeout": 1000,
+            "time": 200,
             "target": [
                 0,
                 0,
                 0,
                 0
-            ]
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -147,7 +170,13 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 150,
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
             "timeout": 2000
         },
         "post_delay": 0,
@@ -169,14 +198,14 @@
         },
         "pre_wait_freezes": {
             "time": 300,
-            "threshold": 0.97,
-            "timeout": 1500,
             "target": [
-                528,
-                299,
-                222,
-                131
-            ]
+                0,
+                0,
+                0,
+                0
+            ],
+            "threshold": 0.97,
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -208,8 +237,14 @@
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -228,8 +263,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -275,8 +316,14 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -356,12 +403,19 @@
                 "all_of": [
                     "YellowConfirmButtonType1",
                     "YellowButtonConfirmText"
-                ]
+                ],
+                "box_index": 0
             }
         },
         "pre_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
@@ -384,22 +438,28 @@
             }
         },
         "pre_wait_freezes": {
-            "time": 80,
-            "timeout": 1000,
+            "time": 200,
             "target": [
                 0,
                 0,
                 0,
                 0
-            ]
+            ],
+            "timeout": 2000
         },
         "pre_delay": 0,
         "action": {
             "type": "Click"
         },
         "post_wait_freezes": {
-            "time": 100,
-            "timeout": 1000
+            "time": 200,
+            "target": [
+                0,
+                0,
+                0,
+                0
+            ],
+            "timeout": 2000
         },
         "post_delay": 0,
         "rate_limit": 0
@@ -427,7 +487,16 @@
                     "wait_nodes": [
                         "InDijiangControlNexus"
                     ]
-                }
+                },
+                // 关闭按钮左侧紧贴另一个按钮，点击区收到识别框右半部分：
+                // target_offset 为 [dx, dy, dw, dh]，最窄的关闭按钮模板 23x23 取半为 11.5，向上取整 12，
+                // dx 右移 12、dw 收 12 后目标框落在右侧，落点保持在右半区，远离左侧按钮
+                "target_offset": [
+                    12,
+                    0,
+                    -12,
+                    0
+                ]
             }
         },
         "post_delay": 0,

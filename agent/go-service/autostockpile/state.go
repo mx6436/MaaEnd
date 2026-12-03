@@ -26,25 +26,28 @@ var (
 	decisionState *DecisionState
 
 	// minBuyRegion 是任务内缓存，记录本次 AutoStockpile 运行中
-	// 第一个执行「至少购买一个」决策的地区。启用该功能时只有
-	// 该地区允许在正常选品失败后降级购买，避免跨地区重复强迫购买。
+	// 第一个执行购买决策的地区。启用「至少购买一个」时只有该地区
+	// 允许在正常选品失败后降级购买，避免跨地区重复强迫购买。
+	// 防溢出购买同样属于真实购买、同样占用该资格，否则后续地区会
+	// 被误判为需要保底而多做一次购买。
 	minBuyRegion string
 )
 
 func copyRecognitionData(src RecognitionData) RecognitionData {
 	dst := src
 	dst.Goods = append([]GoodsItem(nil), src.Goods...)
-	dst.SecondPageOnlyIDs = append([]string(nil), src.SecondPageOnlyIDs...)
+	if src.SwipeCountToReveal != nil {
+		dst.SwipeCountToReveal = make(map[string]int, len(src.SwipeCountToReveal))
+		for id, count := range src.SwipeCountToReveal {
+			dst.SwipeCountToReveal[id] = count
+		}
+	}
 	return dst
 }
 
-func isSecondPageOnlyID(data RecognitionData, productID string) bool {
-	for _, id := range data.SecondPageOnlyIDs {
-		if id == productID {
-			return true
-		}
-	}
-	return false
+// swipeCountToRevealID 返回点击该商品前需要下滑的次数，首屏可见时为 0。
+func swipeCountToRevealID(data RecognitionData, productID string) int {
+	return data.SwipeCountToReveal[productID]
 }
 
 // getDecisionState returns nil if no state has been set; otherwise returns a deep copy.

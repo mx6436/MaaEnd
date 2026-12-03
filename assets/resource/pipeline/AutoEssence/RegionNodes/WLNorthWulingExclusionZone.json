@@ -12,33 +12,25 @@
         }
     },
     "GotoTriggerPointMaybeTeleport_WLNorthWulingExclusionZone": {
-        "desc": "判断是否需要传送到最近锚点",
-        "recognition": {
-            "type": "Or",
+        "desc": "强制传送到最近锚点后前往激发点",
+        "max_hit": 3, // 连续传送重走的上限，计数在 AutoEssenceDispatcher 清零
+        "action": {
+            "type": "Custom",
             "param": {
-                "any_of": [
-                    "__GotoTriggerPointNearAnchor_WLNorthWulingExclusionZone",
-                    "__GotoTriggerPointNearTrigger_WLNorthWulingExclusionZone"
-                ]
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterWorldWulingNorthWulingExclusionZoneQuelltideLeveeNorth"
+                    ]
+                }
             }
         },
-        "inverse": true,
         "next": [
-            "[JumpBack]__GotoTriggerPointTeleportOnce_WLNorthWulingExclusionZone",
             "GotoTriggerPointMove_WLNorthWulingExclusionZone"
         ],
         "focus": {
             "Node.Action.Starting": "✈️准备传送到最近锚点"
         }
-    },
-    "__GotoTriggerPointTeleportOnce_WLNorthWulingExclusionZone": {
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            // 距离淤积点最近的锚点：平波堤（锚点编号按 X 从左到右递增）
-            "SceneEnterWorldWulingNorthWulingExclusionZone5"
-        ]
     },
     "GotoTriggerPointMove_WLNorthWulingExclusionZone": {
         "action": {
@@ -49,7 +41,7 @@
                     "path": [
                         {
                             "action": "ZONE",
-                            "zone_id": "Wuling_L8_388"
+                            "zone_id": "Wuling_Base"
                         },
                         {
                             "action": "NAVMESH",
@@ -85,16 +77,21 @@
                     "path": [
                         {
                             "action": "ZONE",
-                            "zone_id": "Wuling_L8_388"
+                            "zone_id": "Wuling_Base"
                         },
                         {
-                            "action": "RUN",
+                            "action": "INTERACT",
                             "target": [
                                 258.17,
                                 281.28
                             ],
                             "target_tier": "Wuling_L8_388",
-                            "strict_arrival": true
+                            "strict_arrival": true,
+                            "interact_text": {
+                                "node": "__AutoEssenceRecoApproachInteractText"
+                            },
+                            "interact_scan": "__AutoEssenceRecoApproachInteractScan",
+                            "interact_rec": true
                         }
                     ]
                 }
@@ -102,7 +99,10 @@
         },
         "post_delay": 1500,
         "next": [
-            "AutoEssenceInteract"
+            "AutoEssenceDispatcher"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点",
@@ -123,7 +123,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1382.01,
+                        1478.01,
                         497.53,
                         15.66,
                         16.44
@@ -141,7 +141,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1365.46,
+                        1461.46,
                         523.62,
                         30.23,
                         25.01

@@ -1,6 +1,6 @@
 {
     "AutoDeliveryRouteDepotDomain2Lv005Depot1": {
-        "desc": "AutoDelivery 仓储路线：前往试验园区仓储节点（domain_2_lv005_depot_1）",
+        "desc": "AutoDelivery 仓储路线：前往试验园区仓储节点(domain_2_lv005_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -11,83 +11,84 @@
                     "zone_id": "Wuling_Base"
                 },
                 [
-                    1291.48,
+                    1387.48,
                     1752.61
                 ],
                 [
-                    1290.34,
+                    1386.34,
                     1752.12
                 ],
                 [
-                    1288.66,
+                    1384.66,
                     1751.38
                 ],
                 [
-                    1286.73,
+                    1382.73,
                     1750.53
                 ],
                 [
-                    1284.8,
+                    1380.8,
                     1749.63
                 ],
                 [
-                    1282.87,
+                    1378.87,
                     1748.8
                 ],
                 [
-                    1281.07,
+                    1377.07,
                     1748.01
                 ],
                 [
-                    1279.17,
+                    1375.17,
                     1747.08
                 ],
                 [
-                    1277.75,
+                    1373.75,
                     1746.92
                 ],
                 [
-                    1275.84,
+                    1371.84,
                     1746.93
                 ],
                 [
-                    1273.78,
+                    1369.78,
                     1746.93
                 ],
                 [
-                    1271.65,
+                    1367.65,
                     1746.93
                 ],
                 [
-                    1269.77,
+                    1365.77,
                     1746.93
                 ],
                 [
-                    1267.74,
+                    1363.74,
                     1746.96
                 ],
                 [
-                    1265.71,
+                    1361.71,
                     1747.04
                 ],
                 [
-                    1263.59,
+                    1359.59,
                     1747.1
                 ],
                 [
-                    1260.42,
+                    1356.42,
                     1747.04
                 ],
                 [
-                    1253.09,
+                    1349.09,
                     1747.11
                 ],
                 [
-                    1253.02,
-                    1752.33
+                    1348.425,
+                    1751.423
                 ]
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -101,7 +102,7 @@
         }
     },
     "AutoDeliveryRouteDepotDomain2Lv005Depot1WithZipline": {
-        "desc": "AutoDelivery 仓储路线：前往试验园区仓储节点，仅允许步行（domain_2_lv005_depot_1）",
+        "desc": "AutoDelivery 仓储路线：前往试验园区仓储节点，仅允许步行(domain_2_lv005_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -112,83 +113,84 @@
                     "zone_id": "Wuling_Base"
                 },
                 [
-                    1291.48,
+                    1387.48,
                     1752.61
                 ],
                 [
-                    1290.34,
+                    1386.34,
                     1752.12
                 ],
                 [
-                    1288.66,
+                    1384.66,
                     1751.38
                 ],
                 [
-                    1286.73,
+                    1382.73,
                     1750.53
                 ],
                 [
-                    1284.8,
+                    1380.8,
                     1749.63
                 ],
                 [
-                    1282.87,
+                    1378.87,
                     1748.8
                 ],
                 [
-                    1281.07,
+                    1377.07,
                     1748.01
                 ],
                 [
-                    1279.17,
+                    1375.17,
                     1747.08
                 ],
                 [
-                    1277.75,
+                    1373.75,
                     1746.92
                 ],
                 [
-                    1275.84,
+                    1371.84,
                     1746.93
                 ],
                 [
-                    1273.78,
+                    1369.78,
                     1746.93
                 ],
                 [
-                    1271.65,
+                    1367.65,
                     1746.93
                 ],
                 [
-                    1269.77,
+                    1365.77,
                     1746.93
                 ],
                 [
-                    1267.74,
+                    1363.74,
                     1746.96
                 ],
                 [
-                    1265.71,
+                    1361.71,
                     1747.04
                 ],
                 [
-                    1263.59,
+                    1359.59,
                     1747.1
                 ],
                 [
-                    1260.42,
+                    1356.42,
                     1747.04
                 ],
                 [
-                    1253.09,
+                    1349.09,
                     1747.11
                 ],
                 [
-                    1253.02,
-                    1752.33
+                    1348.425,
+                    1751.423
                 ]
             ],
-            "zip": false
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -202,7 +204,7 @@
         }
     },
     "AutoDeliveryRouteDepotRetryDomain2Lv005Depot1": {
-        "desc": "AutoDelivery 仓储站位修正路线：试验园区仓储节点（domain_2_lv005_depot_1）",
+        "desc": "AutoDelivery 仓储站位修正路线：试验园区仓储节点(domain_2_lv005_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -215,7 +217,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.425,
+                        1348.425,
                         1746.923
                     ],
                     "target_deck_y": 267.26,
@@ -224,12 +226,13 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.425,
-                        1752.923
+                        1348.425,
+                        1751.423
                     ],
                     "target_deck_y": 267.26
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -243,7 +246,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00501": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往赵昭（deliver_target_map02_lv005_01）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往赵昭(deliver_target_map02_lv005_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -256,7 +259,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -264,13 +267,32 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1383.764,
+                        1479.764,
                         1633.923
                     ],
-                    "target_deck_y": 253.642
+                    "target_deck_y": 253.642,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1479.764,
+                        1633.923
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "赵昭",
+                        "趙昭",
+                        "(?i)Zhao\\s*Zhao",
+                        "ジャオ・ジャオ",
+                        "조조"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -284,7 +306,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00501WithZipline": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往赵昭，允许使用滑索（deliver_target_map02_lv005_01）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往赵昭，允许使用滑索(deliver_target_map02_lv005_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -297,7 +319,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -305,13 +327,32 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1383.764,
+                        1479.764,
                         1633.923
                     ],
-                    "target_deck_y": 253.642
+                    "target_deck_y": 253.642,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1479.764,
+                        1633.923
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "赵昭",
+                        "趙昭",
+                        "(?i)Zhao\\s*Zhao",
+                        "ジャオ・ジャオ",
+                        "조조"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -325,7 +366,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00501": {
-        "desc": "AutoDelivery 终点站位修正路线：赵昭（deliver_target_map02_lv005_01）",
+        "desc": "AutoDelivery 终点站位修正路线：赵昭(deliver_target_map02_lv005_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -338,7 +379,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1377.809,
+                        1473.809,
                         1634.659
                     ],
                     "target_deck_y": 253.642,
@@ -347,12 +388,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1383.764,
+                        1479.764,
                         1633.923
                     ],
-                    "target_deck_y": 253.642
+                    "target_deck_y": 253.642,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1479.764,
+                        1633.923
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "赵昭",
+                        "趙昭",
+                        "(?i)Zhao\\s*Zhao",
+                        "ジャオ・ジャオ",
+                        "조조"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -366,7 +426,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00502": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往裴令容（deliver_target_map02_lv005_02）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往裴令容，仅允许使用滑索(deliver_target_map02_lv005_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -379,7 +439,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -387,13 +447,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1083.307,
+                        1179.307,
                         1455.27
                     ],
-                    "target_deck_y": 244.758
+                    "target_deck_y": 244.758,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1179.307,
+                        1455.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "裴令容",
+                        "(?i)Pei\\s*Lingrong",
+                        "ペイ・リンロン",
+                        "배령용"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -407,7 +485,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00502WithZipline": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往裴令容，允许使用滑索（deliver_target_map02_lv005_02）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往裴令容，仅允许使用滑索(deliver_target_map02_lv005_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -420,7 +498,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -428,13 +506,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1083.307,
+                        1179.307,
                         1455.27
                     ],
-                    "target_deck_y": 244.758
+                    "target_deck_y": 244.758,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1179.307,
+                        1455.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "裴令容",
+                        "(?i)Pei\\s*Lingrong",
+                        "ペイ・リンロン",
+                        "배령용"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -448,7 +544,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00502": {
-        "desc": "AutoDelivery 终点站位修正路线：裴令容（deliver_target_map02_lv005_02）",
+        "desc": "AutoDelivery 终点站位修正路线：裴令容(deliver_target_map02_lv005_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -461,7 +557,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1080.082,
+                        1176.082,
                         1460.329
                     ],
                     "target_deck_y": 244.758,
@@ -470,12 +566,30 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1083.307,
+                        1179.307,
                         1455.27
                     ],
-                    "target_deck_y": 244.758
+                    "target_deck_y": 244.758,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1179.307,
+                        1455.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "裴令容",
+                        "(?i)Pei\\s*Lingrong",
+                        "ペイ・リンロン",
+                        "배령용"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -489,7 +603,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00503": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往阿禾（deliver_target_map02_lv005_03）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往阿禾(deliver_target_map02_lv005_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -502,7 +616,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -510,13 +624,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1369.873,
+                        1465.873,
                         1533.922
                     ],
-                    "target_deck_y": 259.142
+                    "target_deck_y": 259.142,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1465.873,
+                        1533.922
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "阿禾",
+                        "(?i)Ah\\s*He",
+                        "フウ",
+                        "수이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -530,7 +662,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00503WithZipline": {
-        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往阿禾，允许使用滑索（deliver_target_map02_lv005_03）",
+        "desc": "AutoDelivery 终点路线：从试验园区仓储节点前往阿禾，允许使用滑索(deliver_target_map02_lv005_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -543,7 +675,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1252.24,
+                        1348.24,
                         1744.17
                     ],
                     "required": true
@@ -551,13 +683,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1369.873,
+                        1465.873,
                         1533.922
                     ],
-                    "target_deck_y": 259.142
+                    "target_deck_y": 259.142,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1465.873,
+                        1533.922
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "阿禾",
+                        "(?i)Ah\\s*He",
+                        "フウ",
+                        "수이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -571,7 +721,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00503": {
-        "desc": "AutoDelivery 终点站位修正路线：阿禾（deliver_target_map02_lv005_03）",
+        "desc": "AutoDelivery 终点站位修正路线：阿禾(deliver_target_map02_lv005_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -584,7 +734,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1364.039,
+                        1460.039,
                         1532.519
                     ],
                     "target_deck_y": 259.142,
@@ -593,12 +743,30 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        1369.873,
+                        1465.873,
                         1533.922
                     ],
-                    "target_deck_y": 259.142
+                    "target_deck_y": 259.142,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        1465.873,
+                        1533.922
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "阿禾",
+                        "(?i)Ah\\s*He",
+                        "フウ",
+                        "수이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,

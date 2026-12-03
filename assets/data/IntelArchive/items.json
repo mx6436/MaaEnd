@@ -949,6 +949,313 @@
                 }
             ]
         },
+        "research_gm02m27": {
+            "id": "research_gm02m27",
+            "names": {
+                "zh_cn": "关于某科研城市的调查报告",
+                "zh_tw": "關於某科研城市的調查報告"
+            },
+            "page": "investigate",
+            "fileCategory": "investigate",
+            "tagIds": [
+                "investigate"
+            ],
+            "relatedItemIds": [
+                "paper_map02_research11_5",
+                "paper_map02_research11_6",
+                "paper_map02_research11_2",
+                "digital_map02_research11_14",
+                "paper_map02_research11_8",
+                "paper_map02_research11_9",
+                "paper_map02_research11_10",
+                "digital_map02_research11_12",
+                "paper_map02_research11_3",
+                "paper_map02_research11_4",
+                "paper_map02_research11_13",
+                "paper_map02_research11_7",
+                "paper_map02_research11_11"
+            ],
+            "order": 11,
+            "groups": [
+                {
+                    "id": "research_gm02m27_1",
+                    "names": {
+                        "zh_cn": "过往的人文风貌",
+                        "zh_tw": "過往的人文風貌"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research11_5",
+                            "pageId": "nar_paper_map02_research11_5_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_6",
+                            "pageId": "nar_paper_map02_research11_6_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_2",
+                            "pageId": "nar_paper_map02_research11_2_1"
+                        },
+                        {
+                            "itemId": "digital_map02_research11_14",
+                            "pageId": "nar_digital_map02_research11_14_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_gm02m27_2",
+                    "names": {
+                        "zh_cn": "研究者们的遗存",
+                        "zh_tw": "研究者們的遺存"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research11_8",
+                            "pageId": "nar_paper_map02_research11_8_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_9",
+                            "pageId": "nar_paper_map02_research11_9_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_10",
+                            "pageId": "nar_paper_map02_research11_10_1"
+                        },
+                        {
+                            "itemId": "digital_map02_research11_12",
+                            "pageId": "nar_digital_map02_research11_12_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_gm02m27_3",
+                    "names": {
+                        "zh_cn": "特大灾害的警示",
+                        "zh_tw": "特大災害的警示"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research11_3",
+                            "pageId": "nar_paper_map02_research11_3_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_4",
+                            "pageId": "nar_paper_map02_research11_4_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_13",
+                            "pageId": "nar_paper_map02_research11_13_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_7",
+                            "pageId": "nar_paper_map02_research11_7_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research11_11",
+                            "pageId": "nar_paper_map02_research11_11_1"
+                        }
+                    ]
+                }
+            ]
+        },
+        "research_Tales": {
+            "id": "research_Tales",
+            "names": {
+                "zh_cn": "奇闻巧记",
+                "zh_tw": "奇聞巧記"
+            },
+            "page": "investigate",
+            "fileCategory": "investigate",
+            "tagIds": [
+                "investigate"
+            ],
+            "relatedItemIds": [
+                "paper_map02_research8_1",
+                "paper_map02_research8_2",
+                "paper_map02_research8_3",
+                "paper_map02_research8_4",
+                "paper_map02_research8_5",
+                "paper_map02_research8_6",
+                "report_map02_research8_7"
+            ],
+            "order": 8,
+            "groups": [
+                {
+                    "id": "research_Tales_1",
+                    "names": {
+                        "zh_cn": "农食不辍",
+                        "zh_tw": "農食不輟"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research8_1",
+                            "pageId": "nar_paper_map02_research8_1_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research8_2",
+                            "pageId": "nar_paper_map02_research8_2_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_Tales_2",
+                    "names": {
+                        "zh_cn": "高山仰止",
+                        "zh_tw": "高山仰止"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research8_3",
+                            "pageId": "nar_paper_map02_research8_3_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research8_4",
+                            "pageId": "nar_paper_map02_research8_4_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_Tales_3",
+                    "names": {
+                        "zh_cn": "铁树墨花",
+                        "zh_tw": "鐵樹墨花"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research8_5",
+                            "pageId": "nar_paper_map02_research8_5_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research8_6",
+                            "pageId": "nar_paper_map02_research8_6_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_Tales_4",
+                    "names": {
+                        "zh_cn": "血浓于水",
+                        "zh_tw": "血濃於水"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "report_map02_research8_7",
+                            "pageId": "nar_report_map02_research8_7_1"
+                        }
+                    ]
+                }
+            ]
+        },
+        "research_010prts": {
+            "id": "research_010prts",
+            "names": {
+                "zh_cn": "化物的行为方式",
+                "zh_tw": "化物的行為方式"
+            },
+            "page": "investigate",
+            "fileCategory": "investigate",
+            "tagIds": [
+                "investigate"
+            ],
+            "relatedItemIds": [
+                "paper_map02_research10_2",
+                "paper_map02_research10_1",
+                "paper_map02_research10_4",
+                "paper_map02_research10_3"
+            ],
+            "order": 10,
+            "groups": [
+                {
+                    "id": "research_010prts_1",
+                    "names": {
+                        "zh_cn": "求变",
+                        "zh_tw": "求變"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research10_2",
+                            "pageId": "nar_paper_map02_research10_2_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research10_1",
+                            "pageId": "nar_paper_map02_research10_1_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_010prts_2",
+                    "names": {
+                        "zh_cn": "快乐",
+                        "zh_tw": "快樂"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research10_4",
+                            "pageId": "nar_paper_map02_research10_4_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research10_3",
+                            "pageId": "nar_paper_map02_research10_3_1"
+                        }
+                    ]
+                }
+            ]
+        },
+        "research_011prts": {
+            "id": "research_011prts",
+            "names": {
+                "zh_cn": "杜-舒比纳大坝建设细节",
+                "zh_tw": "杜-舒比納大壩建設細節"
+            },
+            "page": "investigate",
+            "fileCategory": "investigate",
+            "tagIds": [
+                "investigate"
+            ],
+            "relatedItemIds": [
+                "paper_map02_research14_2",
+                "paper_map02_research14_1",
+                "paper_map02_research14_3",
+                "paper_map02_research14_4"
+            ],
+            "order": 14,
+            "groups": [
+                {
+                    "id": "research_011prts_1",
+                    "names": {
+                        "zh_cn": "设计目的",
+                        "zh_tw": "設計目的"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research14_2",
+                            "pageId": "nar_paper_map02_research14_2_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research14_1",
+                            "pageId": "nar_paper_map02_research14_1_1"
+                        }
+                    ]
+                },
+                {
+                    "id": "research_011prts_2",
+                    "names": {
+                        "zh_cn": "息壤",
+                        "zh_tw": "息壤"
+                    },
+                    "entries": [
+                        {
+                            "itemId": "paper_map02_research14_3",
+                            "pageId": "nar_paper_map02_research14_3_1"
+                        },
+                        {
+                            "itemId": "paper_map02_research14_4",
+                            "pageId": "nar_paper_map02_research14_4_1"
+                        }
+                    ]
+                }
+            ]
+        },
         "media_1": {
             "id": "media_1",
             "names": {
@@ -1531,6 +1838,29 @@
                 }
             ],
             "order": 201050012
+        },
+        "media_map02_16017": {
+            "id": "media_map02_16017",
+            "names": {
+                "zh_cn": "写生者的探讨",
+                "zh_tw": "寫生者的探討"
+            },
+            "page": "multi_media",
+            "fileCategory": "media",
+            "tagIds": [
+                "multi_media"
+            ],
+            "pages": [
+                {
+                    "id": "nar_media_map02_16017_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "写生者的探讨",
+                        "zh_tw": "寫生者的探討"
+                    }
+                }
+            ],
+            "order": 201060015
         },
         "paper_sm1l5m1_1": {
             "id": "paper_sm1l5m1_1",
@@ -7310,6 +7640,873 @@
             ],
             "order": 201050025
         },
+        "paper_map02_research11_2": {
+            "id": "paper_map02_research11_2",
+            "names": {
+                "zh_cn": "城中风貌速览",
+                "zh_tw": "城中風貌速覽"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_2_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "城中风貌速览",
+                        "zh_tw": "城中風貌速覽"
+                    }
+                }
+            ],
+            "order": 201053004
+        },
+        "paper_map02_research11_3": {
+            "id": "paper_map02_research11_3",
+            "names": {
+                "zh_cn": "灾害的前兆",
+                "zh_tw": "災害的前兆"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_3_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "灾害的前兆",
+                        "zh_tw": "災害的前兆"
+                    }
+                }
+            ],
+            "order": 201053005
+        },
+        "paper_map02_research11_4": {
+            "id": "paper_map02_research11_4",
+            "names": {
+                "zh_cn": "《侵蚀潮灾害应急处理手册（节选）》",
+                "zh_tw": "《侵蝕潮災害緊急應變手冊（節選）》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_4_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《侵蚀潮灾害应急处理手册（节选）》",
+                        "zh_tw": "《侵蝕潮災害緊急應變手冊（節選）》"
+                    }
+                }
+            ],
+            "order": 201053006
+        },
+        "paper_map02_research11_5": {
+            "id": "paper_map02_research11_5",
+            "names": {
+                "zh_cn": "《遂明杂俎·饮食篇》节选",
+                "zh_tw": "《遂明雜俎·飲食篇》節選"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_5_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《遂明杂俎·饮食篇》节选",
+                        "zh_tw": "《遂明雜俎·飲食篇》節選"
+                    }
+                }
+            ],
+            "order": 201053007
+        },
+        "paper_map02_research11_6": {
+            "id": "paper_map02_research11_6",
+            "names": {
+                "zh_cn": "《一份夹在书页里的信件》",
+                "zh_tw": "《一份夾在書頁裡的信件》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_6_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《一份夹在书页里的信件》",
+                        "zh_tw": "《一份夾在書頁裡的信件》"
+                    }
+                }
+            ],
+            "order": 201053008
+        },
+        "paper_map02_research11_7": {
+            "id": "paper_map02_research11_7",
+            "names": {
+                "zh_cn": "一页匆忙扯下的便签",
+                "zh_tw": "一頁匆忙撕下的便箋"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_7_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "一页匆忙扯下的便签",
+                        "zh_tw": "一頁匆忙撕下的便箋"
+                    }
+                }
+            ],
+            "order": 201053009
+        },
+        "paper_map02_research11_8": {
+            "id": "paper_map02_research11_8",
+            "names": {
+                "zh_cn": "《我的妈妈》",
+                "zh_tw": "《我的媽媽》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_8_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《我的妈妈》",
+                        "zh_tw": "《我的媽媽》"
+                    }
+                }
+            ],
+            "order": 201053010
+        },
+        "paper_map02_research11_9": {
+            "id": "paper_map02_research11_9",
+            "names": {
+                "zh_cn": "《第十四次试做型天师桩抗侵蚀实验数据简报》",
+                "zh_tw": "《第十四次試做型天師樁抗侵蝕實驗數據簡報》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_9_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《第十四次试做型天师桩抗侵蚀实验数据简报》",
+                        "zh_tw": "《第十四次試做型天師樁抗侵蝕實驗數據簡報》"
+                    }
+                }
+            ],
+            "order": 201053011
+        },
+        "paper_map02_research11_10": {
+            "id": "paper_map02_research11_10",
+            "names": {
+                "zh_cn": "疑似学徒留下的笔记",
+                "zh_tw": "疑似學徒留下的筆記"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_10_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "疑似学徒留下的笔记",
+                        "zh_tw": "疑似學徒留下的筆記"
+                    }
+                }
+            ],
+            "order": 201053012
+        },
+        "paper_map02_research11_13": {
+            "id": "paper_map02_research11_13",
+            "names": {
+                "zh_cn": "一张日记残页",
+                "zh_tw": "一張日記殘頁"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_13_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "一张日记残页",
+                        "zh_tw": "一張日記殘頁"
+                    }
+                }
+            ],
+            "order": 201053014
+        },
+        "paper_map02_16001": {
+            "id": "paper_map02_16001",
+            "names": {
+                "zh_cn": "寻觅者的留言",
+                "zh_tw": "尋覓者的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16001_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "寻觅者的留言",
+                        "zh_tw": "尋覓者的留言"
+                    }
+                }
+            ],
+            "order": 201060001
+        },
+        "paper_map02_16002": {
+            "id": "paper_map02_16002",
+            "names": {
+                "zh_cn": "《“浣清”二字考略》",
+                "zh_tw": "《「浣清」二字考略》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16002_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《“浣清”二字考略》",
+                        "zh_tw": "《「浣清」二字考略》"
+                    }
+                }
+            ],
+            "order": 201060002
+        },
+        "paper_map02_16003": {
+            "id": "paper_map02_16003",
+            "names": {
+                "zh_cn": "潦草的菜谱推演",
+                "zh_tw": "潦草的食譜推演"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16003_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "潦草的菜谱推演",
+                        "zh_tw": "潦草的食譜推演"
+                    }
+                }
+            ],
+            "order": 201060003
+        },
+        "paper_map02_16004": {
+            "id": "paper_map02_16004",
+            "names": {
+                "zh_cn": "食材备忘",
+                "zh_tw": "食材備忘"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16004_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "食材备忘",
+                        "zh_tw": "食材備忘"
+                    }
+                }
+            ],
+            "order": 201060004
+        },
+        "paper_map02_16005": {
+            "id": "paper_map02_16005",
+            "names": {
+                "zh_cn": "“手不停”的猜测",
+                "zh_tw": "「手不停」的猜測"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16005_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“手不停”的猜测",
+                        "zh_tw": "「手不停」的猜測"
+                    }
+                }
+            ],
+            "order": 201060005
+        },
+        "paper_map02_16006": {
+            "id": "paper_map02_16006",
+            "names": {
+                "zh_cn": "“跑得快”的猜测",
+                "zh_tw": "「跑得快」的猜測"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16006_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“跑得快”的猜测",
+                        "zh_tw": "「跑得快」的猜測"
+                    }
+                }
+            ],
+            "order": 201060006
+        },
+        "paper_map02_16007": {
+            "id": "paper_map02_16007",
+            "names": {
+                "zh_cn": "“大嗓门”的猜测",
+                "zh_tw": "「大嗓門」的猜測"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16007_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“大嗓门”的猜测",
+                        "zh_tw": "「大嗓門」的猜測"
+                    }
+                }
+            ],
+            "order": 201060007
+        },
+        "paper_map02_16008": {
+            "id": "paper_map02_16008",
+            "names": {
+                "zh_cn": "写生者极度狂喜后的认真留言",
+                "zh_tw": "寫生者極度狂喜後的認真留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16008_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "写生者极度狂喜后的认真留言",
+                        "zh_tw": "寫生者極度狂喜後的認真留言"
+                    }
+                }
+            ],
+            "order": 201060008
+        },
+        "paper_map02_16010": {
+            "id": "paper_map02_16010",
+            "names": {
+                "zh_cn": "待整理的采访记录",
+                "zh_tw": "待整理的採訪紀錄"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16010_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "待整理的采访记录",
+                        "zh_tw": "待整理的採訪紀錄"
+                    }
+                }
+            ],
+            "order": 201060009
+        },
+        "paper_map02_16011": {
+            "id": "paper_map02_16011",
+            "names": {
+                "zh_cn": "墨魉的留言",
+                "zh_tw": "墨魎的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16011_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "墨魉的留言",
+                        "zh_tw": "墨魎的留言"
+                    }
+                }
+            ],
+            "order": 201060010
+        },
+        "paper_map02_16012": {
+            "id": "paper_map02_16012",
+            "names": {
+                "zh_cn": "有关烟火钱的留言",
+                "zh_tw": "有關煙火錢的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16012_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有关烟火钱的留言",
+                        "zh_tw": "有關煙火錢的留言"
+                    }
+                }
+            ],
+            "order": 201060011
+        },
+        "paper_map02_16013": {
+            "id": "paper_map02_16013",
+            "names": {
+                "zh_cn": "误入者的留言",
+                "zh_tw": "誤入者的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16013_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "误入者的留言",
+                        "zh_tw": "誤入者的留言"
+                    }
+                }
+            ],
+            "order": 201060012
+        },
+        "paper_map02_16014": {
+            "id": "paper_map02_16014",
+            "names": {
+                "zh_cn": "食客的留言",
+                "zh_tw": "食客的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16014_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "食客的留言",
+                        "zh_tw": "食客的留言"
+                    }
+                }
+            ],
+            "order": 201060013
+        },
+        "paper_map02_16016": {
+            "id": "paper_map02_16016",
+            "names": {
+                "zh_cn": "注视者的沉思",
+                "zh_tw": "注視者的沉思"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16016_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "注视者的沉思（其一）",
+                        "zh_tw": "注視者的沉思（其一）"
+                    }
+                },
+                {
+                    "id": "nar_paper_map02_16016_2",
+                    "order": 2,
+                    "names": {
+                        "zh_cn": "注视者的沉思（其二）",
+                        "zh_tw": "注視者的沉思（其二）"
+                    }
+                },
+                {
+                    "id": "nar_paper_map02_16016_3",
+                    "order": 3,
+                    "names": {
+                        "zh_cn": "注视者的沉思（其三）",
+                        "zh_tw": "注視者的沉思（其三）"
+                    }
+                }
+            ],
+            "order": 201060014
+        },
+        "paper_map02_16021": {
+            "id": "paper_map02_16021",
+            "names": {
+                "zh_cn": "极度简陋的墨魉",
+                "zh_tw": "極度簡陋的墨魎"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16021_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "极度简陋的墨魉",
+                        "zh_tw": "極度簡陋的墨魎"
+                    }
+                }
+            ],
+            "order": 201060016
+        },
+        "paper_map02_16022": {
+            "id": "paper_map02_16022",
+            "names": {
+                "zh_cn": "观月者的留字",
+                "zh_tw": "觀月者的留字"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_16022_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "观月者的留字",
+                        "zh_tw": "觀月者的留字"
+                    }
+                }
+            ],
+            "order": 201060017
+        },
+        "paper_map02_research8_1": {
+            "id": "paper_map02_research8_1",
+            "names": {
+                "zh_cn": "温柔的奇闻集",
+                "zh_tw": "溫柔的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "温柔的奇闻集",
+                        "zh_tw": "溫柔的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062401
+        },
+        "paper_map02_research8_2": {
+            "id": "paper_map02_research8_2",
+            "names": {
+                "zh_cn": "爽朗的奇闻集",
+                "zh_tw": "爽朗的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_2_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "爽朗的奇闻集",
+                        "zh_tw": "爽朗的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062402
+        },
+        "paper_map02_research8_3": {
+            "id": "paper_map02_research8_3",
+            "names": {
+                "zh_cn": "有力的奇闻集",
+                "zh_tw": "有力的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_3_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有力的奇闻集",
+                        "zh_tw": "有力的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062403
+        },
+        "paper_map02_research8_4": {
+            "id": "paper_map02_research8_4",
+            "names": {
+                "zh_cn": "微醺的奇闻集",
+                "zh_tw": "微醺的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_4_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "微醺的奇闻集",
+                        "zh_tw": "微醺的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062404
+        },
+        "paper_map02_research8_5": {
+            "id": "paper_map02_research8_5",
+            "names": {
+                "zh_cn": "火热的奇闻集",
+                "zh_tw": "火熱的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_5_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "火热的奇闻集",
+                        "zh_tw": "火熱的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062405
+        },
+        "paper_map02_research8_6": {
+            "id": "paper_map02_research8_6",
+            "names": {
+                "zh_cn": "超然的奇闻集",
+                "zh_tw": "超然的奇聞集"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research8_6_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "超然的奇闻集",
+                        "zh_tw": "超然的奇聞集"
+                    }
+                }
+            ],
+            "order": 201062406
+        },
+        "report_map02_research8_7": {
+            "id": "report_map02_research8_7",
+            "names": {
+                "zh_cn": "被妥善保存的信纸",
+                "zh_tw": "被妥善保存的信紙"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_report_map02_research8_7_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "被妥善保存的信纸",
+                        "zh_tw": "被妥善保存的信紙"
+                    }
+                }
+            ],
+            "order": 201062407
+        },
+        "paper_map02_research10_1": {
+            "id": "paper_map02_research10_1",
+            "names": {
+                "zh_cn": "给大小姐的信（草稿）",
+                "zh_tw": "給大小姐的信（草稿）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research10_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "给大小姐的信（草稿）",
+                        "zh_tw": "給大小姐的信（草稿）"
+                    }
+                }
+            ],
+            "order": 201062801
+        },
+        "paper_map02_research10_2": {
+            "id": "paper_map02_research10_2",
+            "names": {
+                "zh_cn": "无奈墨魉的留字",
+                "zh_tw": "無奈墨魎的留字"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research10_2_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "无奈墨魉的留字",
+                        "zh_tw": "無奈墨魎的留字"
+                    }
+                }
+            ],
+            "order": 201062802
+        },
+        "paper_map02_research10_3": {
+            "id": "paper_map02_research10_3",
+            "names": {
+                "zh_cn": "思考者的留言",
+                "zh_tw": "思考者的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research10_3_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "思考者的留言",
+                        "zh_tw": "思考者的留言"
+                    }
+                }
+            ],
+            "order": 201062803
+        },
+        "paper_map02_research10_4": {
+            "id": "paper_map02_research10_4",
+            "names": {
+                "zh_cn": "墨魉的欢快留言",
+                "zh_tw": "墨魎的歡快留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research10_4_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "墨魉的欢快留言",
+                        "zh_tw": "墨魎的歡快留言"
+                    }
+                }
+            ],
+            "order": 201062804
+        },
         "digital_sm1l1m4_1": {
             "id": "digital_sm1l1m4_1",
             "names": {
@@ -9084,6 +10281,75 @@
                 }
             ],
             "order": 201050019
+        },
+        "digital_map02_research11_14": {
+            "id": "digital_map02_research11_14",
+            "names": {
+                "zh_cn": "建城缘由考",
+                "zh_tw": "建城緣由考"
+            },
+            "page": "text",
+            "fileCategory": "digital",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_digital_map02_research11_14_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "建城缘由考",
+                        "zh_tw": "建城緣由考"
+                    }
+                }
+            ],
+            "order": 201053002
+        },
+        "digital_map02_research11_12": {
+            "id": "digital_map02_research11_12",
+            "names": {
+                "zh_cn": "醒时钟维修日志",
+                "zh_tw": "醒時鐘維修日誌"
+            },
+            "page": "text",
+            "fileCategory": "digital",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_digital_map02_research11_12_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "醒时钟检修日志",
+                        "zh_tw": "醒時鐘檢修日誌"
+                    }
+                }
+            ],
+            "order": 201053003
+        },
+        "paper_map02_research11_11": {
+            "id": "paper_map02_research11_11",
+            "names": {
+                "zh_cn": "遗留的紧急通信记录",
+                "zh_tw": "遺留的緊急通訊紀錄"
+            },
+            "page": "text",
+            "fileCategory": "digital",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research11_11_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "遗留的紧急通信记录",
+                        "zh_tw": "遺留的緊急通訊紀錄"
+                    }
+                }
+            ],
+            "order": 201053013
         },
         "collection_gm01m17": {
             "id": "collection_gm01m17",
@@ -11017,6 +12283,52 @@
             ],
             "order": 1050003
         },
+        "document_v1d6_1": {
+            "id": "document_v1d6_1",
+            "names": {
+                "zh_cn": "祀的画",
+                "zh_tw": "祀的畫"
+            },
+            "page": "document",
+            "fileCategory": "document",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_document_v1d6_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "祀的画",
+                        "zh_tw": "祀的畫"
+                    }
+                }
+            ],
+            "order": 1060001
+        },
+        "document_v1d6_2": {
+            "id": "document_v1d6_2",
+            "names": {
+                "zh_cn": "化物",
+                "zh_tw": "化物"
+            },
+            "page": "document",
+            "fileCategory": "document",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_document_v1d6_2_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "化物",
+                        "zh_tw": "化物"
+                    }
+                }
+            ],
+            "order": 1060002
+        },
         "report_map01_research1_17": {
             "id": "report_map01_research1_17",
             "names": {
@@ -11384,6 +12696,811 @@
                 }
             ],
             "order": 201053401
+        },
+        "report_map02_research11_1": {
+            "id": "report_map02_research11_1",
+            "names": {
+                "zh_cn": "有关“遂明”的调查报告",
+                "zh_tw": "有關「遂明」的調查報告"
+            },
+            "page": "document",
+            "fileCategory": "report",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_report_map02_research11_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有关“遂明”的调查报告",
+                        "zh_tw": "有關「遂明」的調查報告"
+                    }
+                }
+            ],
+            "order": 201053001
+        },
+        "report_map02_research8_8": {
+            "id": "report_map02_research8_8",
+            "names": {
+                "zh_cn": "奇人辑录",
+                "zh_tw": "奇人輯錄"
+            },
+            "page": "document",
+            "fileCategory": "report",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_report_map02_research8_8_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "奇人辑录",
+                        "zh_tw": "奇人輯錄"
+                    }
+                }
+            ],
+            "order": 201062408
+        },
+        "report_map02_research10_5": {
+            "id": "report_map02_research10_5",
+            "names": {
+                "zh_cn": "有关化物的行为方式的调查报告",
+                "zh_tw": "有關化物的行為方式的調查報告"
+            },
+            "page": "document",
+            "fileCategory": "report",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_report_map02_research10_5_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有关化物的行为方式的调查报告",
+                        "zh_tw": "有關化物的行為方式的調查報告"
+                    }
+                }
+            ],
+            "order": 201062805
+        },
+        "collection_map02_17025": {
+            "id": "collection_map02_17025",
+            "names": {
+                "zh_cn": "小刻的作战计划",
+                "zh_tw": "小刻的作戰計劃"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17025_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "小刻的作战计划",
+                        "zh_tw": "小刻的作戰計劃"
+                    }
+                }
+            ],
+            "order": 201070024
+        },
+        "collection_map02_17026": {
+            "id": "collection_map02_17026",
+            "names": {
+                "zh_cn": "分享时刻",
+                "zh_tw": "分享時刻"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17026_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "分享时刻",
+                        "zh_tw": "分享時刻"
+                    }
+                }
+            ],
+            "order": 201070025
+        },
+        "collection_map02_17027": {
+            "id": "collection_map02_17027",
+            "names": {
+                "zh_cn": "小刻的塔卫二冒险",
+                "zh_tw": "小刻的塔衛二冒險"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17027_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "小刻的塔卫二冒险",
+                        "zh_tw": "小刻的塔衛二冒險"
+                    }
+                }
+            ],
+            "order": 201070026
+        },
+        "collection_map02_17028": {
+            "id": "collection_map02_17028",
+            "names": {
+                "zh_cn": "“不可能的合唱”",
+                "zh_tw": "「不可能的合唱」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17028_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“不可能的合唱”",
+                        "zh_tw": "「不可能的合唱」"
+                    }
+                }
+            ],
+            "order": 201070001
+        },
+        "collection_map02_17029": {
+            "id": "collection_map02_17029",
+            "names": {
+                "zh_cn": "“疯狂挑战”",
+                "zh_tw": "「瘋狂挑戰」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17029_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“疯狂挑战”",
+                        "zh_tw": "「瘋狂挑戰」"
+                    }
+                }
+            ],
+            "order": 201070002
+        },
+        "collection_map02_17030": {
+            "id": "collection_map02_17030",
+            "names": {
+                "zh_cn": "“神秘嘉宾”",
+                "zh_tw": "「神秘嘉賓」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17030_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“神秘嘉宾”",
+                        "zh_tw": "「神秘嘉賓」"
+                    }
+                }
+            ],
+            "order": 201070003
+        },
+        "collection_map02_17031": {
+            "id": "collection_map02_17031",
+            "names": {
+                "zh_cn": "“宿醉如泥”",
+                "zh_tw": "「宿醉如泥」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17031_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“宿醉如泥”",
+                        "zh_tw": "「宿醉如泥」"
+                    }
+                }
+            ],
+            "order": 201070004
+        },
+        "collection_map02_17032": {
+            "id": "collection_map02_17032",
+            "names": {
+                "zh_cn": "“胜利纪念”",
+                "zh_tw": "「勝利紀念」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17032_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“胜利纪念”",
+                        "zh_tw": "「勝利紀念」"
+                    }
+                }
+            ],
+            "order": 201070005
+        },
+        "collection_map02_17033": {
+            "id": "collection_map02_17033",
+            "names": {
+                "zh_cn": "“力量对决”",
+                "zh_tw": "「力量對決」"
+            },
+            "page": "text",
+            "fileCategory": "collection",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_collection_map02_17033_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "“力量对决”",
+                        "zh_tw": "「力量對決」"
+                    }
+                }
+            ],
+            "order": 201070006
+        },
+        "paper_map02_17010": {
+            "id": "paper_map02_17010",
+            "names": {
+                "zh_cn": "有关甚大裂隙的陈旧记录",
+                "zh_tw": "有關甚大裂隙的陳舊紀錄"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17010_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有关甚大裂隙的陈旧记录",
+                        "zh_tw": "有關甚大裂隙的陳舊紀錄"
+                    }
+                }
+            ],
+            "order": 201070008
+        },
+        "paper_map02_17020": {
+            "id": "paper_map02_17020",
+            "names": {
+                "zh_cn": "一份手写的工作日志",
+                "zh_tw": "一份手寫的工作日誌"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17020_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "一份手写的工作日志",
+                        "zh_tw": "一份手寫的工作日誌"
+                    }
+                }
+            ],
+            "order": 201070019
+        },
+        "digital_map02_17015": {
+            "id": "digital_map02_17015",
+            "names": {
+                "zh_cn": "遗留的处理记录",
+                "zh_tw": "遺留的處理紀錄"
+            },
+            "page": "text",
+            "fileCategory": "digital",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_digital_map02_17015_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "遗留的处理记录",
+                        "zh_tw": "遺留的處理紀錄"
+                    }
+                }
+            ],
+            "order": 201070013
+        },
+        "digital_map02_17017": {
+            "id": "digital_map02_17017",
+            "names": {
+                "zh_cn": "一份年代不明的录音记录",
+                "zh_tw": "一份年代不明的錄音紀錄"
+            },
+            "page": "text",
+            "fileCategory": "digital",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_digital_map02_17017_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "一份年代不明的录音记录",
+                        "zh_tw": "一份年代不明的錄音紀錄"
+                    }
+                }
+            ],
+            "order": 201070015
+        },
+        "paper_map02_17011": {
+            "id": "paper_map02_17011",
+            "names": {
+                "zh_cn": "误入者的留言",
+                "zh_tw": "誤入者的留言"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17011_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "误入者的留言",
+                        "zh_tw": "誤入者的留言"
+                    }
+                }
+            ],
+            "order": 201070009
+        },
+        "paper_map02_research14_2": {
+            "id": "paper_map02_research14_2",
+            "names": {
+                "zh_cn": "行程记录（二）",
+                "zh_tw": "行程紀錄（二）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research14_2_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "行程记录（二）",
+                        "zh_tw": "行程紀錄（二）"
+                    }
+                }
+            ],
+            "order": 201073602
+        },
+        "paper_map02_research14_3": {
+            "id": "paper_map02_research14_3",
+            "names": {
+                "zh_cn": "误入者的挣扎",
+                "zh_tw": "誤入者的掙扎"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research14_3_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "误入者的挣扎",
+                        "zh_tw": "誤入者的掙扎"
+                    }
+                }
+            ],
+            "order": 201073603
+        },
+        "paper_map02_17016": {
+            "id": "paper_map02_17016",
+            "names": {
+                "zh_cn": "《实验β区育种与制肥手册（节选）》",
+                "zh_tw": "《實驗β區育種與製肥手冊（節選）》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17016_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《实验β区育种与制肥手册（节选）》",
+                        "zh_tw": "《實驗β區育種與製肥手冊（節選）》"
+                    }
+                }
+            ],
+            "order": 201070014
+        },
+        "document_v1d7_1": {
+            "id": "document_v1d7_1",
+            "names": {
+                "zh_cn": "杜-舒比纳大坝",
+                "zh_tw": "杜-舒比納大壩"
+            },
+            "page": "document",
+            "fileCategory": "document",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_document_v1d7_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "杜-舒比纳大坝",
+                        "zh_tw": "杜-舒比納大壩"
+                    }
+                }
+            ],
+            "order": 1070001
+        },
+        "paper_map02_17022": {
+            "id": "paper_map02_17022",
+            "names": {
+                "zh_cn": "关于种植试验场L329特殊事件的处理方案",
+                "zh_tw": "關於種植試驗場L329特殊事件的處理方案"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17022_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "关于种植试验场L329特殊事件的处理方案",
+                        "zh_tw": "關於種植試驗場L329特殊事件的處理方案"
+                    }
+                }
+            ],
+            "order": 201070021
+        },
+        "paper_map02_17014": {
+            "id": "paper_map02_17014",
+            "names": {
+                "zh_cn": "各类蘑菇的培育记录",
+                "zh_tw": "各類蘑菇的培育紀錄"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17014_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "各类蘑菇的培育记录",
+                        "zh_tw": "各類蘑菇的培育紀錄"
+                    }
+                }
+            ],
+            "order": 201070012
+        },
+        "paper_map02_17024": {
+            "id": "paper_map02_17024",
+            "names": {
+                "zh_cn": "手记的残页",
+                "zh_tw": "手記的殘頁"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17024_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "手记的残页",
+                        "zh_tw": "手記的殘頁"
+                    }
+                }
+            ],
+            "order": 201070023
+        },
+        "paper_map02_research14_1": {
+            "id": "paper_map02_research14_1",
+            "names": {
+                "zh_cn": "陈旧的运行检查日志",
+                "zh_tw": "陳舊的運作檢查日誌"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research14_1_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "陈旧的运行检查日志",
+                        "zh_tw": "陳舊的運作檢查日誌"
+                    }
+                }
+            ],
+            "order": 201073601
+        },
+        "paper_map02_17009": {
+            "id": "paper_map02_17009",
+            "names": {
+                "zh_cn": "行程记录（一）",
+                "zh_tw": "行程紀錄（一）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17009_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "行程记录（一）",
+                        "zh_tw": "行程紀錄（一）"
+                    }
+                }
+            ],
+            "order": 201070007
+        },
+        "paper_map02_17006": {
+            "id": "paper_map02_17006",
+            "names": {
+                "zh_cn": "《试验层紧急情况处理手册》",
+                "zh_tw": "《試驗層緊急情況處理手冊》"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17006_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "《试验层紧急情况处理手册》",
+                        "zh_tw": "《試驗層緊急情況處理手冊》"
+                    }
+                }
+            ],
+            "order": 201070017
+        },
+        "paper_map02_17012": {
+            "id": "paper_map02_17012",
+            "names": {
+                "zh_cn": "行程记录（三）",
+                "zh_tw": "行程紀錄（三）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17012_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "行程记录（三）",
+                        "zh_tw": "行程紀錄（三）"
+                    }
+                }
+            ],
+            "order": 201070010
+        },
+        "paper_map02_17013": {
+            "id": "paper_map02_17013",
+            "names": {
+                "zh_cn": "E21实验记录",
+                "zh_tw": "E21實驗紀錄"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17013_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "E21实验记录",
+                        "zh_tw": "E21實驗紀錄"
+                    }
+                }
+            ],
+            "order": 201070011
+        },
+        "paper_map02_17018": {
+            "id": "paper_map02_17018",
+            "names": {
+                "zh_cn": "未署名的手记（二）",
+                "zh_tw": "未署名的手記（二）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17018_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "未署名的手记（二）",
+                        "zh_tw": "未署名的手記（二）"
+                    }
+                }
+            ],
+            "order": 201070016
+        },
+        "paper_map02_17019": {
+            "id": "paper_map02_17019",
+            "names": {
+                "zh_cn": "发黄的内部通报文件",
+                "zh_tw": "發黃的內部通報文件"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17019_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "发黄的内部通报文件",
+                        "zh_tw": "發黃的內部通報文件"
+                    }
+                }
+            ],
+            "order": 201070018
+        },
+        "paper_map02_17021": {
+            "id": "paper_map02_17021",
+            "names": {
+                "zh_cn": "未署名的手记（一）",
+                "zh_tw": "未署名的手記（一）"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17021_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "未署名的手记（一）",
+                        "zh_tw": "未署名的手記（一）"
+                    }
+                }
+            ],
+            "order": 201070020
+        },
+        "paper_map02_17023": {
+            "id": "paper_map02_17023",
+            "names": {
+                "zh_cn": "关于特殊实验肥料HF31924075的最终处理报告",
+                "zh_tw": "關於特殊實驗肥料HF31924075的最終處理報告"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_17023_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "关于特殊实验肥料HF31924075的最终处理报告",
+                        "zh_tw": "關於特殊實驗肥料HF31924075的最終處理報告"
+                    }
+                }
+            ],
+            "order": 201070022
+        },
+        "report_map02_research14_5": {
+            "id": "report_map02_research14_5",
+            "names": {
+                "zh_cn": "有关杜-舒比纳大坝建设细节的调查报告",
+                "zh_tw": "有關杜-舒比納大壩建設細節的調查報告"
+            },
+            "page": "document",
+            "fileCategory": "report",
+            "tagIds": [
+                "document"
+            ],
+            "pages": [
+                {
+                    "id": "nar_report_map02_research14_5_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "有关杜-舒比纳大坝建设细节的调查报告",
+                        "zh_tw": "有關杜-舒比納大壩建設細節的調查報告"
+                    }
+                }
+            ],
+            "order": 201073605
+        },
+        "paper_map02_research14_4": {
+            "id": "paper_map02_research14_4",
+            "names": {
+                "zh_cn": "监测者的抱怨",
+                "zh_tw": "監測者的抱怨"
+            },
+            "page": "text",
+            "fileCategory": "paper",
+            "tagIds": [
+                "text"
+            ],
+            "pages": [
+                {
+                    "id": "nar_paper_map02_research14_4_1",
+                    "order": 1,
+                    "names": {
+                        "zh_cn": "监测者的抱怨",
+                        "zh_tw": "監測者的抱怨"
+                    }
+                }
+            ],
+            "order": 201073604
         }
     }
 }

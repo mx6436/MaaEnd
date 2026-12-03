@@ -1,6 +1,6 @@
 {
     "AutoDeliveryRouteDepotDomain2Lv002Depot1": {
-        "desc": "AutoDelivery 仓储路线：前往武陵城仓储节点（domain_2_lv002_depot_1）",
+        "desc": "AutoDelivery 仓储路线：前往武陵城仓储节点(domain_2_lv002_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -13,7 +13,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        956.407,
+                        1052.407,
                         1831.725
                     ],
                     "target_deck_y": 278.757,
@@ -22,13 +22,14 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        950.498,
-                        1832.767
+                        1047.975,
+                        1832.507
                     ],
                     "target_deck_y": 278.757
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -42,7 +43,7 @@
         }
     },
     "AutoDeliveryRouteDepotDomain2Lv002Depot1WithZipline": {
-        "desc": "AutoDelivery 仓储路线：前往武陵城仓储节点，允许使用滑索（domain_2_lv002_depot_1）",
+        "desc": "AutoDelivery 仓储路线：前往武陵城仓储节点，允许使用滑索(domain_2_lv002_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -55,7 +56,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        956.407,
+                        1052.407,
                         1831.725
                     ],
                     "target_deck_y": 278.757,
@@ -64,13 +65,14 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        950.498,
-                        1832.767
+                        1047.975,
+                        1832.507
                     ],
                     "target_deck_y": 278.757
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -84,7 +86,7 @@
         }
     },
     "AutoDeliveryRouteDepotRetryDomain2Lv002Depot1": {
-        "desc": "AutoDelivery 仓储站位修正路线：武陵城仓储节点（domain_2_lv002_depot_1）",
+        "desc": "AutoDelivery 仓储站位修正路线：武陵城仓储节点(domain_2_lv002_depot_1)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -97,7 +99,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        956.407,
+                        1052.407,
                         1831.725
                     ],
                     "target_deck_y": 278.757,
@@ -106,12 +108,13 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        950.498,
-                        1832.767
+                        1047.975,
+                        1832.507
                     ],
                     "target_deck_y": 278.757
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -125,7 +128,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00201": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往苏白易（deliver_target_map02_lv002_01）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往苏白易(deliver_target_map02_lv002_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -138,13 +141,32 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        538.031,
+                        634.031,
                         1250.27
                     ],
-                    "target_deck_y": 275.148
+                    "target_deck_y": 275.148,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        634.031,
+                        1250.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "苏白易",
+                        "蘇白易",
+                        "(?i)Su\\s*Baiyi",
+                        "スー・バイイー",
+                        "소백이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -158,7 +180,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00201WithZipline": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往苏白易，允许使用滑索（deliver_target_map02_lv002_01）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往苏白易，允许使用滑索(deliver_target_map02_lv002_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -171,13 +193,32 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        538.031,
+                        634.031,
                         1250.27
                     ],
-                    "target_deck_y": 275.148
+                    "target_deck_y": 275.148,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        634.031,
+                        1250.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "苏白易",
+                        "蘇白易",
+                        "(?i)Su\\s*Baiyi",
+                        "スー・バイイー",
+                        "소백이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -191,7 +232,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00201": {
-        "desc": "AutoDelivery 终点站位修正路线：苏白易（deliver_target_map02_lv002_01）",
+        "desc": "AutoDelivery 终点站位修正路线：苏白易(deliver_target_map02_lv002_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -204,7 +245,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        543.995,
+                        639.995,
                         1250.922
                     ],
                     "target_deck_y": 275.148,
@@ -213,12 +254,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        538.031,
+                        634.031,
                         1250.27
                     ],
-                    "target_deck_y": 275.148
+                    "target_deck_y": 275.148,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        634.031,
+                        1250.27
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "苏白易",
+                        "蘇白易",
+                        "(?i)Su\\s*Baiyi",
+                        "スー・バイイー",
+                        "소백이"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -232,7 +292,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00202": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往普里莫·林德（deliver_target_map02_lv002_02）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往普里莫·林德(deliver_target_map02_lv002_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -245,13 +305,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        461.92,
+                        557.92,
                         1712.802
                     ],
-                    "target_deck_y": 315.37
+                    "target_deck_y": 315.37,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        557.92,
+                        1712.802
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "普里莫·林德",
+                        "(?i)Primo\\s*Linde",
+                        "プリモ・リンデ",
+                        "프리모 린데"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -265,7 +343,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00202WithZipline": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往普里莫·林德，允许使用滑索（deliver_target_map02_lv002_02）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往普里莫·林德，允许使用滑索(deliver_target_map02_lv002_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -278,13 +356,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        461.92,
+                        557.92,
                         1712.802
                     ],
-                    "target_deck_y": 315.37
+                    "target_deck_y": 315.37,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        557.92,
+                        1712.802
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "普里莫·林德",
+                        "(?i)Primo\\s*Linde",
+                        "プリモ・リンデ",
+                        "프리모 린데"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -298,7 +394,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00202": {
-        "desc": "AutoDelivery 终点站位修正路线：普里莫·林德（deliver_target_map02_lv002_02）",
+        "desc": "AutoDelivery 终点站位修正路线：普里莫·林德(deliver_target_map02_lv002_02)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -311,7 +407,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        467.918,
+                        563.918,
                         1712.648
                     ],
                     "target_deck_y": 315.37,
@@ -320,12 +416,30 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        461.92,
+                        557.92,
                         1712.802
                     ],
-                    "target_deck_y": 315.37
+                    "target_deck_y": 315.37,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        557.92,
+                        1712.802
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "普里莫·林德",
+                        "(?i)Primo\\s*Linde",
+                        "プリモ・リンデ",
+                        "프리모 린데"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -339,7 +453,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00203": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往于施（deliver_target_map02_lv002_03）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往于施(deliver_target_map02_lv002_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -352,13 +466,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        894.615,
+                        990.615,
                         1408.425
                     ],
-                    "target_deck_y": 265.279
+                    "target_deck_y": 265.279,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        990.615,
+                        1408.425
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "于施",
+                        "(?i)Yu\\s*Shi",
+                        "ユウ・シー",
+                        "우시"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -372,7 +504,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv00203WithZipline": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往于施，允许使用滑索（deliver_target_map02_lv002_03）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往于施，允许使用滑索(deliver_target_map02_lv002_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -385,13 +517,31 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        894.615,
+                        990.615,
                         1408.425
                     ],
-                    "target_deck_y": 265.279
+                    "target_deck_y": 265.279,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        990.615,
+                        1408.425
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "于施",
+                        "(?i)Yu\\s*Shi",
+                        "ユウ・シー",
+                        "우시"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -405,7 +555,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv00203": {
-        "desc": "AutoDelivery 终点站位修正路线：于施（deliver_target_map02_lv002_03）",
+        "desc": "AutoDelivery 终点站位修正路线：于施(deliver_target_map02_lv002_03)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -418,7 +568,7 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        894.822,
+                        990.822,
                         1414.421
                     ],
                     "target_deck_y": 265.279,
@@ -427,12 +577,30 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        894.615,
+                        990.615,
                         1408.425
                     ],
-                    "target_deck_y": 265.279
+                    "target_deck_y": 265.279,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        990.615,
+                        1408.425
+                    ],
+                    "required": true,
+                    "interact_text": [
+                        "于施",
+                        "(?i)Yu\\s*Shi",
+                        "ユウ・シー",
+                        "우시"
+                    ],
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -446,7 +614,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv002Recycle01": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往火锅探店达人（deliver_target_map02_lv002_recycle_01）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往火锅探店达人(deliver_target_map02_lv002_recycle_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -459,8 +627,8 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1656.773
+                        608.093,
+                        1656.682
                     ],
                     "target_deck_y": 325.819,
                     "required": true
@@ -468,13 +636,28 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1650.773
+                        609.135,
+                        1652.273
                     ],
-                    "target_deck_y": 325.819
+                    "target_deck_y": 325.819,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        609.135,
+                        1652.273
+                    ],
+                    "required": true,
+                    "interact_text": {
+                        "node": "AutoDeliverySubmitGoodsInteractText"
+                    },
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": false
+            "zip": false,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -488,7 +671,7 @@
         }
     },
     "AutoDeliveryRouteDestinationDeliverTargetMap02Lv002Recycle01WithZipline": {
-        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往火锅探店达人，允许使用滑索（deliver_target_map02_lv002_recycle_01）",
+        "desc": "AutoDelivery 终点路线：从武陵城仓储节点前往火锅探店达人，允许使用滑索(deliver_target_map02_lv002_recycle_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -501,8 +684,8 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1656.773
+                        608.093,
+                        1656.682
                     ],
                     "target_deck_y": 325.819,
                     "required": true
@@ -510,13 +693,28 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1650.773
+                        609.135,
+                        1652.273
                     ],
-                    "target_deck_y": 325.819
+                    "target_deck_y": 325.819,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        609.135,
+                        1652.273
+                    ],
+                    "required": true,
+                    "interact_text": {
+                        "node": "AutoDeliverySubmitGoodsInteractText"
+                    },
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
             ],
-            "zip": true
+            "zip": true,
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,
@@ -530,7 +728,7 @@
         }
     },
     "AutoDeliveryRouteDestinationRetryDeliverTargetMap02Lv002Recycle01": {
-        "desc": "AutoDelivery 终点站位修正路线：火锅探店达人（deliver_target_map02_lv002_recycle_01）",
+        "desc": "AutoDelivery 终点站位修正路线：火锅探店达人(deliver_target_map02_lv002_recycle_01)",
         "pre_delay": 0,
         "action": "Custom",
         "custom_action": "MapNavigateAction",
@@ -543,8 +741,8 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1656.773
+                        608.093,
+                        1656.682
                     ],
                     "target_deck_y": 325.819,
                     "required": true
@@ -552,12 +750,27 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        513.135,
-                        1650.773
+                        609.135,
+                        1652.273
                     ],
-                    "target_deck_y": 325.819
+                    "target_deck_y": 325.819,
+                    "required": true
+                },
+                {
+                    "action": "INTERACT",
+                    "target": [
+                        609.135,
+                        1652.273
+                    ],
+                    "required": true,
+                    "interact_text": {
+                        "node": "AutoDeliverySubmitGoodsInteractText"
+                    },
+                    "interact_scan": "AutoDeliverySubmitGoodsInteractScan",
+                    "interact_rec": true
                 }
-            ]
+            ],
+            "heading_source": "camera"
         },
         "post_delay": 0,
         "rate_limit": 0,

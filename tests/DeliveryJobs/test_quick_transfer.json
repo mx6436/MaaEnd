@@ -1,0 +1,40 @@
+{
+    "configs": {
+        "name": "转交委托，测试调度申请与快速转交",
+        "resource": "官服",
+        "controller": [
+            "Win32",
+            "CloudWeb",
+            "ADB",
+            "CloudADB"
+        ],
+        "imageRoot": "DeliveryJobs"
+    },
+    "cases": [
+        {
+            "name": "调度申请：识别「快速转交」按钮",
+            "image": "调度申请.png",
+            "hits": [
+                "DeliveryJobsInCargoRedistributionBid",
+                "DeliveryJobsQuickTransfer"
+            ]
+        },
+        {
+            "name": "「快速转交」确认弹窗",
+            "image": "快速转交确认.png",
+            "hits": [
+                "DeliveryJobsQuickTransferConfirm",
+                "DeliveryJobsCheckQuickTransferConfirmText",
+                "DeliveryJobsDontRemindAgainForToday"
+            ]
+        },
+        {
+            "name": "转交完成后的获得奖励界面",
+            "image": "获得奖励.png",
+            "hits": [
+                "DeliveryJobsCheckRewardHeader",
+                "DeliveryJobsQuickTransferReward"
+            ]
+        }
+    ]
+}

@@ -12,32 +12,25 @@
         }
     },
     "GotoTriggerPointMaybeTeleport_WLSwordVaultDale": {
-        "desc": "判断是否需要传送到最近锚点",
-        "recognition": {
-            "type": "Or",
+        "desc": "强制传送到最近锚点后前往激发点",
+        "max_hit": 3, // 连续传送重走的上限，计数在 AutoEssenceDispatcher 清零
+        "action": {
+            "type": "Custom",
             "param": {
-                "any_of": [
-                    "__GotoTriggerPointNearAnchor_WLSwordVaultDale",
-                    "__GotoTriggerPointNearTrigger_WLSwordVaultDale"
-                ]
+                "custom_action": "SubTask",
+                "custom_action_param": {
+                    "sub": [
+                        "SceneEnterWorldWulingSwordVaultDaleDeepGorgeVault"
+                    ]
+                }
             }
         },
-        "inverse": true,
         "next": [
-            "[JumpBack]__GotoTriggerPointTeleportOnce_WLSwordVaultDale",
             "GotoTriggerPointMove_WLSwordVaultDale"
         ],
         "focus": {
             "Node.Action.Starting": "✈️准备传送到最近锚点"
         }
-    },
-    "__GotoTriggerPointTeleportOnce_WLSwordVaultDale": {
-        "max_hit": 1,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "SceneEnterWorldWulingSwordVaultDale3"
-        ]
     },
     "GotoTriggerPointMove_WLSwordVaultDale": {
         "action": {
@@ -53,7 +46,7 @@
                         {
                             "action": "NAVMESH",
                             "target": [
-                                1632.11,
+                                1728.11,
                                 2703.9
                             ]
                         }
@@ -85,18 +78,29 @@
                             "action": "ZONE",
                             "zone_id": "Wuling_Base"
                         },
-                        [
-                            1641.94,
-                            2702.1,
-                            true
-                        ]
+                        {
+                            "action": "INTERACT",
+                            "target": [
+                                1737.94,
+                                2702.1
+                            ],
+                            "strict_arrival": true,
+                            "interact_text": {
+                                "node": "__AutoEssenceRecoApproachInteractText"
+                            },
+                            "interact_scan": "__AutoEssenceRecoApproachInteractScan",
+                            "interact_rec": true
+                        }
                     ]
                 }
             }
         },
         "post_delay": 1500,
         "next": [
-            "AutoEssenceInteract"
+            "AutoEssenceDispatcher"
+        ],
+        "on_error": [
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
         ],
         "focus": {
             "Node.Action.Starting": "🚶正在前往激发点",
@@ -117,7 +121,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1594.58,
+                        1690.58,
                         2685.93,
                         11.82,
                         12.41
@@ -135,7 +139,7 @@
                 "custom_recognition_param": {
                     "zone_id": "Wuling_Base",
                     "target": [
-                        1628.75,
+                        1724.75,
                         2690.26,
                         21.07,
                         20.38

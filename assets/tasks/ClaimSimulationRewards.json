@@ -3,9 +3,14 @@
         {
             "name": "ClaimSimulationRewards",
             "label": "$task.ClaimSimulationRewards.label",
-            "description": "$task.ClaimSimulationRewards.description",
             "entry": "SimSpaceEntry",
+            "description": "$task.ClaimSimulationRewards.description",
+            "group": [
+                "other_menu"
+            ],
             "controller": [
+                // TODO: CloudWeb 尚未实机验证，验证通过后取消注释
+                // "CloudWeb",
                 "Linux-Gamescope",
                 "Linux-ScreenCast",
                 "Linux-Wlroots",
@@ -15,9 +20,6 @@
             ],
             "option": [
                 "ClaimSimulationArea"
-            ],
-            "group": [
-                "other_menu"
             ]
         }
     ],
@@ -25,7 +27,6 @@
         "ClaimSimulationArea": {
             "type": "select",
             "label": "$option.ClaimSimulationArea.label",
-            "default_case": "ValleyIV",
             "cases": [
                 {
                     "name": "ValleyIV",
@@ -61,7 +62,8 @@
                         }
                     }
                 }
-            ]
+            ],
+            "default_case": "ValleyIV"
         }
     }
 }

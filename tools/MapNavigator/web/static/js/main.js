@@ -22,10 +22,25 @@ import {Camera} from "./camera.js";
 import {Renderer} from "./gl/renderer.js";
 import {Overlay} from "./gl/overlay.js";
 import {formatHeading, transformHeading} from "./heading.js";
-import {buildEditPreviewPlan} from "./edit_preview.js";
+import {buildEditPreviewPlan, routePreviewData, routePreviewForDisplay, routePreviewStatus} from "./edit_preview.js";
 import {advanceQuickRouteTest, buildQuickRouteTestRequest} from "./quick_route_test.js";
 import {applyAssertRectDrag, assertRectCursor, hitTestAssertRect, normalizeAssertRect} from "./assert_rect.js";
 import {EscapeAction, resolveEscapeAction} from "./escape_action.js";
+import {
+  BoxSelection,
+  LEFT_PANEL_FIT_OFFSET,
+  PanGesture,
+  ZOOM_IN_FACTOR,
+  ZOOM_OUT_FACTOR,
+  bindTemporaryPan,
+  canvasPoint,
+  isFormField,
+  isZoomInKey,
+  isZoomOutKey,
+  movedExceeded,
+  observeSize,
+  wheelZoomFactor,
+} from "./map_view.js";
 import {NavmeshField} from "./navmesh_field.js";
 import {
   addPoly,
@@ -39,7 +54,7 @@ import {
   zonePolys,
 } from "./nogo_zones.js";
 import {AppState, Mode} from "./state.js";
-import {logZiplineGeometry, logZiplineTowers, parseMapNavigatorLog} from "./log_analysis.js";
+import {logRunSegment, logZiplineGeometry, logZiplineTowers, parseMapNavigatorLog} from "./log_analysis.js";
 import {groupLogInputFiles, openZipArchive, selectMaaEndArchiveEntries} from "./log_archive.js";
 import {
   listZiplineAccounts,
@@ -54,12 +69,15 @@ import {
   ACTION_MENU_NAMES,
   ACTION_COLORS,
   ACTION_MENU_TYPES,
+  findFieldsOf,
   getPointActions,
   matchTargetDeckHeight,
   normalizeZoneId,
+  triggerNodeOf,
 } from "./model.js";
 import {compactNumber, roundHalfEven} from "./rounding.js";
 import {initFeedback, setStatus} from "./ui/toast.js";
+import {copyText} from "./ui/clipboard.js";
 import {nextWheelSelectIndex} from "./ui/select.js";
 import {ConnectionPanel} from "./ui/connection.js";
 import {RecordingController} from "./ui/recording.js";
@@ -85,14 +103,11 @@ import {
   RecordingSocket,
 } from "./rpc.js";
 
-const DRAG_ACTIVATION_DISTANCE = 4; // px (tk RouteEditorApp.DRAG_ACTIVATION_DISTANCE)
 // Pick radii (canvas px) for a selected no-go polygon: its vertex handles, then its edges.
 const NOGO_HANDLE_RADIUS = 7;
 const NOGO_EDGE_RADIUS = 6;
 const NAVMESH_PROBE_SNAP_RADIUS = 5.0;
 const LOAD_POLL_MS = 400;
-// CSS px the floating left column covers (gap + card + gap); fit-view centers in the rest.
-const LEFT_PANEL_FIT_OFFSET = 324;
 // World px kept around locate markers when framing them.
 const LOCATE_HINT_FIT_PADDING = 200;
 // 后端展开一条片段是秒级的, 连续编辑要先攒够静默再发一次。
@@ -126,18 +141,14 @@ class MapNavigatorApp {
     /** @type {string} current canvas tool (see {@link MapNavigatorApp#_setActiveTool}). */
     this.activeTool = "add";
     this.isDragging = false;
-    this.isPanCandidate = false;
-    this.isPanning = false;
-    this.isBoxSelecting = false;
+    this.pan = new PanGesture(this.camera, this.els.overlayCanvas);
+    /** Canvas-px selection box. */
+    this.box = new BoxSelection();
     this.isAssertSelecting = false;
     this.isEditPreviewStartDragCandidate = false;
     this.isEditPreviewStartDragging = false;
     this.pointerDownX = 0;
     this.pointerDownY = 0;
-    this.dragStartX = 0;
-    this.dragStartY = 0;
-    this.boxStartX = 0;
-    this.boxStartY = 0;
     this.assertStartWorldX = 0;
     this.assertStartWorldY = 0;
 
@@ -156,8 +167,6 @@ class MapNavigatorApp {
     this._assertDragStarted = false;
     /** @type {?{x:number,y:number,rot:?number,label:string}} assert locate hint in base px. */
     this.assertLocateHint = null;
-    /** @type {?{x0:number,y0:number,x1:number,y1:number}} canvas-px selection box. */
-    this.selectionRect = null;
     /** @type {?{globalIndex:number, decks:Array<{height:number, band:number[], thin:boolean}>}} */
     this.editDeckProbe = null;
     /** @type {?number} 正在预览的那一层高度。 */
@@ -371,6 +380,13 @@ class MapNavigatorApp {
       assertCopyFormat: $("assert-copy-format"),
       btnImport: $("btn-import"),
       btnEditReadClipboard: $("btn-edit-read-clipboard"),
+      previewCoordX: $("preview-coord-x"),
+      previewCoordY: $("preview-coord-y"),
+      btnPreviewMark: $("btn-preview-mark"),
+      btnPreviewClear: $("btn-preview-clear"),
+      btnPreviewCopyCoord: $("btn-preview-copy-coord"),
+      btnPreviewCopyNavmesh: $("btn-preview-copy-navmesh"),
+      coordinatePreviewDropdown: $("coordinate-preview-dropdown"),
       btnPrev: $("btn-prev"),
       btnNext: $("btn-next"),
       zoneLabel: $("zone-label"),
@@ -479,6 +495,7 @@ class MapNavigatorApp {
       panelConnection: $("panel-connection"),
       panelNavtest: $("panel-navtest"),
       btnNavtestRun: $("btn-navtest-run"),
+      navtestHeadingSource: $("navtest-heading-source"),
       btnNavtestStop: $("btn-navtest-stop"),
       navtestArmed: $("navtest-armed"),
       navtestPhase: $("navtest-phase"),
@@ -499,6 +516,7 @@ class MapNavigatorApp {
       logImportMeta: $("log-import-meta"),
       logRunFilter: $("log-run-filter"),
       logRunSelect: $("log-run-select"),
+      logSegmentSelect: $("log-segment-select"),
       logShowAuthored: $("log-show-authored"),
       logShowWalk: $("log-show-walk"),
       logShowObserved: $("log-show-observed"),
@@ -578,6 +596,7 @@ class MapNavigatorApp {
       });
       this.navtest = new NavTestController({
         btnRun: this.els.btnNavtestRun,
+        headingSource: this.els.navtestHeadingSource,
         btnStop: this.els.btnNavtestStop,
         armedLabel: this.els.navtestArmed,
         overlay: this.els.navtestOverlay,
@@ -620,6 +639,7 @@ class MapNavigatorApp {
         {
           loadPoints: (points, options) => this._importLoadPoints(points, options),
           applyAssert: (zoneId, target) => this._importApplyAssert(zoneId, target),
+          mapZones: () => this.state.mapZones,
         },
       );
       this.importer.init();
@@ -680,6 +700,8 @@ class MapNavigatorApp {
       return;
     }
     this.field = new NavmeshField(payload && payload.zones ? payload.zones : []);
+    this.state.mapZones = this.field.mapZones();
+    this.state.reindex();
     this._populateDisplayZoneCombo();
     this._syncMapControls();
     this._refreshZoneLabel();
@@ -946,6 +968,16 @@ class MapNavigatorApp {
   /** Attach every DOM event listener (buttons, combos, tabs, canvas, keyboard). @returns {void} */
   _wireEvents() {
     const e = this.els;
+    e.btnPreviewMark.addEventListener("click", () => this._markPreviewCoordinate());
+    e.btnPreviewClear.addEventListener("click", () => this._clearPreviewPoint());
+    e.btnPreviewCopyCoord.addEventListener("click", () => this._copyPreviewPoint("coordinates"));
+    e.btnPreviewCopyNavmesh.addEventListener("click", () => this._copyPreviewPoint("navmesh"));
+    for (const entry of [e.previewCoordX, e.previewCoordY]) {
+      entry.addEventListener("paste", (event) => this._onPreviewCoordPaste(event));
+      entry.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.isComposing && event.keyCode !== 229) this._markPreviewCoordinate();
+      });
+    }
     e.btnCopyPath.addEventListener("click", () => this._copyPath());
     e.btnEditPlan.addEventListener("click", () => this._calculateEditPreview());
     e.btnEditPlanClear.addEventListener("click", () => {
@@ -990,11 +1022,15 @@ class MapNavigatorApp {
     e.editZiplineAccount.addEventListener("change", () => this._selectZiplineAccount(e.editZiplineAccount.value));
     e.btnMapLayers.addEventListener("click", (event) => {
       event.stopPropagation();
+      e.coordinatePreviewDropdown.open = false;
       this._setMapLayerPanelOpen(e.mapLayerPanel.hidden);
     });
     e.btnMapLayersClose.addEventListener("click", () => this._setMapLayerPanelOpen(false));
     e.mapLayerPanel.addEventListener("click", (event) => event.stopPropagation());
-    document.addEventListener("click", () => this._setMapLayerPanelOpen(false));
+    document.addEventListener("click", (event) => {
+      this._setMapLayerPanelOpen(false);
+      if (!e.coordinatePreviewDropdown.contains(event.target)) e.coordinatePreviewDropdown.open = false;
+    });
     e.mapShowBasemap.addEventListener("change", () =>
       this._setMapLayerVisible("showBasemap", e.mapShowBasemap.checked),
     );
@@ -1060,6 +1096,7 @@ class MapNavigatorApp {
     e.logFileInput.addEventListener("change", () => this._importLogFiles(e.logFileInput.files));
     e.logRunFilter.addEventListener("input", () => this._populateLogRunSelect());
     e.logRunSelect.addEventListener("change", () => this._onLogRunChanged());
+    e.logSegmentSelect.addEventListener("change", () => this._onLogSegmentChanged());
     e.logRunSelect.addEventListener(
       "wheel",
       (event) => {
@@ -1167,55 +1204,27 @@ class MapNavigatorApp {
 
     document.addEventListener("keydown", (ev) => this._onKeyDown(ev));
 
-    // Holding Alt temporarily swaps to the mode's pan tool; keyup restores the tool.
-    this._altSavedTool = null;
-    window.addEventListener("keydown", (e) => {
-      const target = e.target;
-      if (
-        target &&
-        (target.tagName === "INPUT" ||
-          target.tagName === "SELECT" ||
-          target.tagName === "TEXTAREA" ||
-          target.isContentEditable)
-      ) {
-        return;
-      }
-      if (e.key === "Alt" && !this._altSavedTool) {
-        e.preventDefault();
-        this._altSavedTool = this.activeTool;
-        if (this.state.mode === Mode.EDIT) {
-          this._setActiveTool("pan");
-        } else if (this.state.mode === Mode.ASSERT) {
-          this._setActiveTool("assert-pan");
-        } else if (this.state.mode === Mode.LOG) {
-          this._setActiveTool("log-pan");
-        } else if (this.state.mode === Mode.NOGO) {
-          this._setActiveTool("nogo-pan");
-        }
-      }
-    });
-
     window.addEventListener("keyup", (e) => {
       if (this.threeView?.setMovementKey(e.code, false, {ctrlKey: e.ctrlKey})) {
         e.preventDefault();
       }
-      if (e.key === "Alt" && this._altSavedTool) {
-        e.preventDefault();
-        const saved = this._altSavedTool;
-        this._altSavedTool = null;
-        this._setActiveTool(saved);
-      }
+    });
+    this._altPan = bindTemporaryPan({
+      current: () => this.activeTool,
+      panTool: () =>
+        ({
+          [Mode.EDIT]: "pan",
+          [Mode.ASSERT]: "assert-pan",
+          [Mode.LOG]: "log-pan",
+          [Mode.NOGO]: "nogo-pan",
+        })[this.state.mode] || null,
+      setTool: (tool) => this._setActiveTool(tool),
     });
   }
 
   /** Track canvas-wrap size changes (ResizeObserver, window resize fallback). @returns {void} */
   _observeResize() {
-    if (typeof ResizeObserver === "function") {
-      const ro = new ResizeObserver(() => this._resize());
-      ro.observe(this.els.canvasWrap);
-    } else {
-      window.addEventListener("resize", () => this._resize());
-    }
+    observeSize(this.els.canvasWrap, () => this._resize());
   }
 
   /** Resize both canvases to the wrap's CSS size at the device pixel ratio. @returns {void} */
@@ -1426,7 +1435,7 @@ class MapNavigatorApp {
       quickRouteTest: displayQuickRouteTest,
       assertTarget: mode === Mode.ASSERT ? this._assertTargetForDisplay() : null,
       assertSelected: mode === Mode.ASSERT && this.assertRectSelected,
-      selectionRect: this.selectionRect,
+      selectionRect: this.box.rect,
       livePath: displayLivePath,
       mapZiplines: displayMapZiplines,
       pointInspection: this._pointInspectionForDisplay(),
@@ -1449,36 +1458,10 @@ class MapNavigatorApp {
   /** Runtime preview projected from base px into the current EDIT segment's display frame. */
   _editPreviewForDisplay(route = this.editRoute, failure = this.editRouteFailure) {
     if ((!route && !failure) || !this.field) return null;
-    const project = (point) => this._baseToDisplay(point[0], point[1]);
-    const previewRoute = route || {};
-    return {
-      previewPoints: (previewRoute.points || []).map(project),
-      segmentBreaks: [],
-      hasRoute: !!route,
-      waypoints: [],
-      blindWalks: [],
-      diagnostics: this._diagnosticsForDisplay(previewRoute.diagnostics || []),
+    return routePreviewForDisplay(route, failure, (point) => this._baseToDisplay(point[0], point[1]), {
+      diagnostics: this._diagnosticsForDisplay((route || {}).diagnostics || []),
       debugOptions: this.navDebug,
-      showPlannedPath: this.navDebug.planned,
-      walkSegments: (previewRoute.walk_segments || []).map((segment) => segment.map(project)),
-      ziplineSegments: (previewRoute.zipline_segments || [])
-        .filter((segment) => Array.isArray(segment?.from) && Array.isArray(segment?.to))
-        .map((segment) => ({
-          ...segment,
-          from: project(segment.from),
-          to: project(segment.to),
-          mount_spots: Array.isArray(segment.mount_spots) ? segment.mount_spots.filter(Array.isArray).map(project) : [],
-        })),
-      failure: failure
-        ? {
-            ...failure,
-            segment_start: failure.segment_start ? project(failure.segment_start) : null,
-            segment_goal: failure.segment_goal ? project(failure.segment_goal) : null,
-            gap_start: failure.gap_start ? project(failure.gap_start) : null,
-            gap_goal: failure.gap_goal ? project(failure.gap_goal) : null,
-          }
-        : null,
-    };
+    });
   }
 
   /** The current segment's manual preview start projected from base px into the display frame. */
@@ -2217,6 +2200,17 @@ class MapNavigatorApp {
     let labelIndex = 1;
     for (const chain of run.ziplines || []) {
       for (const tower of logZiplineTowers(chain)) {
+        const existing = selected.find(
+          (candidate) =>
+            Math.hypot(candidate.point[0] - tower.point[0], candidate.point[1] - tower.point[1]) <= 0.75 &&
+            (!Number.isFinite(candidate.height) ||
+              !Number.isFinite(tower.height) ||
+              Math.abs(candidate.height - tower.height) <= 0.75),
+        );
+        if (existing) {
+          existing.confirmed ||= tower.confirmed;
+          continue;
+        }
         let matchingRecord = null;
         let matchingDistance = Infinity;
         let matchingHeightDistance = Infinity;
@@ -2268,7 +2262,8 @@ class MapNavigatorApp {
     if (this.state.mode === Mode.EDIT || this.state.mode === Mode.ASSERT) {
       return `map:${this.ziplineAccountId}:${this._geometryZoneName(this._displayZoneId())}`;
     }
-    if (this.state.mode === Mode.LOG) return `log:${this.selectedLogRun?._uiKey || ""}`;
+    if (this.state.mode === Mode.LOG)
+      return `log:${this.selectedLogRun?._uiKey || ""}:${this.selectedLogRun?.index || 0}`;
     return "";
   }
 
@@ -2425,7 +2420,8 @@ class MapNavigatorApp {
                 ["来源", "运行日志"],
                 ["链 / 跳", `${chainIndex + 1} / ${hopIndex + 1}`],
                 ["端点", endpoint],
-                ["落地状态", segment.landed ? "已确认落地" : "未确认落地"],
+                ["方向", segment.returning ? "返程" : "正向"],
+                ["结果", segment.offTarget ? "滑错架" : segment.landed ? "已确认落地" : "未确认落地"],
                 ["底图坐标", pointText(point)],
               ],
             });
@@ -2497,7 +2493,7 @@ class MapNavigatorApp {
 
   /** Show a hand when the current tool can act on the hovered point. */
   _updatePointHoverCursor(canvasX, canvasY) {
-    if (this.isPanning) return;
+    if (this.pan.active) return;
     const canvas = this.els.overlayCanvas;
     if (this.state.mode === Mode.LOG && this.activeTool === "log-inspect") {
       const hit = this._hitBasePoint(this._logInspectionCandidates(), canvasX, canvasY);
@@ -2565,6 +2561,18 @@ class MapNavigatorApp {
             ["目标面", Number.isFinite(point.target_deck_y) ? point.target_deck_y.toFixed(2) : "自动"],
             ["标志", flags.join(" / ") || "无"],
           ];
+          const findFields = findFieldsOf(point);
+          if (Object.keys(findFields).length) {
+            const findBits = [
+              findFields.find_target ? `节点 ${findFields.find_target}` : "",
+              findFields.find_text ? `文本 ${findFields.find_text.join(" / ")}` : "",
+              findFields.find_stop ? `停止 ${findFields.find_stop}` : "",
+              findFields.find_arrive ? `到达 [${findFields.find_arrive.join(", ")}]` : "",
+            ].filter(Boolean);
+            details.push(["寻找", findBits.join(" · ")]);
+          }
+          const triggerNode = triggerNodeOf(point);
+          if (triggerNode) details.push(["触发", triggerNode]);
         }
       } else if (selectedIndices.length > 1) {
         title = `已选择 ${selectedIndices.length} 个作者路点`;
@@ -2604,16 +2612,15 @@ class MapNavigatorApp {
   _clearEditSelection({cancelTool = false} = {}) {
     const wasSettingStart = this.activeTool === "edit-start";
     const hadTransientGesture =
-      this.isBoxSelecting || this.isEditPreviewStartDragCandidate || this.isEditPreviewStartDragging;
+      this.box.active || this.isEditPreviewStartDragCandidate || this.isEditPreviewStartDragging;
     const hadSelection = this.state.selectedIndices.size > 0 || this.editPreviewStartSelected;
     if (!hadSelection && !hadTransientGesture && !(cancelTool && wasSettingStart)) return false;
 
     this.state.clearSelection();
     this.editPreviewStartSelected = false;
-    this.isBoxSelecting = false;
+    this.box.cancel();
     this.isEditPreviewStartDragCandidate = false;
     this.isEditPreviewStartDragging = false;
-    this.selectionRect = null;
     if (cancelTool && wasSettingStart) {
       const returnTool = this._editPreviewStartReturnTool || "add";
       this._editPreviewStartReturnTool = null;
@@ -2629,7 +2636,7 @@ class MapNavigatorApp {
     return (
       this.state.selectedIndices.size > 0 ||
       this.editPreviewStartSelected ||
-      this.isBoxSelecting ||
+      this.box.active ||
       this.isEditPreviewStartDragCandidate ||
       this.isEditPreviewStartDragging ||
       this.activeTool === "edit-start"
@@ -2788,7 +2795,7 @@ class MapNavigatorApp {
     const visible =
       this.activeTool === "zipline-measure" ||
       ((this.activeTool === "pan" || this.activeTool === "assert-pan" || this.activeTool === "log-pan") &&
-        this._altSavedTool === "zipline-measure");
+        this._altPan?.savedTool === "zipline-measure");
     e.ziplineDistanceBox.hidden = !visible;
     e.btnZiplineDistanceClear.disabled = measurement.towers.length === 0;
     this._syncContextPanel();
@@ -2863,17 +2870,14 @@ class MapNavigatorApp {
     const result = measurement.result;
     const resultBox = document.createElement("div");
     resultBox.className = "log-distance-result";
-    if (Number.isFinite(result.minimumWorldDistance) && Number.isFinite(result.maximumWorldDistance)) {
+    if (Number.isFinite(result.worldDistance)) {
       const primary = document.createElement("div");
       primary.className = "log-distance-primary";
-      primary.textContent = `可能中心跨度 ${result.minimumWorldDistance.toFixed(2)}～${result.maximumWorldDistance.toFixed(2)} m`;
-      const formula = document.createElement("div");
-      formula.className = "log-distance-formula";
-      formula.textContent = `原始锚点三维距离 ${result.worldDistance.toFixed(2)} m · X/Z 轴合计不确定性 ±${result.uncertaintyX.toFixed(2)} / ±${result.uncertaintyZ.toFixed(2)} m`;
+      primary.textContent = `中心跨度 ${result.worldDistance.toFixed(2)} m`;
       const components = document.createElement("div");
       components.className = "log-distance-components";
-      components.textContent = `可能水平距离 ${result.minimumHorizontalDistance.toFixed(2)}～${result.maximumHorizontalDistance.toFixed(2)} m · 高差 |ΔY| ${result.heightDelta.toFixed(2)} m（不偏移）`;
-      resultBox.append(primary, formula, components);
+      components.textContent = `水平距离 ${result.horizontalDistance.toFixed(2)} m · 高差 |ΔY| ${result.heightDelta.toFixed(2)} m`;
+      resultBox.append(primary, components);
     } else {
       const missing = document.createElement("div");
       missing.className = "log-distance-primary";
@@ -2925,7 +2929,11 @@ class MapNavigatorApp {
     for (const chain of run.ziplines || []) {
       const geometry = logZiplineGeometry(chain);
       for (const segment of geometry.actual) {
-        ziplines.push({...segment, from: displayPoint(segment.from), to: displayPoint(segment.to)});
+        ziplines.push({
+          ...segment,
+          from: displayPoint(segment.from),
+          to: displayPoint(segment.to),
+        });
       }
       for (const segment of geometry.estimated) {
         estimates.push({...segment, from: displayPoint(segment.from), to: displayPoint(segment.to)});
@@ -2939,6 +2947,7 @@ class MapNavigatorApp {
       authored: displayPolyline(this._logAuthoredBasePoints()),
       walks: (run.walks || []).filter((walk) => walk.decision === "walk").map((walk) => displayPolyline(walk.points)),
       observed: (run.observedWalks || []).map(displayPolyline),
+      observedReplans: (run.observedReplans || []).map((replan) => displayPolyline(replan.points)),
       baselines: (run.walks || [])
         .filter((walk) => walk.decision === "baseline")
         .map((walk) => displayPolyline(walk.points)),
@@ -2990,7 +2999,7 @@ class MapNavigatorApp {
     const log = this._logAnalysisForDisplay();
     if (!log) return [];
     const points = [...log.authored];
-    for (const path of [...log.walks, ...log.observed, ...log.baselines]) points.push(...path);
+    for (const path of [...log.walks, ...log.observed, ...log.observedReplans, ...log.baselines]) points.push(...path);
     for (const segment of [...log.ziplines, ...log.estimates]) points.push(segment.from, segment.to);
     for (const tower of log.selectedTowers || []) points.push(tower.point);
     return points;
@@ -3020,6 +3029,79 @@ class MapNavigatorApp {
       LEFT_PANEL_FIT_OFFSET,
     );
     this._paint();
+  }
+
+  /** Pasting a numeric JSON pair into either coordinate entry fills both. */
+  _onPreviewCoordPaste(event) {
+    let pair;
+    try {
+      pair = JSON.parse(event.clipboardData.getData("text/plain"));
+    } catch {
+      return;
+    }
+    if (!Array.isArray(pair) || pair.length !== 2 || !pair.every(Number.isFinite)) return;
+    event.preventDefault();
+    this.els.previewCoordX.value = String(pair[0]);
+    this.els.previewCoordY.value = String(pair[1]);
+  }
+
+  /** Reuse the read-only reference marker; inputs belong to the layer currently displayed. */
+  _markPreviewCoordinate() {
+    const values = [this.els.previewCoordX.value.trim(), this.els.previewCoordY.value.trim()];
+    const [x, y] = values.map(Number);
+    if (values.some((value) => !value) || ![x, y].every(Number.isFinite)) {
+      setStatus("请在 X / Y 两个框中各填一个有效数字。", "#ef4444");
+      return;
+    }
+    if (!this.field) {
+      setStatus("navmesh 尚未就绪。", "#f59e0b");
+      return;
+    }
+    const zoneId = this._activeDisplayTierId() ?? this._resolveZoneId(this._displayZoneId());
+    const endpoint = this._planningEndpoint(zoneId, x, y);
+    if (!endpoint) return;
+    this.editLocateHint = {...endpoint, rot: null, label: "坐标预览点"};
+    if (this._is3DView()) this._setViewMode("2d", {announce: false});
+    this._focusEditLocateHint();
+    setStatus(`已标出预览点: [${x}, ${y}]（${endpoint.positionZone}）。`, "#10b981");
+  }
+
+  /** Remove the reference marker (coordinate preview or game position); author points stay untouched. */
+  _clearPreviewPoint() {
+    if (!this.editLocateHint) {
+      setStatus("当前没有预览点。", "#f59e0b");
+      return;
+    }
+    this.editLocateHint = null;
+    setStatus("已清除预览点。", "#10b981");
+    this._paint();
+  }
+
+  /**
+   * Copy the visible reference point in its display frame, including a tier declaration for NAVMESH.
+   * @param {'coordinates'|'navmesh'} format
+   */
+  async _copyPreviewPoint(format) {
+    const hint = this.state.mode === Mode.EDIT ? this._editLocateHintForDisplay() : null;
+    if (!hint) {
+      setStatus("请先标出一个预览点或游戏当前位置。", "#f59e0b");
+      return;
+    }
+    const target = [compactNumber(hint.x), compactNumber(hint.y)];
+    let text = `[${target.join(", ")}]`;
+    if (format === "navmesh") {
+      const payload = {action: "NAVMESH", target};
+      const tierId = this._activeDisplayTierId();
+      if (tierId !== null) {
+        payload.target_tier = this.field.zoneById(tierId).name;
+      }
+      text = JSON.stringify(payload, null, 4);
+    }
+    const ok = await this._copyText(text);
+    setStatus(
+      ok ? `已复制预览点${format === "navmesh" ? " NAVMESH 目标" : "坐标"}。` : "复制失败，请重试。",
+      ok ? "#10b981" : "#ef4444",
+    );
   }
 
   /** MapLocator zone-frame heading → base-frame heading. @returns {?number} */
@@ -3521,9 +3603,8 @@ class MapNavigatorApp {
     this._assertDragStarted = false;
     this.isAssertSelecting = true;
     this.isDragging = false;
-    this.isPanCandidate = false;
-    this.isPanning = false;
-    this.isBoxSelecting = false;
+    this.pan.cancel();
+    this.box.cancel();
     this.pointerDownX = canvasX;
     this.pointerDownY = canvasY;
     [this.assertStartWorldX, this.assertStartWorldY] = this.camera.canvasToWorld(canvasX, canvasY);
@@ -4037,7 +4118,7 @@ class MapNavigatorApp {
   }
 
   // ==================================================================================
-  //  Pointer state machine (tk on_click / on_drag / on_release + right-button pan)
+  //  Pointer state machine (tk on_click / on_drag / on_release + middle/right-button pan)
   // ==================================================================================
 
   /**
@@ -4045,8 +4126,7 @@ class MapNavigatorApp {
    * @returns {[number, number]} pointer position in canvas CSS px
    */
   _evtXY(e) {
-    const rect = this.els.overlayCanvas.getBoundingClientRect();
-    return [e.clientX - rect.left, e.clientY - rect.top];
+    return canvasPoint(e, this.els.overlayCanvas);
   }
 
   /**
@@ -4054,7 +4134,7 @@ class MapNavigatorApp {
    * @returns {boolean} true once the pointer moved past the drag-activation threshold
    */
   _movedExceeded(sx, sy, cx, cy) {
-    return Math.abs(cx - sx) > DRAG_ACTIVATION_DISTANCE || Math.abs(cy - sy) > DRAG_ACTIVATION_DISTANCE;
+    return movedExceeded(sx, sy, cx, cy);
   }
 
   /** @returns {(wx: number, wy: number) => [number, number]} bound world→canvas transform */
@@ -4068,20 +4148,17 @@ class MapNavigatorApp {
   }
 
   /**
-   * Pointer-down entry of the interaction state machine. Right button always pans;
+   * Pointer-down entry of the interaction state machine. Middle and right buttons always pan;
    * left button dispatches on mode + active tool (pan / assert
    * rect / box select / insert candidate / node drag candidate).
    * @param {MouseEvent} e
    * @returns {void}
    */
   _onPointerDown(e) {
-    if (e.button === 2) {
+    if (e.button === 1 || e.button === 2) {
       e.preventDefault();
       const [x, y] = this._evtXY(e);
-      this.isPanning = true;
-      this.dragStartX = x;
-      this.dragStartY = y;
-      this.els.overlayCanvas.style.cursor = "grabbing";
+      this.pan.start(x, y);
       return;
     }
     if (e.button !== 0) return;
@@ -4092,36 +4169,25 @@ class MapNavigatorApp {
       ((this.state.mode === Mode.EDIT || this.state.mode === Mode.ASSERT) && this.activeTool === "zipline-measure");
     if (sharedReadOnlyTool) {
       this.isDragging = false;
-      this.isPanCandidate = true;
-      this.isPanning = false;
-      this.isBoxSelecting = false;
+      this.pan.arm(x, y);
+      this.box.cancel();
       this._resetAssertGesture({restore: true});
-      this.pointerDownX = x;
-      this.pointerDownY = y;
       return;
     }
 
     if (this.activeTool === "pan" || this.activeTool === "assert-pan" || this.activeTool === "nogo-pan") {
-      this.isPanning = true;
-      this.dragStartX = x;
-      this.dragStartY = y;
-      this.els.overlayCanvas.style.cursor = "grabbing";
+      this.pan.start(x, y);
       return;
     }
 
     if (this.state.mode === Mode.NOGO) {
       this.isDragging = false;
-      this.isPanning = false;
-      this.isBoxSelecting = false;
+      this.pan.cancel();
+      this.box.cancel();
       // A press on the selected polygon drags it; elsewhere a press that moves pans the
       // map and one that stays put becomes a click on pointer-up.
-      if (this.activeTool === "nogo-draw" && this._beginNoGoGesture(x, y)) {
-        this.isPanCandidate = false;
-        return;
-      }
-      this.isPanCandidate = true;
-      this.pointerDownX = x;
-      this.pointerDownY = y;
+      if (this.activeTool === "nogo-draw" && this._beginNoGoGesture(x, y)) return;
+      this.pan.arm(x, y);
       return;
     }
 
@@ -4141,11 +4207,10 @@ class MapNavigatorApp {
       if (this._hitEditPreviewStart(x, y)) {
         this.isEditPreviewStartDragCandidate = true;
         this.isEditPreviewStartDragging = false;
-        this.isPanCandidate = false;
-        this.isPanning = false;
+        this.pan.cancel();
         this.isDragging = false;
         this.isDragCandidate = false;
-        this.isBoxSelecting = false;
+        this.box.cancel();
         this.editPreviewStartSelected = true;
         this.pointerDownX = x;
         this.pointerDownY = y;
@@ -4159,32 +4224,25 @@ class MapNavigatorApp {
       const hitIdx = this._editViewDetached() ? null : this.state.hitTest(this._worldToCanvasFn(), x, y);
       if (hitIdx === null) {
         if (isSelectTool || e.ctrlKey || e.metaKey) {
-          this.isBoxSelecting = true;
-          this.boxStartX = x;
-          this.boxStartY = y;
-          this.isPanning = false;
+          this.box.start(x, y);
+          this.pan.cancel();
           this.isDragging = false;
           this.isDragCandidate = false;
         } else {
           // insert happens on pointer-up, and only if the drag threshold was never exceeded
-          this.isPanCandidate = true;
-          this.isPanning = false;
+          this.pan.arm(x, y);
           this.isDragging = false;
           this.isDragCandidate = false;
-          this.pointerDownX = x;
-          this.pointerDownY = y;
         }
       } else if (e.ctrlKey || e.metaKey || e.shiftKey) {
         // A modifier click on a point edits the selection like a list row does; nothing drags.
-        this.isPanCandidate = false;
-        this.isPanning = false;
+        this.pan.cancel();
         this.isDragging = false;
         this.isDragCandidate = false;
         this._clickSelectLocal(hitIdx, e);
         this._paint();
       } else {
-        this.isPanCandidate = false;
-        this.isPanning = false;
+        this.pan.cancel();
         this.isDragging = false;
         this.isDragCandidate = true;
         this.dragHitIdx = hitIdx;
@@ -4196,12 +4254,9 @@ class MapNavigatorApp {
 
     if (this.state.mode === Mode.EDIT && (this.activeTool === "edit-start" || this.activeTool === "route-test")) {
       this.isDragging = false;
-      this.isPanCandidate = true;
-      this.isPanning = false;
-      this.isBoxSelecting = false;
+      this.pan.arm(x, y);
+      this.box.cancel();
       this._resetAssertGesture({restore: true});
-      this.pointerDownX = x;
-      this.pointerDownY = y;
     }
   }
 
@@ -4224,7 +4279,7 @@ class MapNavigatorApp {
         this._updateNoGoGesture(x, y);
         return;
       }
-      if (this.activeTool === "nogo-draw" && !this.isPanning && !this.isPanCandidate && !this.noGoDraft.length) {
+      if (this.activeTool === "nogo-draw" && !this.pan.active && !this.pan.armed && !this.noGoDraft.length) {
         const hit = this._noGoHitSelected(x, y);
         this.els.overlayCanvas.style.cursor = hit ? (hit.kind === "inside" ? "move" : "pointer") : "crosshair";
       }
@@ -4232,30 +4287,23 @@ class MapNavigatorApp {
 
     if (
       (this.state.mode === Mode.LOG || this.state.mode === Mode.EDIT || this.state.mode === Mode.ASSERT) &&
-      !this.isPanning &&
-      !this.isPanCandidate &&
+      !this.pan.active &&
+      !this.pan.armed &&
       !this.isDragging &&
       !this.isDragCandidate &&
-      !this.isBoxSelecting &&
+      !this.box.active &&
       !this.isAssertSelecting
     ) {
       this._updatePointHoverCursor(x, y);
     }
 
-    if (this.isPanning) {
-      this.camera.panBy(x - this.dragStartX, y - this.dragStartY);
-      this.dragStartX = x;
-      this.dragStartY = y;
+    if (this.pan.active) {
+      this.pan.move(x, y);
       this._paint();
       return;
     }
-    if (this.isPanCandidate) {
-      if (!this._movedExceeded(this.pointerDownX, this.pointerDownY, x, y)) return;
-      this.isPanCandidate = false;
-      this.isPanning = true;
-      this.dragStartX = x;
-      this.dragStartY = y;
-      this.els.overlayCanvas.style.cursor = "grabbing";
+    if (this.pan.armed) {
+      this.pan.move(x, y);
       return;
     }
     if (this.state.mode === Mode.ASSERT) {
@@ -4279,8 +4327,8 @@ class MapNavigatorApp {
       return;
     }
 
-    if (this.isBoxSelecting) {
-      this.selectionRect = {x0: this.boxStartX, y0: this.boxStartY, x1: x, y1: y};
+    if (this.box.active) {
+      this.box.move(x, y);
       this._paint();
       return;
     }
@@ -4311,8 +4359,8 @@ class MapNavigatorApp {
   _onPointerUp(e) {
     const [x, y] = this._evtXY(e);
 
-    if (this.isPanning) {
-      this.isPanning = false;
+    if (this.pan.active) {
+      this.pan.cancel();
       this._setActiveTool(this.activeTool);
       if (this.state.mode === Mode.LOG || this.state.mode === Mode.EDIT || this.state.mode === Mode.ASSERT) {
         this._updatePointHoverCursor(x, y);
@@ -4323,24 +4371,24 @@ class MapNavigatorApp {
 
     if (this.state.mode === Mode.NOGO) {
       if (this._noGoGesture) this._endNoGoGesture();
-      else if (this.isPanCandidate) {
-        this.isPanCandidate = false;
+      else if (this.pan.armed) {
+        this.pan.cancel();
         if (this.activeTool === "nogo-draw") this._onNoGoClick(x, y);
       }
       return;
     }
 
     if ((this.state.mode === Mode.EDIT || this.state.mode === Mode.ASSERT) && this.activeTool === "zipline-measure") {
-      if (this.isPanCandidate) {
-        this.isPanCandidate = false;
+      if (this.pan.armed) {
+        this.pan.cancel();
         this._handleZiplineMeasureClick(x, y);
       }
       return;
     }
 
     if (this.state.mode === Mode.LOG) {
-      if (this.isPanCandidate) {
-        this.isPanCandidate = false;
+      if (this.pan.armed) {
+        this.pan.cancel();
         if (this.activeTool === "zipline-measure") this._handleZiplineMeasureClick(x, y);
         else if (this.activeTool === "log-inspect") this._handleLogInspectClick(x, y);
       }
@@ -4413,8 +4461,9 @@ class MapNavigatorApp {
       return;
     }
 
-    if (this.isBoxSelecting) {
-      if (Math.abs(x - this.boxStartX) <= 4 && Math.abs(y - this.boxStartY) <= 4) {
+    const box = this.box.finish(x, y);
+    if (box) {
+      if (box.click) {
         const hitIdx = this.state.hitTest(this._worldToCanvasFn(), x, y);
         if (hitIdx !== null) {
           const selected = new Set(this.state.selectedIndices);
@@ -4426,8 +4475,6 @@ class MapNavigatorApp {
             this._renderPointInspection();
           }
         } else if (this._handleMapZiplineInspectClick(x, y)) {
-          this.selectionRect = null;
-          this.isBoxSelecting = false;
           return;
         } else {
           this.state.clearSelection();
@@ -4439,18 +4486,16 @@ class MapNavigatorApp {
       } else {
         const indices = this._editViewDetached()
           ? []
-          : this.state.collectIndicesInRect(this._worldToCanvasFn(), this.boxStartX, this.boxStartY, x, y);
+          : this.state.collectIndicesInRect(this._worldToCanvasFn(), box.x0, box.y0, x, y);
         this.state.setSelection(indices);
       }
       this._syncActionControls();
-      this.selectionRect = null;
-      this.isBoxSelecting = false;
       this._paint();
       return;
     }
 
-    if (this.isPanCandidate) {
-      this.isPanCandidate = false;
+    if (this.pan.armed) {
+      this.pan.cancel();
       // Endpoints and new points must be authored on the route's own map.
       const authoring =
         this.activeTool === "add" || this.activeTool === "edit-start" || this.activeTool === "route-test";
@@ -4574,14 +4619,8 @@ class MapNavigatorApp {
       setStatus("已清除滑索架测距。", "#10b981");
     } else if (measurement.towers.length === 1) {
       setStatus("已选择 A 点；请再点一座滑索架作为 B 点。", "#3b82f6");
-    } else if (
-      Number.isFinite(measurement.result && measurement.result.minimumWorldDistance) &&
-      Number.isFinite(measurement.result && measurement.result.maximumWorldDistance)
-    ) {
-      setStatus(
-        `滑索架可能中心跨度：${measurement.result.minimumWorldDistance.toFixed(2)}～${measurement.result.maximumWorldDistance.toFixed(2)} m。`,
-        "#10b981",
-      );
+    } else if (Number.isFinite(measurement.result && measurement.result.worldDistance)) {
+      setStatus(`滑索架中心跨度：${measurement.result.worldDistance.toFixed(2)} m。`, "#10b981");
     } else {
       setStatus("已选择 A/B，但其中一座缺少世界坐标，只能显示底图距离。", "#f59e0b");
     }
@@ -4593,10 +4632,7 @@ class MapNavigatorApp {
   _onWheel(e) {
     e.preventDefault();
     const [x, y] = this._evtXY(e);
-    const deltaScale =
-      e.deltaMode === WheelEvent.DOM_DELTA_LINE ? 16 : e.deltaMode === WheelEvent.DOM_DELTA_PAGE ? this._cssH : 1;
-    const factor = Math.max(0.5, Math.min(2.0, Math.exp(-e.deltaY * deltaScale * 0.0015)));
-    this.camera.zoomAt(x, y, factor);
+    this.camera.zoomAt(x, y, wheelZoomFactor(e, this._cssH));
     this._paint();
   }
 
@@ -4834,36 +4870,6 @@ class MapNavigatorApp {
     void this._calculateQuickRouteTest();
   }
 
-  /** Normalize a successful runtime response into the overlay's route shape. */
-  _routePreviewData(result) {
-    return {
-      points: result.points || [],
-      walk_segments: result.walk_segments || [],
-      zipline_segments: result.zipline_segments || [],
-      diagnostics: result.diagnostics || [],
-      zipline: result.zipline || {},
-    };
-  }
-
-  /** User-facing summary shared by authored and quick route previews. */
-  _routePreviewStatus(route, result, subject) {
-    const hops = route.zipline_segments.length;
-    const expanded = result.expanded_waypoints || route.points.length;
-    if (hops > 0) {
-      return [`${subject}：采用 ${hops} 跳滑索，展开为 ${expanded} 个运行时路点。`, "#10b981"];
-    }
-    if (route.zipline.account_unknown) {
-      return [`${subject}：没有可用于规划的账号记录，已回退为步行路线。`, "#f59e0b"];
-    }
-    if (route.zipline.no_data) {
-      return [`${subject}：当前区域没有可用的滑索记录，已回退为步行路线。`, "#f59e0b"];
-    }
-    if (route.zipline.not_chosen) {
-      return [`${subject}：滑索没有显著优于步行，运行时会采用当前步行路线。`, "#10b981"];
-    }
-    return [`${subject}：展开为 ${expanded} 个运行时路点。`, "#10b981"];
-  }
-
   /** Focus a runtime-confirmed route gap, or repaint when no precise gap exists. */
   _showRoutePreviewFailure(failure) {
     if (failure?.gap_start && failure?.gap_goal) {
@@ -4905,10 +4911,10 @@ class MapNavigatorApp {
         throw new Error(result?.error || "路线展开失败");
       }
 
-      this.quickRouteTestRoute = this._routePreviewData(result);
+      this.quickRouteTestRoute = routePreviewData(result);
       this._syncThreeOverlays();
       this._syncEditPlanControls();
-      setStatus(...this._routePreviewStatus(this.quickRouteTestRoute, result, "快速测试完成"));
+      setStatus(...routePreviewStatus(this.quickRouteTestRoute, result, "快速测试完成"));
       this._paint();
     } catch (err) {
       if (token !== this._quickRouteTestToken) return;
@@ -4949,9 +4955,8 @@ class MapNavigatorApp {
 
     try {
       // 默认模式把第一个作者点视作已抵达的起点；手动起点则保留全部作者点为目标。
-      const exported = await exportPath(plan.targets);
-      const customActionParam = {path: exported.nodes || []};
-      if (this.els.chkEditZipline.checked) customActionParam.zip = true;
+      const exported = await exportPath(plan.targets, this.state.mapZones);
+      const customActionParam = {path: exported.nodes || [], zip: this.els.chkEditZipline.checked};
       const result = await postRoutePreview({
         position: plan.position,
         position_zone: plan.positionZone,
@@ -4965,10 +4970,10 @@ class MapNavigatorApp {
         throw new Error(result?.error || "路线展开失败");
       }
 
-      this.editRoute = this._routePreviewData(result);
+      this.editRoute = routePreviewData(result);
       this._syncThreeOverlays();
       this._syncEditPlanControls();
-      setStatus(...this._routePreviewStatus(this.editRoute, result, "当前片段已规划"));
+      setStatus(...routePreviewStatus(this.editRoute, result, "当前片段已规划"));
       this._paint();
     } catch (err) {
       if (token !== this._editRouteToken) return;
@@ -5346,6 +5351,7 @@ class MapNavigatorApp {
       option.textContent = this.logRuns.length ? "没有匹配的运行记录" : "请先导入日志";
       combo.appendChild(option);
       this.selectedLogRun = null;
+      this._populateLogSegments(null);
       this.ziplineDistanceSelection = [];
       this.inspectedPoint = null;
       this._renderLogSummary();
@@ -5368,15 +5374,42 @@ class MapNavigatorApp {
   _onLogRunChanged() {
     const key = this.els.logRunSelect.value;
     const nextRun = this.logRuns.find((run) => run._uiKey === key) || null;
-    if (nextRun !== this.selectedLogRun) {
-      this.ziplineDistanceSelection = [];
-      this.inspectedPoint = null;
-    }
-    this.selectedLogRun = nextRun;
-    this._showSelectedLogRun({fit: true});
+    const index = nextRun?._uiKey === this.selectedLogRun?._uiKey ? this.selectedLogRun?.index || 0 : 0;
+    this._populateLogSegments(nextRun, index);
+    this._onLogSegmentChanged({fit: true});
   }
 
-  /** @param {{fit?:boolean}} [opts] */
+  _populateLogSegments(run, selectedIndex = 0) {
+    const combo = this.els.logSegmentSelect;
+    combo.textContent = "";
+    for (const segment of run?.segments || []) {
+      const option = document.createElement("option");
+      option.value = String(segment.index);
+      const reason =
+        segment.reason === "initial" ? "初始规划" : segment.reason === "replan" ? "重新规划" : segment.reason;
+      option.textContent = `${segment.index + 1} · ${reason} · ${segment.timestamp || "时间未知"}`;
+      option.title = option.textContent;
+      combo.appendChild(option);
+    }
+    combo.disabled = !run || (run.segments?.length || 0) <= 1;
+    if (combo.options.length) combo.value = String(selectedIndex);
+    else {
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = "暂无规划分段";
+      combo.appendChild(option);
+    }
+  }
+
+  _onLogSegmentChanged({fit = false} = {}) {
+    const run = this.logRuns.find((entry) => entry._uiKey === this.els.logRunSelect.value) || null;
+    this.selectedLogRun = logRunSegment(run, Number(this.els.logSegmentSelect.value) || 0);
+    this.ziplineDistanceSelection = [];
+    this.inspectedPoint = null;
+    this._showSelectedLogRun({fit, preserveView: !fit});
+  }
+
+  /** @param {{fit?:boolean,preserveView?:boolean}} [opts] */
   _showSelectedLogRun(opts = {}) {
     this._renderLogSummary();
     this._renderPointInspection();
@@ -5387,6 +5420,10 @@ class MapNavigatorApp {
       return;
     }
     if (this.state.mode !== Mode.LOG) return;
+    if (opts.preserveView) {
+      this._paint();
+      return;
+    }
     if (!this.field) {
       setStatus("运行记录已选择，等待 navmesh 区域表加载后显示底图。", "#3b82f6");
       this._paint();
@@ -5428,6 +5465,7 @@ class MapNavigatorApp {
     option.textContent = "请先导入日志";
     this.els.logRunSelect.appendChild(option);
     this.els.logImportMeta.textContent = "尚未导入日志";
+    this._populateLogSegments(null);
     this._renderLogSummary();
     this._renderPointInspection();
     this._renderZiplineDistance();
@@ -5528,10 +5566,20 @@ class MapNavigatorApp {
     const facts = document.createElement("div");
     facts.className = "log-run-facts";
     const towerData = this._logTowerData(run);
-    const result = run.completed === true ? "成功" : run.completed === false ? "失败" : "未记录结束";
-    const landed = (run.ziplines || []).reduce((sum, chain) => sum + (chain.landed || 0), 0);
-    const launched = (run.ziplines || []).reduce((sum, chain) => sum + (chain.launches || []).length, 0);
-    const ziplineFact = launched ? `滑索 ${landed}/${launched} 跳确认落地` : "无实际滑索发射";
+    const result =
+      run.index < (run.segments?.length || 1) - 1
+        ? "分段结束"
+        : run.completed === true
+          ? "成功"
+          : run.completed === false
+            ? "失败"
+            : "未记录结束";
+    const rides = (run.ziplines || []).flatMap((chain) => logZiplineGeometry(chain).actual);
+    const landed = rides.filter((ride) => ride.landed).length;
+    const returning = rides.filter((ride) => ride.returning).length;
+    const ziplineFact = rides.length
+      ? `滑行 ${landed}/${rides.length} 次确认落地 · 返程 ${returning} 次`
+      : "无实际滑索发射";
     const observedSegments = (run.observedWalks || []).length;
     const observedPoints = (run.observedWalks || []).reduce((sum, points) => sum + points.length, 0);
     const observedFact = observedPoints ? `实测地面轨迹 ${observedSegments} 段/${observedPoints} 点` : "无实测地面轨迹";
@@ -5572,6 +5620,22 @@ class MapNavigatorApp {
       }
     }
 
+    if (rides.length) {
+      const list = document.createElement("ol");
+      list.className = "log-ride-list";
+      const towerLabel = (point) =>
+        towerData.selected.find((tower) => Math.hypot(tower.point[0] - point[0], tower.point[1] - point[1]) <= 0.75)
+          ?.label || `[${point.map((value) => value.toFixed(2)).join(", ")}]`;
+      for (const ride of rides) {
+        const row = document.createElement("li");
+        row.className = ride.offTarget ? "log-ride-miss" : ride.returning ? "log-ride-return" : "";
+        const kind = ride.returning ? (ride.offTarget ? "返程滑错架" : "返程") : ride.offTarget ? "滑错架" : "正向";
+        row.textContent = `${towerLabel(ride.from)} → ${towerLabel(ride.to)} · ${kind} · ${ride.landed ? "已落地" : "落地未确认"}`;
+        list.appendChild(row);
+      }
+      host.appendChild(list);
+    }
+
     const decisions = run.decisions || [];
     if (!decisions.length) {
       const card = document.createElement("div");
@@ -5607,7 +5671,7 @@ class MapNavigatorApp {
         const detail = document.createElement("div");
         const towers = Number.isFinite(decision.towerCount) ? decision.towerCount : null;
         detail.textContent = towers
-          ? `选择滑索：${towers} 座滑索架，实际链长 ${Math.max(0, towers - 1)} 跳。`
+          ? `选择滑索：${towers} 座滑索架，规划链长 ${Math.max(0, towers - 1)} 跳。`
           : "选择滑索。";
         card.appendChild(detail);
       } else {
@@ -5857,6 +5921,10 @@ class MapNavigatorApp {
       this._paint();
       return;
     }
+    if (this.state.selectedIndices.size === 0 && this._editLocateHintForDisplay()) {
+      this._clearPreviewPoint();
+      return;
+    }
     const result = this.state.editDeleteSelected();
     if (result.selectionEmpty) {
       setStatus("请先点击选中一个点", "#f59e0b");
@@ -5894,7 +5962,7 @@ class MapNavigatorApp {
       return;
     }
     try {
-      const result = await exportPath(this.state.points);
+      const result = await exportPath(this.state.points, this.state.mapZones);
       if (this.els.chkEditZipline.checked) {
         const param = {path: result.nodes, zip: true};
         await this._copyText(JSON.stringify(param, null, 4));
@@ -5939,7 +6007,7 @@ class MapNavigatorApp {
   /**
    * What F3 runs: the editor's raw waypoints in EDIT, the assert frame in ASSERT (the
    * backend exports it into a MapLocateAssertLocation node), nothing in LOG.
-   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, assert_target: ?Object}}
+   * @returns {{path: Array, exported: boolean, zip: boolean, zipline_account_id: string, heading_source?: string, assert_target?: ?Object}}
    */
   _navtestRoute() {
     if (this.state.mode === Mode.ASSERT) {
@@ -5959,35 +6027,16 @@ class MapNavigatorApp {
     return {
       path: this.state.points,
       exported: false,
+      map_zones: this.state.mapZones,
       zip: this.els.chkEditZipline.checked,
       zipline_account_id: this.els.chkEditZipline.checked ? this.ziplineAccountId : "",
+      heading_source: this.els.navtestHeadingSource.value,
     };
   }
 
   /** Copy `text` to the OS clipboard (async clipboard API + hidden-textarea fallback). */
   async _copyText(text) {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(text);
-        return true;
-      }
-    } catch {
-      // fall through to the legacy path
-    }
-    try {
-      const textarea = document.createElement("textarea");
-      textarea.value = text;
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.focus();
-      textarea.select();
-      const ok = document.execCommand("copy");
-      document.body.removeChild(textarea);
-      return ok;
-    } catch {
-      return false;
-    }
+    return copyText(text);
   }
 
   // ==================================================================================
@@ -6001,21 +6050,17 @@ class MapNavigatorApp {
    * @returns {void}
    */
   _onKeyDown(e) {
+    if (e.key === "Escape" && this.els.coordinatePreviewDropdown.open) {
+      this.els.coordinatePreviewDropdown.open = false;
+      e.preventDefault();
+      return;
+    }
     if (e.key === "Escape" && !this.els.mapLayerPanel.hidden) {
       this._setMapLayerPanelOpen(false);
       e.preventDefault();
       return;
     }
-    const target = e.target;
-    if (
-      target &&
-      (target.tagName === "INPUT" ||
-        target.tagName === "SELECT" ||
-        target.tagName === "TEXTAREA" ||
-        target.isContentEditable)
-    ) {
-      return;
-    }
+    if (isFormField(e.target)) return;
     if (this._is3DView()) {
       const floorChoice =
         /^[1-9]$/.test(e.key) && !this.els.threeFloorPrompt.hidden
@@ -6027,10 +6072,10 @@ class MapNavigatorApp {
       } else if (e.key === "Escape" && this.threeView?.clearSelection()) {
         setStatus("已清除 3D 点位选择。", "#10b981");
         e.preventDefault();
-      } else if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") {
+      } else if (isZoomInKey(e)) {
         this._zoomIn();
         e.preventDefault();
-      } else if (e.key === "-" || e.key === "_" || e.code === "NumpadSubtract") {
+      } else if (isZoomOutKey(e)) {
         this._zoomOut();
         e.preventDefault();
       } else if (!e.metaKey && !e.altKey && this.threeView?.setMovementKey(e.code, true, {ctrlKey: e.ctrlKey})) {
@@ -6082,12 +6127,12 @@ class MapNavigatorApp {
       e.preventDefault();
       return;
     }
-    if (e.key === "+" || e.key === "=" || e.code === "NumpadAdd") {
+    if (isZoomInKey(e)) {
       this._zoomIn();
       e.preventDefault();
       return;
     }
-    if (e.key === "-" || e.key === "_" || e.code === "NumpadSubtract") {
+    if (isZoomOutKey(e)) {
       this._zoomOut();
       e.preventDefault();
       return;
@@ -6161,7 +6206,8 @@ class MapNavigatorApp {
     if (e.ziplineDistanceBox) {
       const showMeasurement =
         tool === "zipline-measure" ||
-        ((tool === "pan" || tool === "assert-pan" || tool === "log-pan") && this._altSavedTool === "zipline-measure");
+        ((tool === "pan" || tool === "assert-pan" || tool === "log-pan") &&
+          this._altPan?.savedTool === "zipline-measure");
       e.ziplineDistanceBox.hidden = !showMeasurement;
       this._syncContextPanel();
     }
@@ -6221,7 +6267,7 @@ class MapNavigatorApp {
     });
   }
 
-  /** With no waypoint selected, C copies the quick test line, else the planning start. */
+  /** With no waypoint selected, C copies quick-test endpoints, then the planning start, then a reference point. */
   _copyPlanningEndpoints() {
     const fmt = (endpoint) => `[${compactNumber(endpoint.position[0])}, ${compactNumber(endpoint.position[1])}]`;
     const test = this.state.mode === Mode.EDIT ? this.quickRouteTest : null;
@@ -6237,6 +6283,9 @@ class MapNavigatorApp {
       const start = this._activeEditPreviewStart();
       text = fmt(start);
       status = `📋 已复制规划起点: ${text}  (zone: ${start.positionZone})`;
+    } else if (this.state.mode === Mode.EDIT && this._editLocateHintForDisplay()) {
+      this._copyPreviewPoint("coordinates");
+      return;
     } else {
       setStatus("请先选中一个点再按 C 复制坐标。", "#f59e0b");
       return;
@@ -6253,20 +6302,20 @@ class MapNavigatorApp {
   /** Zoom in around the canvas center (button / `+` key). @returns {void} */
   _zoomIn() {
     if (this._is3DView()) {
-      if (this.threeView) this.threeView.zoomBy(1.25);
+      if (this.threeView) this.threeView.zoomBy(ZOOM_IN_FACTOR);
       return;
     }
-    this.camera.zoomAt(this._cssW / 2, this._cssH / 2, 1.25);
+    this.camera.zoomAt(this._cssW / 2, this._cssH / 2, ZOOM_IN_FACTOR);
     this._paint();
   }
 
   /** Zoom out around the canvas center (button / `-` key). @returns {void} */
   _zoomOut() {
     if (this._is3DView()) {
-      if (this.threeView) this.threeView.zoomBy(0.8);
+      if (this.threeView) this.threeView.zoomBy(ZOOM_OUT_FACTOR);
       return;
     }
-    this.camera.zoomAt(this._cssW / 2, this._cssH / 2, 0.8);
+    this.camera.zoomAt(this._cssW / 2, this._cssH / 2, ZOOM_OUT_FACTOR);
     this._paint();
   }
 
@@ -6944,6 +6993,8 @@ class MapNavigatorApp {
     e.positionReadout.hidden = logWorkspace;
     e.toolRouteTest.hidden = mode !== Mode.EDIT;
     e.toolEditStart.hidden = mode !== Mode.EDIT;
+    e.coordinatePreviewDropdown.hidden = mode !== Mode.EDIT;
+    e.coordinatePreviewDropdown.open = false;
     if (this.connection) this.connection.setSuspended(logWorkspace);
 
     e.panelRecording.hidden = true;

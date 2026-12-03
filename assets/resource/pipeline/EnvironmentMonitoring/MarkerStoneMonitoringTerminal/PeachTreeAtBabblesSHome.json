@@ -82,10 +82,10 @@
         "recognition": "TemplateMatch",
         "roi": "CheckPeachTreeAtBabblesSHomeText",
         "roi_offset": [
-            -18,
+            -20,
             0,
             0,
-            28
+            50
         ],
         "template": "EnvironmentMonitoring/PhotoIcon.png",
         "threshold": 0.8,
@@ -93,7 +93,7 @@
         "post_delay": 0,
         "rate_limit": 0
     },
-    "CheckPeachTreeAtBabblesSHomeJob": {
+    "CheckPeachTreeAtBabblesSHomeJobText": {
         "desc": "检查念念家的桃树委托是否可以接取",
         "recognition": "OCR",
         "roi": "CheckPeachTreeAtBabblesSHomeIcon",
@@ -147,7 +147,7 @@
         "expected": [
             "拍摄念念家的桃树",
             "拍攝念念家的桃樹",
-            "(?i)Photo:\\s*Peach\\s*Tree\\s*at\\s*Babbles's\\s*Home",
+            "(?i)Photo:\\s*Peach\\s*Tree\\s*at\\s*Babbles.?s\\s*Home",
             "ネンネンの家にある桃の木の写真を撮る",
             "염념이네 복숭아나무를 촬영하기"
         ],
@@ -162,7 +162,7 @@
         "all_of": [
             "CheckPeachTreeAtBabblesSHomeText",
             "CheckPeachTreeAtBabblesSHomeIcon",
-            "CheckPeachTreeAtBabblesSHomeJob"
+            "CheckPeachTreeAtBabblesSHomeJobText"
         ],
         "box_index": 2,
         "pre_delay": 0,
@@ -196,6 +196,17 @@
         "all_of": [
             "InPeachTreeAtBabblesSHomeMission"
         ],
+        // 面板入场动画期间点击可能被吞掉，等按钮区域静止后再继续
+        // （wait_freezes 按 ROI 整体判定静止，区域越大越容易把按钮位移稀释掉）
+        "pre_wait_freezes": {
+            "time": 200,
+            "target": [
+                904,
+                580,
+                368,
+                130
+            ]
+        },
         "pre_delay": 0,
         "post_delay": 0,
         "rate_limit": 0,
@@ -223,7 +234,7 @@
         "desc": "念念家的桃树任务已经在追踪中",
         "recognition": "And",
         "all_of": [
-            "AlreadyTrackedMissionButton",
+            "CheckAlreadyTrackingText",
             "InPeachTreeAtBabblesSHomeMission"
         ],
         "pre_delay": 0,
@@ -379,10 +390,9 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        258.16,
-                        207.3
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        610.16,
+                        2575.3
+                    ]
                 },
                 {
                     "action": "HEADING",
@@ -414,10 +424,9 @@
                 {
                     "action": "NAVMESH",
                     "target": [
-                        258.16,
-                        207.3
-                    ],
-                    "target_tier": "Wuling_L4_328"
+                        610.16,
+                        2575.3
+                    ]
                 },
                 {
                     "action": "HEADING",
@@ -443,12 +452,12 @@
         "desc": "在念念家的桃树任务拍照点开始拍照",
         "pre_delay": 0,
         "anchor": {
-            "EnvironmentMonitoringBackToTerminal": "EnvironmentMonitoringGoToMarkerStoneMonitoringTerminal"
+            "TakePhotoDone": "EnvironmentMonitoringGoToMarkerStoneMonitoringTerminal"
         },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "EnvironmentMonitoringTakePhoto"
+            "TakePhoto"
         ]
     }
 }

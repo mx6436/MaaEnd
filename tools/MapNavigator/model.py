@@ -1,7 +1,6 @@
-from __future__ import annotations
-
 import math
 import re
+from collections.abc import Mapping
 from enum import IntEnum
 from pathlib import Path
 from typing import TypedDict
@@ -21,6 +20,7 @@ BASE_NAV_ZONE_IMAGE_PARTS = {
     "dung01": ("MapLocator", "Dung", "Dung01Base.png"),
     "indie_dg005": ("MapLocator", "IndieDg005", "IndieDg005Base.png"),
     "indie_dg007": ("MapLocator", "IndieDg007", "IndieDg007Base.png"),
+    "indie_dg016": ("MapLocator", "IndieDg016", "IndieDg016Base.png"),
 }
 BASE_NAV_DISPLAY_ZONE_IDS = tuple(BASE_NAV_ZONE_IMAGE_PARTS)
 
@@ -37,6 +37,11 @@ class PathPoint(TypedDict):
     required: NotRequired[bool]
     target_tier: NotRequired[str]
     target_deck_y: NotRequired[float]
+    find_target: NotRequired[str]
+    find_text: NotRequired[list[str]]
+    find_stop: NotRequired[str]
+    find_arrive: NotRequired[list[float]]
+    trigger_node: NotRequired[str]
     auto_portal: NotRequired[bool]
     suppress_auto_portal: NotRequired[bool]
 
@@ -55,6 +60,9 @@ class ActionType(IntEnum):
     COLLECT = 7
     DIG = 8
     NAVMESH = 9
+    FIND = 10
+    TRIGGER = 11
+    JUMP_PAD = 12
 
 
 ACTION_COLORS: dict[int, str] = {
@@ -69,6 +77,9 @@ ACTION_COLORS: dict[int, str] = {
     ActionType.COLLECT: "#22d3ee",
     ActionType.DIG: "#a16207",
     ActionType.NAVMESH: "#14b8a6",
+    ActionType.FIND: "#e11d48",
+    ActionType.TRIGGER: "#84cc16",
+    ActionType.JUMP_PAD: "#f472b6",
 }
 
 ACTION_NAMES: dict[int, str] = {
@@ -83,6 +94,9 @@ ACTION_NAMES: dict[int, str] = {
     ActionType.COLLECT: "Collect",
     ActionType.DIG: "Dig",
     ActionType.NAVMESH: "Navmesh",
+    ActionType.FIND: "Find",
+    ActionType.TRIGGER: "Trigger",
+    ActionType.JUMP_PAD: "JumpPad",
 }
 
 ACTION_TOKENS: dict[int, str] = {
@@ -96,6 +110,9 @@ ACTION_TOKENS: dict[int, str] = {
     ActionType.COLLECT: "COLLECT",
     ActionType.DIG: "DIG",
     ActionType.NAVMESH: "NAVMESH",
+    ActionType.FIND: "FIND",
+    ActionType.TRIGGER: "TRIGGER",
+    ActionType.JUMP_PAD: "JUMP_PAD",
 }
 
 ACTION_NAME_LOOKUP: dict[str, int] = {
@@ -110,6 +127,9 @@ ACTION_NAME_LOOKUP: dict[str, int] = {
     "COLLECT": int(ActionType.COLLECT),
     "DIG": int(ActionType.DIG),
     "NAVMESH": int(ActionType.NAVMESH),
+    "FIND": int(ActionType.FIND),
+    "TRIGGER": int(ActionType.TRIGGER),
+    "JUMP_PAD": int(ActionType.JUMP_PAD),
 }
 ACTION_MENU_TYPES: tuple[ActionType, ...] = (
     ActionType.RUN,
@@ -119,9 +139,12 @@ ACTION_MENU_TYPES: tuple[ActionType, ...] = (
     ActionType.INTERACT,
     ActionType.PORTAL,
     ActionType.TRANSFER,
+    ActionType.JUMP_PAD,
     ActionType.COLLECT,
     ActionType.DIG,
     ActionType.NAVMESH,
+    ActionType.FIND,
+    ActionType.TRIGGER,
 )
 ACTION_MENU_NAMES: tuple[str, ...] = tuple(ACTION_NAMES[action_type] for action_type in ACTION_MENU_TYPES)
 INVALID_ZONE_IDS = {"NONE", "NULL", "N/A"}
@@ -240,6 +263,67 @@ def export_action_token(value: object) -> str:
     return ACTION_TOKENS.get(coerce_action_type(value), "RUN")
 
 
+def coerce_find_text(value: object) -> list[str]:
+    """find_text 只认非空字符串表：单个字符串按一项处理，其他形状一律当没写。"""
+    if isinstance(value, str):
+        text = value.strip()
+        return [text] if text else []
+    if not isinstance(value, list):
+        return []
+    texts: list[str] = []
+    for item in value:
+        if not isinstance(item, str):
+            return []
+        text = item.strip()
+        if not text:
+            return []
+        texts.append(text)
+    return texts
+
+
+def coerce_find_arrive(value: object) -> list[float]:
+    """find_arrive 只认两个有限数字的坐标：其他形状一律当没写。"""
+    if isinstance(value, bool) or not isinstance(value, (list, tuple)) or len(value) != 2:
+        return []
+    numbers: list[float] = []
+    for item in value:
+        if isinstance(item, bool) or not isinstance(item, (int, float)):
+            return []
+        number = float(item)
+        if not math.isfinite(number):
+            return []
+        numbers.append(number)
+    return numbers
+
+
+def find_fields_of(point: PathPoint) -> dict[str, object]:
+    """FIND 点要带出去的字段，任何一个没写就整个不出现在导出结果里。"""
+    fields: dict[str, object] = {}
+    target = str(point.get("find_target", "") or "").strip()
+    if target:
+        fields["find_target"] = target
+    texts = coerce_find_text(point.get("find_text"))
+    if texts:
+        fields["find_text"] = texts
+    stop = str(point.get("find_stop", "") or "").strip()
+    if stop:
+        fields["find_stop"] = stop
+    arrive = coerce_find_arrive(point.get("find_arrive"))
+    if arrive:
+        fields["find_arrive"] = arrive
+    return fields
+
+
+def _apply_find_fields(point: PathPoint, normalized: PathPoint) -> None:
+    for key, value in find_fields_of(point).items():
+        normalized[key] = value  # type: ignore[literal-required]
+
+
+def trigger_node_of(point: PathPoint) -> str:
+    value = point.get("trigger_node", "")
+    return value.strip() if isinstance(value, str) else ""
+
+
 def _sync_portal_flags(point: PathPoint) -> None:
     if bool(point.get("auto_portal")) and get_point_actions(point) == [int(ActionType.PORTAL)]:
         point["auto_portal"] = True
@@ -252,9 +336,21 @@ def _sync_portal_flags(point: PathPoint) -> None:
         point.pop("suppress_auto_portal", None)
 
 
-def normalize_path_points(points: list[PathPoint]) -> list[PathPoint]:
+def map_zone_of(zone_id: str, map_zones: Mapping[str, str] | None) -> str:
+    """zone 所在地图的底图区名; 表里没有的区就是它自己。"""
+    return map_zones.get(zone_id, zone_id) if map_zones else zone_id
+
+
+def assign_point_frames(points: list[PathPoint], map_zones: Mapping[str, str]) -> list[PathPoint]:
+    """导入的点按运行时口径定坐标系: 写了 target_tier 的在那一层上, 其余在所在地图的底图上。"""
+    return [
+        {**point, "zone": point.get("target_tier") or map_zone_of(point.get("zone", ""), map_zones)} for point in points
+    ]
+
+
+def normalize_path_points(points: list[PathPoint], map_zones: Mapping[str, str] | None = None) -> list[PathPoint]:
     """
-    统一清洗轨迹点，并自动在跨区域边界补 PORTAL 动作。
+    统一清洗轨迹点，并自动在跨地图边界补 PORTAL 动作。
 
     已存在的 PORTAL 点会被保留；边界点会被强制标成 PORTAL。
     """
@@ -286,6 +382,10 @@ def normalize_path_points(points: list[PathPoint]) -> list[PathPoint]:
                     normalized_point["target_deck_y"] = normalized_deck_y
         if bool(point.get("required")):
             normalized_point["required"] = True
+        _apply_find_fields(point, normalized_point)
+        trigger_node = trigger_node_of(point)
+        if trigger_node:
+            normalized_point["trigger_node"] = trigger_node
         if bool(point.get("auto_portal")):
             normalized_point["auto_portal"] = True
         if bool(point.get("suppress_auto_portal")):
@@ -297,7 +397,7 @@ def normalize_path_points(points: list[PathPoint]) -> list[PathPoint]:
     for idx in range(len(normalized) - 1):
         current_zone = normalized[idx]["zone"]
         next_zone = normalized[idx + 1]["zone"]
-        if current_zone and next_zone and current_zone != next_zone:
+        if current_zone and next_zone and map_zone_of(current_zone, map_zones) != map_zone_of(next_zone, map_zones):
             boundary_indices.add(idx)
             boundary_indices.add(idx + 1)
 
@@ -333,6 +433,8 @@ def normalize_path_points(points: list[PathPoint]) -> list[PathPoint]:
             and bool(merged[-1].get("required")) == bool(point.get("required"))
             and merged[-1].get("target_tier", "") == point.get("target_tier", "")
             and merged[-1].get("target_deck_y") == point.get("target_deck_y")
+            and find_fields_of(merged[-1]) == find_fields_of(point)
+            and trigger_node_of(merged[-1]) == trigger_node_of(point)
         ):
             merged_auto_portal = bool(merged[-1].get("auto_portal")) or bool(point.get("auto_portal"))
             merged_suppressed = bool(merged[-1].get("suppress_auto_portal")) or bool(point.get("suppress_auto_portal"))
@@ -408,10 +510,7 @@ def resolve_zone_image(zone_id: str, map_image_dir: Path) -> Path | None:
     if alias_path is not None and alias_path.exists():
         return alias_path
 
-    if map_image_dir.name.lower() == "maplocator":
-        map_locator_dir = map_image_dir
-    else:
-        map_locator_dir = map_image_dir / "MapLocator"
+    map_locator_dir = map_image_dir if map_image_dir.name.lower() == "maplocator" else map_image_dir / "MapLocator"
 
     level_match = re.match(r"^(\w+?)_L(\d+)_(\d+)$", normalized_zone_id)
     if level_match:

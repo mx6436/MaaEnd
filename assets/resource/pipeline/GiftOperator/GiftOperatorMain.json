@@ -11,6 +11,7 @@
         },
         "post_delay": 0,
         "next": [
+            "GiftOperatorSendAllMain",
             "GiftOperatorEntry"
         ]
     },
@@ -28,8 +29,8 @@
         "next": [
             "GiftOperatorClickContact", // 理论上这样写可以优化掉后面很多兜底逻辑，但是写不动了，就先当是已经到地方了就别再寻路的意思吧
             // "GiftOperatorInDijiang1",
-            "GiftOperatorInDijiang0",
-            "[JumpBack]GiftOperatorGoToDijiang"
+            // "GiftOperatorInDijiang0",
+            "GiftOperatorGoToDijiang"
         ]
     },
     "GiftOperatorInDijiang0": {
@@ -57,10 +58,17 @@
         "desc": "前往帝江号舰桥大世界",
         "max_hit": 5,
         "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "SceneEnterWorldDijiang0"
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "SceneEnterWorldDijiang0"
+            "GiftOperatorInDijiang0"
         ]
     },
     "GiftOperatorInDijiang1": {
@@ -97,7 +105,6 @@
                     318
                 ],
                 "expected": [
-                    // @i18n-skip
                     "暂时离开",
                     "暫時離開",
                     "(?i)Leave\\s*for\\s*now",
@@ -113,9 +120,29 @@
         },
         "pre_wait_freezes": 300,
         "action": {
-            "type": "Click",
-            "param": {}
-        }
+            "type": "Custom",
+            "param": {
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "action": "Click",
+                    "wait_nodes": [
+                        "InWorld"
+                    ]
+                }
+            }
+        },
+        "next": [
+            // 单轮（任意 / 指定干员 / 只收礼物）：离开对话后任务到此结束
+            "GiftOperatorTaskEnd",
+            // 批量（全部干员 / 全部信赖未满）：接回名单，继续下一名干员
+            "GiftOperatorSendALLSuccess"
+        ]
+    },
+    "GiftOperatorTaskEnd": {
+        "desc": "任务正常结束：单轮模式离开对话后的终点；批量模式关闭本节点，改走名单续行",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "rate_limit": 0
     },
     "GiftOperatorClearHitCount": {
         "desc": "清空节点MaxHit",
@@ -124,6 +151,8 @@
         "custom_action": "ClearHitCount",
         "custom_action_param": {
             "nodes": [
+                "GiftOperatorGoToDijiang",
+                "GiftOperatorClickContact_reply",
                 "GiftOperatorMoveAhead",
                 "GiftOperatorMoveBackward",
                 "GiftOperatorMoveResetBackward",
@@ -137,6 +166,9 @@
                 "GiftOperatorMoveLocation1Move",
                 "GiftOperatorGoAheadContact",
                 "GiftOperatorClickContact",
+                "GiftOperatorSelectOp1",
+                "GiftOperatorSelectOp2",
+                "GiftOperatorSelectOp3",
                 "GiftOperatorSwipe",
                 "GiftOperatorBack"
             ]

@@ -1,0 +1,34 @@
+{
+    "BatchUseDetectorFind${Detector}": {
+        "roi": [
+            100,
+            85,
+            790,
+            535
+        ]
+    },
+    "BatchUseDetectorConfirm${Detector}Name": {
+        "roi": [
+            905,
+            76,
+            165,
+            40
+        ]
+    },
+    "BatchUseDetectorFind${Compass}": {
+        "roi": [
+            100,
+            85,
+            790,
+            535
+        ]
+    },
+    "BatchUseDetectorConfirm${Compass}Name": {
+        "roi": [
+            905,
+            76,
+            165,
+            40
+        ]
+    }
+}

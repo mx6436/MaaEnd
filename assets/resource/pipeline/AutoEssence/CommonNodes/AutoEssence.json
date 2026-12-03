@@ -20,7 +20,7 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "AutoEssenceMain"
+            "AutoEssenceBeforeStashBackpack"
         ],
         "attach": {
             "monday": false,
@@ -36,6 +36,21 @@
         "desc": "基质刷取计划任务跳过",
         "pre_delay": 0,
         "post_delay": 0
+    },
+    "AutoEssenceBeforeStashBackpack": {
+        "desc": "基质刷取前存放背包",
+        "pre_delay": 0,
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "StashBackpackSubTask"
+            ]
+        },
+        "post_delay": 0,
+        "next": [
+            "AutoEssenceMain"
+        ]
     },
     "AutoEssenceMain": {
         "desc": "自动基质刷取的主入口",
@@ -73,7 +88,9 @@
                         "GotoTriggerPointSetAnchor_WLSwordVaultDale",
                         "GotoTriggerPointSetAnchor_WLYinglungPass",
                         "GotoTriggerPointSetAnchor_WLNorthWulingExclusionZone",
-                        "GotoTriggerPointSetAnchor_WLSnowyForest"
+                        "GotoTriggerPointSetAnchor_WLSnowyForest",
+                        "GotoTriggerPointSetAnchor_WLSisPainting",
+                        "GotoTriggerPointSetAnchor_WLOldDam"
                     ],
                     "continue": false,
                     "strict": true,
@@ -97,75 +114,42 @@
         }
     },
     "AutoEssenceTargetPrepare": {
-        "desc": "目标模式：首次强制盘点无暇基质库存（export_inventory）后加载内存仓储；max_hit=1",
+        "desc": "目标模式：复用当前账号库存，缺失或要求刷新时盘点一次",
         "max_hit": 1,
         "pre_delay": 0,
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "PipelineOverride",
-                "custom_action_param": {
-                    "patch": {
-                        "EssenceFilterInit": {
-                            "attach": {
-                                "export_inventory": true
-                            }
-                        },
-                        "EssenceFilterCheckItemOCRFallback": {
-                            "action": "StopTask"
-                        },
-                        "EssenceGridClickPending": {
-                            "on_error": [
-                                "EssenceFilterCheckItemOCRFallback"
-                            ]
-                        },
-                        "EssenceFilterMainFailed": {
-                            "action": "StopTask"
-                        },
-                        "EssenceFilterNavigateToInventory": {
-                            "action": "StopTask"
-                        }
-                    }
-                }
+                "custom_action": "AutoEssencePrepareInventoryAction"
             }
         },
         "post_delay": 0,
         "next": [
-            "AutoEssenceTargetRunInventoryFilter"
-        ],
-        "on_error": [
-            "AutoEssenceTargetPrepareFailed"
-        ],
-        "focus": {
-            "Node.Action.Starting": "📦目标模式：开始盘点基质库存"
-        }
-    },
-    "AutoEssenceTargetRunInventoryFilter": {
-        "desc": "目标模式：SubTask 跑 EssenceFilterMain（库存导出）",
-        "pre_delay": 0,
-        "action": {
-            "type": "Custom",
-            "param": {
-                "custom_action": "SubTask",
-                "custom_action_param": {
-                    "sub": [
-                        "EssenceFilterMain"
-                    ],
-                    "continue": false,
-                    "strict": true
-                }
-            }
-        },
-        "post_delay": 0,
-        "next": [
+            // 盘点只做一次：该节点 max_hit=1，[JumpBack] 回跳后重扫 next 时会被跳过，落到加载仓储
+            "[JumpBack]AutoEssenceRunInventoryFilter",
             "AutoEssenceTargetLoadInventory"
         ],
         "on_error": [
-            "AutoEssenceTargetPrepareFailed"
+            "AutoEssenceInventoryScanFailed"
+        ],
+        "focus": {
+            "Node.Action.Starting": "📦目标模式：检查当前账号的基质库存"
+        }
+    },
+    "AutoEssenceRunInventoryFilter": {
+        "desc": "目标模式需要刷新账号库存时执行一次基质盘点",
+        "max_hit": 1,
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "EssenceFilterMain"
+        ],
+        "on_error": [
+            "AutoEssenceInventoryScanFailed"
         ]
     },
     "AutoEssenceTargetLoadInventory": {
-        "desc": "目标模式：将 EssenceInventory.json 载入内存仓储",
+        "desc": "目标模式：加载已验证的账号库存",
         "pre_delay": 0,
         "action": {
             "type": "Custom",
@@ -178,17 +162,17 @@
             "AutoEssenceTargetPlan"
         ],
         "on_error": [
-            "AutoEssenceTargetPrepareFailed"
+            "AutoEssenceInventoryScanFailed"
         ],
         "focus": {
             "Node.Action.Succeeded": "📦目标模式：基质仓储已加载"
         }
     },
-    "AutoEssenceTargetPrepareFailed": {
-        "desc": "目标模式库存盘点失败，禁止空库存开刷",
+    "AutoEssenceInventoryScanFailed": {
+        "desc": "目标模式无法确认基质库存时结束刷取",
         "action": "StopTask",
         "focus": {
-            "Node.Action.Starting": "❌**目标模式：基质库存盘点失败**\n请确认已在基质界面可盘点后重试"
+            "Node.Action.Starting": "❌**基质库存盘点失败**\n请确认已在基质界面可盘点后重试"
         }
     },
     "AutoEssenceTargetPlan": {
@@ -203,53 +187,61 @@
         "post_delay": 0,
         "attach": {}
     },
-    "AutoEssenceInteract": {
-        "desc": "淤积点交互分发器：激发 / 开启挑战 / 领取 / 放弃等；未命中则回落到寻路分发",
+    "AutoEssenceDispatcher": {
+        "desc": "基质刷取分发：首次强制传送；之后认开挑战/激发/领取等，未命中则纯寻路",
         "pre_delay": 0,
+        // 寻路失败后只在传送与寻路之间往返，不经过这里；在这里清零，传送重走的上限就只数连续失败
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "GotoTriggerPointMaybeTeleport_VFOriginLodespring",
+                        "GotoTriggerPointMaybeTeleport_VFOriginiumSciencePark",
+                        "GotoTriggerPointMaybeTeleport_VFPowerPlateau",
+                        "GotoTriggerPointMaybeTeleport_VFTheHub",
+                        "GotoTriggerPointMaybeTeleport_WLMarkerStone",
+                        "GotoTriggerPointMaybeTeleport_WLNorthWulingExclusionZone",
+                        "GotoTriggerPointMaybeTeleport_WLOldDam",
+                        "GotoTriggerPointMaybeTeleport_WLQingboStockade",
+                        "GotoTriggerPointMaybeTeleport_WLSisPainting",
+                        "GotoTriggerPointMaybeTeleport_WLSnowyForest",
+                        "GotoTriggerPointMaybeTeleport_WLSwordVaultDale",
+                        "GotoTriggerPointMaybeTeleport_WLTestArea",
+                        "GotoTriggerPointMaybeTeleport_WLWulingCity",
+                        "GotoTriggerPointMaybeTeleport_WLYinglungPass"
+                    ]
+                }
+            }
+        },
         "post_delay": 0,
         "next": [
-            // 如果玩家当前已精准处于某个淤积点的交互位置
+            // 整次任务首次，以及目标模式换淤积点后（AutoEssenceTargetPlanAction 会清零它的命中计数重新武装）：只强制传送+寻路，不识别其它界面
+            "__AutoEssenceForceTeleportOnce",
+            // 淤积点交互：激发 / 领取 / 放弃
             "AutoEssenceClickTriggerButton",
-            // 如果玩家当前已精准处于某个淤积点的交互位置，并且处于奖励待领取的状态
             "AutoEssenceClickObtainButton",
             "AutoEssenceClickDiscardButton",
             "[JumpBack]AutoEssenceInObtain",
-            "[Anchor]AutoEssenceMoveToTriggerPoint"
-        ],
-        "focus": {
-            "Node.Action.Starting": "🧠正在判断交互状态"
-        }
-    },
-    "AutoEssenceDispatcher": {
-        "desc": "自动基质刷取的寻路分发器，导航到对应淤积点的交互位置",
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            // 如果玩家已唤起了激发的界面
-            "AutoEssenceClickEssenceStartPrepare",
-            // 下述 Anchor 的指向目标需要由 AutoEssenceSetupLocation 节点来进行赋值
-            "[JumpBack]__AutoEssenceBackToWorldOnce",
-            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport",
+            // 无交互图标则纯寻路
             "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
             "Node.Action.Starting": "🧠正在判断当前状态"
         }
     },
-    "__AutoEssenceBackToWorldOnce": {
-        "desc": "仅一次，万能跳转回到大世界（需 jumpback 调用）",
+    "__AutoEssenceForceTeleportOnce": {
+        "desc": "整次任务首次、以及目标模式换淤积点后（换点时由 AutoEssenceTargetPlanAction 清零命中计数重新武装）：强制传送到目标锚点后再寻路",
         "max_hit": 1,
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "SceneAnyEnterWorld"
-        ],
-        "focus": {
-            "Node.Action.Starting": "↩️返回大世界"
-        }
+            "[Anchor]AutoEssenceMoveToTriggerPointMaybeTeleport"
+        ]
     },
     "AutoEssenceClickTriggerButton": {
-        "desc": "识别并点击激发的大世界按钮（Alt 点击）",
+        "desc": "识别并点击激发的大世界按钮",
         "recognition": {
             "type": "Or",
             "param": {
@@ -262,29 +254,23 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "AutoAltClickAction"
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_nodes": [
+                        "AutoEssenceClickEssenceStartPrepare",
+                        "AutoEssenceMistakeFactoryDevice"
+                    ]
+                }
             }
         },
-        "timeout": 2000,
         "next": [
             "AutoEssenceMistakeFactoryDevice",
             "AutoEssenceReadyToStart"
         ],
-        "on_error": [
-            "AutoEssenceClickTriggerButtonFailed"
-        ],
         "focus": {
             "Node.Action.Starting": "👆点击激发按钮"
         }
-    },
-    "AutoEssenceClickTriggerButtonFailed": {
-        "desc": "未能识别到激发的大世界按钮的守卫节点",
-        "max_hit": 8,
-        "pre_delay": 0,
-        "post_delay": 0,
-        "next": [
-            "[Anchor]AutoEssenceMoveToTriggerPoint"
-        ]
     },
     "AutoEssenceReadyToStart": {
         "desc": "点击了激发的大世界按钮之后的守卫节点",
@@ -322,7 +308,7 @@
             }
         },
         "next": [
-            "AutoEssenceClickTriggerButtonFailed"
+            "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
             "Node.Action.Starting": "😕误入工业设备界面，点击关闭按钮"
@@ -442,7 +428,7 @@
                     200,
                     230
                 ],
-                "count": 100
+                "count": 50
             }
         }
     },
@@ -469,7 +455,6 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition1HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -483,7 +468,6 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition1HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -497,7 +481,6 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition1HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -511,7 +494,6 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition1HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -525,7 +507,6 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition1HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
                 ],
                 "only_rec": true
@@ -551,8 +532,13 @@
             "param": {
                 "roi": "__AutoEssenceEngraveCondition2HighlightColor",
                 "expected": [
-                    // @i18n-skip
                     ""
+                ],
+                "replace": [
+                    [
+                        "进发",
+                        "迸发"
+                    ]
                 ],
                 "only_rec": true
             }
@@ -565,7 +551,27 @@
             "param": {}
         },
         "pre_delay": 0,
-        "action": "DoNothing",
+        "action": {
+            "type": "Custom",
+            "param": {
+                "custom_action": "ClearHitCount",
+                "custom_action_param": {
+                    "nodes": [
+                        "AutoEssenceScrollGrayAttributeOption",
+                        "AutoEssenceScrollEngraveBonusList"
+                    ]
+                }
+            }
+        },
+        "post_wait_freezes": {
+            "time": 500,
+            "target": [
+                1083,
+                514,
+                197,
+                93
+            ]
+        },
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
@@ -581,13 +587,17 @@
             "type": "OCR",
             "param": {
                 "roi": [
-                    1047,
-                    469,
-                    233,
-                    138
+                    1083,
+                    514,
+                    197,
+                    93
                 ],
                 "expected": [
-                    "属性选择"
+                    "属性选择",
+                    "屬性選擇",
+                    "Select",
+                    "効果選択",
+                    "속성 선택"
                 ]
             }
         },
@@ -598,7 +608,44 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
+            "AutoEssenceFindAttributeSelectionSuccess"
+        ]
+    },
+    "AutoEssenceFindAttributeSelectionSuccess": {
+        "desc": "确认进入属性选择界面",
+        "recognition": {
+            "type": "OCR",
+            "param": {
+                "roi": [
+                    0,
+                    0,
+                    200,
+                    60
+                ],
+                "expected": [
+                    "预刻写属性",
+                    "預刻寫屬性",
+                    "(?i)Pre\\s*-\\s*Engrave\\s*Stats",
+                    "刻印指定効果",
+                    "사전 각인 속성"
+                ]
+            }
+        },
+        "pre_delay": 0,
+        "post_wait_freezes": {
+            "time": 80,
+            "target": [
+                34,
+                66,
+                917,
+                198
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
             "[JumpBack]AutoEssenceClickGrayAttributeOption",
+            "[JumpBack]AutoEssenceScrollGrayAttributeOption",
             "AutoEssenceNoGrayAttributeOption"
         ]
     },
@@ -633,6 +680,40 @@
             "type": "Click"
         },
         "post_delay": 500,
+        "rate_limit": 0
+    },
+    "AutoEssenceScrollGrayAttributeOption": {
+        "desc": "当前页没有可取消的灰色词条时向下滚动一页（每次进入词条选择最多 1 次，滚动后不恢复）",
+        "max_hit": 1,
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    450,
+                    620
+                ],
+                "end": [
+                    450,
+                    480
+                ],
+                "duration": 300
+            }
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                43,
+                350,
+                820,
+                310
+            ]
+        },
+        "post_delay": 0,
         "rate_limit": 0
     },
     "AutoEssenceNoGrayAttributeOption": {
@@ -737,7 +818,7 @@
         "post_delay": 0,
         "rate_limit": 0,
         "next": [
-            "AutoEssenceSelectEngraveBonusCondition"
+            "AutoEssenceSelectEngraveBonus"
         ]
     },
     "AutoEssenceSelectEngraveBonusCondition": {
@@ -752,8 +833,13 @@
                     540
                 ],
                 "expected": [
-                    // @i18n-skip
                     "a^"
+                ],
+                "replace": [
+                    [
+                        "进发",
+                        "迸发"
+                    ]
                 ]
             }
         },
@@ -765,6 +851,58 @@
         "rate_limit": 0,
         "next": [
             "AutoEssenceConfirmEngraveSelection"
+        ]
+    },
+    "AutoEssenceSelectEngraveBonus": {
+        "desc": "选择附加/技能属性：当前页没有目标词条时反向滚动再找一次",
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "pre_delay": 0,
+        "action": "DoNothing",
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoEssenceSelectEngraveBonusCondition",
+            "AutoEssenceScrollEngraveBonusList"
+        ]
+    },
+    "AutoEssenceScrollEngraveBonusList": {
+        "desc": "附加/技能属性当前页没有目标词条时反向滚动一页（每次进入词条选择最多 1 次）",
+        "max_hit": 1,
+        "recognition": {
+            "type": "DirectHit",
+            "param": {}
+        },
+        "pre_delay": 0,
+        "action": {
+            "type": "Swipe",
+            "param": {
+                "begin": [
+                    450,
+                    480
+                ],
+                "end": [
+                    450,
+                    620
+                ],
+                "duration": 300
+            }
+        },
+        "post_wait_freezes": {
+            "time": 300,
+            "target": [
+                43,
+                350,
+                820,
+                310
+            ]
+        },
+        "post_delay": 0,
+        "rate_limit": 0,
+        "next": [
+            "AutoEssenceSelectEngraveBonus"
         ]
     },
     "AutoEssenceConfirmEngraveSelection": {
@@ -847,7 +985,7 @@
             "type": "And",
             "param": {
                 "all_of": [
-                    "CancelButton",
+                    "GrayCancelButton",
                     "__AutoEssenceRecoEngravePermitInsufficient"
                 ],
                 "box_index": 0
@@ -887,9 +1025,11 @@
                     200
                 ],
                 "expected": [
-                    // @i18n-skip
                     "当前未进行基质预刻写",
-                    "目前未預刻寫基質"
+                    "目前未預刻寫基質",
+                    "(?i)No\\s*essence\\s*pre\\s*-?\\s*engraving",
+                    "刻印指定を行っていません",
+                    "사전\\s*각인을\\s*진행하지\\s*않았습니다"
                 ]
             }
         ],
@@ -907,7 +1047,7 @@
         "enabled": true,
         "recognition": "And",
         "all_of": [
-            "CancelButton",
+            "GrayCancelButton",
             {
                 "recognition": "OCR",
                 "roi": [
@@ -916,10 +1056,12 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
-                    "目前理智不足"
+                    "目前理智不足",
+                    "(?i)Insufficient\\s*Sanity",
+                    "理性が不足",
+                    "이성이\\s*부족"
                 ]
             }
         ],
@@ -932,7 +1074,7 @@
         "enabled": false,
         "recognition": "And",
         "all_of": [
-            "CancelButton",
+            "GrayCancelButton",
             {
                 "recognition": "OCR",
                 "roi": [
@@ -941,10 +1083,12 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
-                    "目前理智不足"
+                    "目前理智不足",
+                    "(?i)Insufficient\\s*Sanity",
+                    "理性が不足",
+                    "이성이\\s*부족"
                 ]
             }
         ],
@@ -989,10 +1133,12 @@
                     1280,
                     200
                 ],
-                // @i18n-skip
                 "expected": [
                     "当前理智不足",
-                    "目前理智不足"
+                    "目前理智不足",
+                    "(?i)Insufficient\\s*Sanity",
+                    "理性が不足",
+                    "이성이\\s*부족"
                 ]
             }
         ],
@@ -1042,7 +1188,8 @@
         "pre_delay": 0,
         "post_delay": 0,
         "next": [
-            "[Anchor]AutoEssenceMoveToTriggerPoint" // 此 Anchor 最终会走回 AutoEssenceInteract 进行后续的奖励领取等操作
+            // 挑战结束后走一次寻路再交互，避免战斗完毕刚好落在交互极限范围上出问题
+            "[Anchor]AutoEssenceMoveToTriggerPoint"
         ],
         "focus": {
             "Node.Recognition.Starting": "🔍检查挑战是否结束",
@@ -1064,7 +1211,8 @@
                     "重度|能量|淤积点", // 重度能量淤积点
                     "重度|能量|淤積點", // 重度能量淤積點
                     "Severe|Energy|Alluvium", // Severe Energy Alluvium
-                    "重度|超域|活性点" // 重度超域活性点
+                    "重度|超域|活性点", // 重度超域活性点
+                    "고위|에너지|응집점"
                 ]
             }
         },
@@ -1093,8 +1241,25 @@
         }
     },
     "AutoEssenceClickObtainButton": {
-        "desc": "识别并点击领取奖励的大世界按钮（Alt 点击；此节点默认开启）",
+        "desc": "识别领取奖励的大世界按钮，等待队友捡起物品避免交互坐标变动",
         "enabled": true,
+        "recognition": {
+            "type": "And",
+            "param": {
+                "all_of": [
+                    "__AutoEssenceRecoEssenceObtainButton",
+                    "__AutoEssenceRecoEssenceObtainText"
+                ],
+                "box_index": 1
+            }
+        },
+        "post_delay": 2000,
+        "next": [
+            "AutoEssenceClickObtainButtonRecheck"
+        ]
+    },
+    "AutoEssenceClickObtainButtonRecheck": {
+        "desc": "再次识别领取奖励按钮，命中后 Alt 点击",
         "recognition": {
             "type": "And",
             "param": {
@@ -1108,10 +1273,13 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "AutoAltClickAction"
+                "custom_action": "RepeatUntilNotFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_node": "AutoEssenceClickObtainButtonRecheck"
+                }
             }
         },
-        "timeout": 2000,
         "next": [
             "AutoEssenceMistakeFactoryDevice",
             "AutoEssenceChooseScalingPre"
@@ -1136,7 +1304,14 @@
         "action": {
             "type": "Custom",
             "param": {
-                "custom_action": "AutoAltClickAction"
+                "custom_action": "RepeatUntilFoundAction",
+                "custom_action_param": {
+                    "custom_action": "AutoAltClickAction",
+                    "wait_nodes": [
+                        "AutoEssenceMistakeFactoryDevice",
+                        "AutoEssenceConfirmDiscard"
+                    ]
+                }
             }
         },
         "timeout": 2000,
@@ -1228,16 +1403,13 @@
         "desc": "识别刻写选项是否已打开，识别到之后，点击它来关闭刻写",
         "enabled": false,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    66,
-                    124,
-                    472,
-                    460
+                "all_of": [
+                    "__AutoEssenceRecoEssenceOverrideOnToggle",
+                    "__AutoEssenceRecoChooseOverrideEngraveNow"
                 ],
-                "template": "AutoEssence/EssenceOverrideOn.png",
-                "order_by": "Score"
+                "box_index": 0
             }
         },
         "action": {
@@ -1251,16 +1423,13 @@
         "desc": "识别刻写选项是否已关闭，识别到之后，点击它来开启刻写",
         "enabled": false,
         "recognition": {
-            "type": "TemplateMatch",
+            "type": "And",
             "param": {
-                "roi": [
-                    66,
-                    124,
-                    472,
-                    460
+                "all_of": [
+                    "__AutoEssenceRecoEssenceOverrideOffToggle",
+                    "__AutoEssenceRecoChooseOverrideEngraveNow"
                 ],
-                "template": "AutoEssence/EssenceOverrideOff.png",
-                "order_by": "Score"
+                "box_index": 0
             }
         },
         "action": {
@@ -1299,10 +1468,12 @@
         "post_delay": 1000,
         "next": [
             "AutoEssenceLowSp",
-            //基质筛选开启时进入基质筛选线，完成后自己退出战利品界面并next到"AutoEssenceOnSuccess"
             "EssenceFilterAfterBattleStart",
-            //基质筛选未开启或进入失败时直接关闭战利品界面
-            "AutoEssenceCloseObtainDialog"
+            // 战后筛选未开启（随机、地区模式）时直接离开战利品界面
+            "EssenceFilterAfterBattleExit"
+        ],
+        "on_error": [
+            "EssenceFilterAfterBattleFailed"
         ],
         "focus": {
             "Node.Action.Starting": "👆点击确认领取按钮"
@@ -1364,19 +1535,91 @@
         "inverse": true,
         "next": [
             "AutoEssenceLowSpUseMedication",
-            "AutoEssenceLowSpCancelObtain"
+            "AutoEssenceLowSpNoMedication"
         ]
     },
     "AutoEssenceLowSpUseMedication": {
         "desc": "尝试使用理智消耗许可",
         "pre_delay": 0,
         "anchor": {
-            "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "AutoEssenceLowSpCancelObtain",
+            "AutoUseSpMedicationInPrepareFinishNoUseAnchor": "AutoEssenceLowSpNoMedication",
             "AutoUseSpMedicationInPrepareFinishUseAnchor": "AutoEssenceConfirmObtain"
         },
         "post_delay": 0,
         "next": [
             "AutoUseSpMedicationInPrepareWithAnchor"
+        ]
+    },
+    "AutoEssenceLowSpNoMedication": {
+        "desc": "体力不足且未补充体力：双倍模式回退单倍领取，否则取消领取",
+        "pre_delay": 0,
+        "post_delay": 0,
+        "next": [
+            "AutoEssenceLowSpFallbackScaling1",
+            "AutoEssenceLowSpCancelObtain"
+        ]
+    },
+    "AutoEssenceLowSpFallbackScaling1": {
+        "desc": "双倍领取体力不足，切换为单倍领取（默认关闭；仅双倍领取选项启用）",
+        "enabled": false,
+        "recognition": "And",
+        "all_of": [
+            "AutoEssenceChooseScaling1"
+        ],
+        "pre_wait_freezes": 200,
+        "action": "Click",
+        "next": [
+            "AutoEssenceLowSpFallbackConfirmObtain"
+        ]
+    },
+    "AutoEssenceLowSpFallbackConfirmObtain": {
+        "desc": "回退单倍后点击确认领取",
+        "recognition": "And",
+        "all_of": [
+            "AutoEssenceConfirmObtain"
+        ],
+        "action": "Click",
+        "post_wait_freezes": {
+            "time": 1000,
+            "target": [
+                210,
+                168,
+                861,
+                422
+            ]
+        },
+        "post_delay": 1000,
+        "next": [
+            "AutoEssenceLowSpFallbackLowSp",
+            "EssenceFilterAfterBattleStart",
+            "EssenceFilterAfterBattleExit"
+        ],
+        "on_error": [
+            "EssenceFilterAfterBattleFailed"
+        ]
+    },
+    "AutoEssenceLowSpFallbackLowSp": {
+        "desc": "单倍领取仍体力不足，关闭弹窗后取消领取",
+        "recognition": "And",
+        "all_of": [
+            "__AutoEssenceLowSpDialog",
+            "__AutoEssenceLowSpDialogCloseButton"
+        ],
+        "box_index": 1,
+        "action": "Click",
+        "next": [
+            "AutoEssenceLowSpFallbackLowDisappear"
+        ]
+    },
+    "AutoEssenceLowSpFallbackLowDisappear": {
+        "desc": "识别体力不足的弹窗消失",
+        "recognition": "And",
+        "all_of": [
+            "__AutoEssenceLowSpDialog"
+        ],
+        "inverse": true,
+        "next": [
+            "AutoEssenceLowSpCancelObtain"
         ]
     },
     "AutoEssenceLowSpCancelObtain": {
@@ -1411,46 +1654,20 @@
             "Node.Action.Starting": "😴**体力不足，任务结束**\n如需继续刷取，请补充足够的体力值~"
         }
     },
-    "AutoEssenceCloseObtainDialog": {
-        "desc": "识别并点击关闭战利品界面的按钮",
-        "recognition": {
-            "type": "TemplateMatch",
-            "param": {
-                "roi": [
-                    630,
-                    430,
-                    420,
-                    260
-                ],
-                "template": "Common/Button/CancelButtonType1.png"
-            }
-        },
-        "pre_wait_freezes": 2000,
-        "action": {
-            "type": "Click"
-        },
-        "post_delay": 1000,
-        "next": [
-            "AutoEssenceOnSuccess"
-        ],
-        "focus": {
-            "Node.Action.Starting": "👆点击离开按钮"
-        }
-    },
     "AutoEssenceOnSuccess": {
         "desc": "成功完成一次基质刷取后的守卫节点",
         "pre_delay": 0,
         "next": [
-            // 循环与整次结束由任务选项覆写 next；典型为 Main -> [JumpBack]汇总 -> OnComplete（汇总无自有 next，JumpBack 后继续 OnComplete）
+            // 循环与整次结束由任务选项覆写 next；典型为 Main -> [JumpBack]汇总 -> AfterStashBackpack（汇总无自有 next，JumpBack 后继续 AfterStashBackpack）
             "[JumpBack]AutoEssenceAfterBattleRunEndLootReport",
-            "AutoEssenceOnComplete"
+            "AutoEssenceAfterStashBackpack"
         ],
         "focus": {
             "Node.Action.Starting": "✅已完成一次基质刷取"
         }
     },
     "AutoEssenceAfterBattleRunEndLootReport": {
-        "desc": "战后筛选整次任务汇总：EssenceFilterFinishAction；max_hit=1 全任务仅输出一次；须由父节点以 [JumpBack] 引用以便继续 OnComplete 或体力不足 StopTask；默认关闭",
+        "desc": "战后筛选整次任务汇总：EssenceFilterFinishAction；max_hit=1 全任务仅输出一次；须由父节点以 [JumpBack] 引用以便继续后续结束流程或体力不足 StopTask；默认关闭，只有目标模式开启",
         "enabled": false,
         "max_hit": 1,
         "pre_delay": 0,
@@ -1461,6 +1678,19 @@
             }
         },
         "post_delay": 0
+    },
+    "AutoEssenceAfterStashBackpack": {
+        "desc": "基质刷取后存放背包",
+        "action": "Custom",
+        "custom_action": "SubTask",
+        "custom_action_param": {
+            "sub": [
+                "StashBackpackSubTask"
+            ]
+        },
+        "next": [
+            "AutoEssenceOnComplete"
+        ]
     },
     "AutoEssenceOnComplete": {
         "desc": "成功完成了所有基质刷取，安全结束任务",

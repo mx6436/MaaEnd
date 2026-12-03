@@ -17,11 +17,11 @@
             "author": "maintainer"
         },
         {
-            "content": "Go Service 架构说明：agent/go-service/main.go 是入口，register.go 统一注册所有自定义识别器和动作，各功能子包（essencefilter/、puzzle-solver/、autofight/、bettersliding/、autostockpile/、creditshopping/、autodelivery/、outposttrading/ 等）有自己的 register.go。Go Service 通过 MaaFramework 的 CustomRecognition 和 CustomAction 接口与 Pipeline 交互，仅处理 Pipeline 难以实现的复杂算法，流程控制仍由 Pipeline 负责。原生 C++ 层 agent/cpp-algo 负责地图定位/寻路、图标识别、网格识别等高性能识别，并在 agent/cpp-algo/source/main.cpp 中注册。",
+            "content": "Go Service 架构说明：agent/go-service/main.go 是入口，register.go 统一注册所有自定义识别器和动作，各功能子包（essencefilter/、puzzle-solver/、autofight/、bettersliding/、autostockpile/、autodelivery/、outposttrading/ 等）有自己的 register.go。Go Service 通过 MaaFramework 的 CustomRecognition 和 CustomAction 接口与 Pipeline 交互，仅处理 Pipeline 难以实现的复杂算法，流程控制仍由 Pipeline 负责。原生 C++ 层 agent/cpp-algo 负责地图定位/寻路、图标识别、网格识别等高性能识别，并在 agent/cpp-algo/source/main.cpp 中注册。",
             "author": "maintainer"
         },
         {
-            "content": "项目支持的平台：主要支持 PC（Windows 桌面控制器）和安卓端（ADB 控制器），并逐步覆盖 Linux、macOS（含 PlayCover）等，另有 CloudADB 控制器（assets/interface.json 中注册为 name: CloudADB）通过 ADB 连接《云·终末地》官方云游戏客户端（测试版）。各平台的差异化适配资源位于 assets/resource_adb/、assets/resource_cloud_adb/、assets/resource_linux/、assets/resource_macos/、assets/resource_playcover/ 等目录，与 PC 端的 assets/resource/ 平行存在；控制器适配抽象位于 agent/go-service/pkg/control/。",
+            "content": "项目支持的平台：主要支持 PC（Windows 桌面控制器）和安卓端（ADB 控制器），并逐步覆盖 Linux、macOS（含 PlayCover）等，另有 CloudADB 控制器（assets/interface.json 中注册为 name: CloudADB）通过 ADB 连接《云·终末地》官方云游戏客户端（测试版）。各平台的差异化适配资源位于 assets/resource_adb/、assets/resource_cloud/、assets/resource_linux/、assets/resource_macos/、assets/resource_playcover/ 等目录，与 PC 端的 assets/resource/ 平行存在；控制器适配抽象位于 agent/go-service/pkg/control/。",
             "author": "maintainer"
         },
         {
@@ -114,7 +114,7 @@
         },
         {
             "title": "任务功能模块总览",
-            "purpose": "总览所有用户可见的自动化任务功能。按 Pipeline 目录列举：\n- 日常类：DailyRewards（日常奖励）、ProtocolSpace（协议空间）、DijiangRewards（基建任务）\n- 经济类：AutoStockpile（自动囤货）、AutoSell（自动售卖）、AutoStockStaple（稳定物资采购）、CreditShopping（信用点购物）、OutpostTrading（据点交易）\n- 战斗类：AutoFight（辅助战斗）、AutoEssence（自动刷取基质）、EssenceFilter（基质筛选）\n- 地图类：AutoCollect（自动采集）、AutoEcoFarm（生态农场）、EnvironmentMonitoring（环境监测）、DeliveryJobs（送货任务）、SeizeDeliveryJobs（委托抢单）\n- 交互类：RealTimeTask（实时开荒辅助）、AutoDelivery（自动送货）、ItemTransfer（物品转移）、GiftOperator（赠送干员礼物）\n- 工具类：BatchUseDetector（批量使用道具）、AutoUseSpMedication（批量使用药品）、GearAssembly（装配）、ResourceRecycleStation（资源回收站）、Crafting（制作）、Weapon（武器）、SimpleProductionBatchStart（批量生产）、SwitchTeam（切换队伍）、StashBackpack（后台背包整理）\n- 社交类：VisitFriends（拜访好友）、BatchAddFriends（批量加好友）\n- 系统类：AccountSwitch（账号切换）、CloseGame（关闭游戏）、ImportBluePrints（蓝图导入）、ZiplineImport（滑索导入）、IntelArchive（情报档案）、PullCountCalculator（卡池计数计算器）、AeroSalvage（气溶胶回收）、TrialOfSwordmancy（试炼解谜）、WebEvent（活动任务）\n说明 assets/tasks/ 的任务定义方式和预设场景机制。"
+            "purpose": "总览所有用户可见的自动化任务功能。按 Pipeline 目录列举：\n- 日常类：DailyRewards（日常奖励）、ProtocolSpace（协议空间）、DijiangRewards（基建任务）\n- 经济类：AutoStockpile（自动囤货）、AutoSell（自动售卖）、AutoStockStaple（稳定物资采购）、CreditShopping（信用点购物）、OutpostTrading（据点交易）\n- 战斗类：AutoFight（辅助战斗）、AutoEssence（自动刷取基质）、EssenceFilter（基质筛选）\n- 地图类：AutoCollect（自动采集）、AutoEcoFarm（生态农场）、EnvironmentMonitoring（环境监测）、DeliveryJobs（送货任务）、SeizeDeliveryJobs（委托抢单）\n- 交互类：RealTimeTask（实时开荒辅助）、AutoDelivery（自动送货）、ItemTransfer（物品转移）、GiftOperator（赠送干员礼物）\n- 工具类：BatchUseDetector（批量使用道具）、AutoUseSpMedication（批量使用药品）、GearAssembly（装配）、ResourceRecycleStation（资源回收站）、Crafting（制作）、Weapon（武器）、SwitchTeam（切换队伍）、StashBackpack（后台背包整理）\n- 社交类：VisitFriends（拜访好友）、BatchAddFriends（批量加好友）\n- 系统类：AccountSwitch（账号切换）、CloseGame（关闭游戏）、ImportBluePrints（蓝图导入）、ZiplineImport（滑索导入）、IntelArchive（情报档案）、PullCountCalculator（卡池计数计算器）、AeroSalvage（气溶胶回收）、TrialOfSwordmancy（试炼解谜）、WebEvent（活动任务）\n说明 assets/tasks/ 的任务定义方式和预设场景机制。"
         },
         {
             "title": "自动囤货与倒卖",
@@ -123,7 +123,7 @@
         },
         {
             "title": "信用点购物",
-            "purpose": "文档化 CreditShopping 模块：Go 层的 creditshopping 子包和 Pipeline 层目录。引用 docs/zh_cn/developers/tasks/credit-shopping-maintain.md。",
+            "purpose": "文档化 CreditShopping 模块：Pipeline 层目录（物品勾选经 IconRecognition 的 attach 生效，无 Go 子包）。引用 docs/zh_cn/developers/tasks/credit-shopping-maintain.md。",
             "parent": "任务功能模块总览"
         },
         {
@@ -183,7 +183,7 @@
         },
         {
             "title": "多端适配",
-            "purpose": "说明多端适配方案：PC（Windows 桌面）、安卓（ADB）及其它平台（Linux、macOS/PlayCover）的差异化资源目录（assets/resource_adb/、assets/resource_linux/、assets/resource_macos/、assets/resource_playcover/），以及 CloudADB 控制器（assets/interface.json 注册为 name: CloudADB）对接《云·终末地》官方云游戏客户端的 assets/resource_cloud_adb/ 适配资源；控制器适配抽象位于 agent/go-service/pkg/control/ 的 adaptor_desktop/adb/linux/macos。"
+            "purpose": "说明多端适配方案：PC（Windows 桌面）、安卓（ADB）及其它平台（Linux、macOS/PlayCover）的差异化资源目录（assets/resource_adb/、assets/resource_linux/、assets/resource_macos/、assets/resource_playcover/），以及 CloudADB 控制器（assets/interface.json 注册为 name: CloudADB）对接《云·终末地》官方云游戏客户端的 assets/resource_cloud/ 适配资源；控制器适配抽象位于 agent/go-service/pkg/control/ 的 adaptor_desktop/adb/linux/macos。"
         },
         {
             "title": "国际化与本地化",
@@ -191,7 +191,7 @@
         },
         {
             "title": "辅助工具与脚本",
-            "purpose": "文档化 tools/ 目录下的辅助工具：Pipeline 生成与校验（pipeline-generate/、schema/、parser/、merge_pipeline.py、validate_schema.py）、地图导航录制工具（MapNavigator/）、基质筛选工具（essence_filter/）、国际化工具（i18n/）、图标识别工具（icon_recognition/）、工作区初始化工具（setup/）等。"
+            "purpose": "文档化 tools/ 目录下的辅助工具：Pipeline 生成与校验（pipeline-generate/、schema/、parser/、merge_pipeline.py、validate_schema.py）、地图导航录制工具（MapNavigator/）、基质筛选工具（essence_filter/）、图标识别工具（icon_recognition/）、工作区初始化工具（setup/）等。"
         },
         {
             "title": "开发指南",
