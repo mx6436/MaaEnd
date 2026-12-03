@@ -17,6 +17,8 @@ import (
 	maa "github.com/MaaXYZ/maa-framework-go/v4"
 )
 
+const gridRecognitionName = "AeroSalvageGridRecognition"
+
 func TestAerosalvageSamples(t *testing.T) {
 	t.Parallel()
 
@@ -321,24 +323,58 @@ func readRecognitionParamJSON(t *testing.T, repoRoot string) string {
 	if err != nil {
 		t.Fatalf("read %s: %v", path, err)
 	}
-	var pipeline map[string]json.RawMessage
-	if err := json.Unmarshal(data, &pipeline); err != nil {
-		t.Fatalf("unmarshal %s: %v", path, err)
+	param := findRecognitionParam(t, data, gridRecognitionName)
+	if len(param) == 0 {
+		t.Fatalf("%s parameters missing from %s", gridRecognitionName, path)
 	}
-	rawNode, ok := pipeline["AeroSalvageGridRecognition"]
-	if !ok {
-		t.Fatalf("AeroSalvageGridRecognition missing from %s", path)
+	return string(param)
+}
+
+func findRecognitionParam(t *testing.T, pipeline []byte, name string) json.RawMessage {
+	t.Helper()
+	var nodes map[string]json.RawMessage
+	if err := json.Unmarshal(pipeline, &nodes); err != nil {
+		t.Fatalf("unmarshal pipeline: %v", err)
 	}
-	var node struct {
-		CustomRecognitionParam json.RawMessage `json:"custom_recognition_param"`
+	for _, rawNode := range nodes {
+		if param := searchRecognitionParam(t, rawNode, name); len(param) > 0 {
+			return param
+		}
 	}
+	return nil
+}
+
+func searchRecognitionParam(t *testing.T, rawNode json.RawMessage, name string) json.RawMessage {
+	t.Helper()
+	var node map[string]json.RawMessage
 	if err := json.Unmarshal(rawNode, &node); err != nil {
-		t.Fatalf("unmarshal AeroSalvageGridRecognition from %s: %v", path, err)
+		return nil
 	}
-	if len(node.CustomRecognitionParam) == 0 {
-		t.Fatalf("AeroSalvageGridRecognition parameters missing from %s", path)
+	if rawName, ok := node["custom_recognition"]; ok {
+		var recognitionName string
+		if err := json.Unmarshal(rawName, &recognitionName); err != nil {
+			t.Fatalf("unmarshal custom_recognition: %v", err)
+		}
+		if recognitionName == name {
+			return node["custom_recognition_param"]
+		}
 	}
-	return string(node.CustomRecognitionParam)
+	for _, key := range []string{"all_of", "any_of"} {
+		rawChildren, ok := node[key]
+		if !ok {
+			continue
+		}
+		var children []json.RawMessage
+		if err := json.Unmarshal(rawChildren, &children); err != nil {
+			t.Fatalf("unmarshal %s: %v", key, err)
+		}
+		for _, child := range children {
+			if param := searchRecognitionParam(t, child, name); len(param) > 0 {
+				return param
+			}
+		}
+	}
+	return nil
 }
 
 func aeroSalvagePipelinePath(repoRoot string) string {
